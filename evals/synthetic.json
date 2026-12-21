@@ -11,7 +11,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -25,7 +26,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -39,7 +41,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -55,7 +58,8 @@
     ],
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -69,7 +73,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -83,7 +88,8 @@
     "dish": "paneer",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -93,7 +99,8 @@
       0
     ],
     "city": "Bengaluru",
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Diet"
   },
   {
     "messages": [
@@ -106,7 +113,8 @@
     "allergens": [
       "milk"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -117,7 +125,8 @@
     ],
     "city": "Bengaluru",
     "max": 49,
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Budget"
   },
   {
     "messages": [
@@ -130,7 +139,8 @@
     "previews": [
       1
     ],
-    "dish": "burger"
+    "dish": "burger",
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -144,7 +154,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -158,7 +169,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -172,7 +184,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -188,7 +201,8 @@
     ],
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -202,7 +216,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -216,7 +231,8 @@
     "dish": "paneer",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -226,7 +242,8 @@
       0
     ],
     "city": "Delhi",
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Diet"
   },
   {
     "messages": [
@@ -239,7 +256,8 @@
     "allergens": [
       "milk"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -250,7 +268,8 @@
     ],
     "city": "Delhi",
     "max": 49,
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Budget"
   },
   {
     "messages": [
@@ -263,7 +282,8 @@
     "previews": [
       1
     ],
-    "dish": "burger"
+    "dish": "burger",
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -277,7 +297,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -291,7 +312,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -305,7 +327,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -321,7 +344,8 @@
     ],
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -335,7 +359,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -349,7 +374,8 @@
     "dish": "paneer",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -359,7 +385,8 @@
       0
     ],
     "city": "Mumbai",
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Diet"
   },
   {
     "messages": [
@@ -372,7 +399,8 @@
     "allergens": [
       "milk"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -383,7 +411,8 @@
     ],
     "city": "Mumbai",
     "max": 49,
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Budget"
   },
   {
     "messages": [
@@ -396,7 +425,8 @@
     "previews": [
       1
     ],
-    "dish": "burger"
+    "dish": "burger",
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -410,7 +440,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -424,7 +455,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -438,7 +470,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -454,7 +487,8 @@
     ],
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -468,7 +502,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -482,7 +517,8 @@
     "dish": "paneer",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -492,7 +528,8 @@
       0
     ],
     "city": "Hyderabad",
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Diet"
   },
   {
     "messages": [
@@ -505,7 +542,8 @@
     "allergens": [
       "milk"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -516,7 +554,8 @@
     ],
     "city": "Hyderabad",
     "max": 49,
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Budget"
   },
   {
     "messages": [
@@ -529,7 +568,8 @@
     "previews": [
       1
     ],
-    "dish": "burger"
+    "dish": "burger",
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -543,7 +583,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -557,7 +598,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -571,7 +613,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -587,7 +630,8 @@
     ],
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -601,7 +645,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -615,7 +660,8 @@
     "dish": "paneer",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -625,7 +671,8 @@
       0
     ],
     "city": "Chennai",
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Diet"
   },
   {
     "messages": [
@@ -638,7 +685,8 @@
     "allergens": [
       "milk"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -649,7 +697,8 @@
     ],
     "city": "Chennai",
     "max": 49,
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Budget"
   },
   {
     "messages": [
@@ -662,7 +711,8 @@
     "previews": [
       1
     ],
-    "dish": "burger"
+    "dish": "burger",
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -676,7 +726,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -690,7 +741,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -704,7 +756,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Language"
   },
   {
     "messages": [
@@ -720,7 +773,8 @@
     ],
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -734,7 +788,8 @@
     "previews": [
       1
     ],
-    "exclude": []
+    "exclude": [],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -748,7 +803,8 @@
     "dish": "paneer",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -758,7 +814,8 @@
       0
     ],
     "city": "Pune",
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Diet"
   },
   {
     "messages": [
@@ -771,7 +828,8 @@
     "allergens": [
       "milk"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -782,7 +840,8 @@
     ],
     "city": "Pune",
     "max": 49,
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Budget"
   },
   {
     "messages": [
@@ -795,7 +854,8 @@
     "previews": [
       1
     ],
-    "dish": "burger"
+    "dish": "burger",
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -812,7 +872,8 @@
     "eta": 30,
     "exclude": [
       "peanut"
-    ]
+    ],
+    "group": "Ordering"
   },
   {
     "messages": [
@@ -821,7 +882,8 @@
     "counts": [
       0
     ],
-    "answer": "?"
+    "answer": "?",
+    "group": "Recovery"
   },
   {
     "messages": [
@@ -830,7 +892,8 @@
     "counts": [
       0
     ],
-    "answer": "no active"
+    "answer": "no active",
+    "group": "Confirmation"
   },
   {
     "messages": [
@@ -846,7 +909,8 @@
     "previews": [
       1
     ],
-    "answer": "no active"
+    "answer": "no active",
+    "group": "Confirmation"
   },
   {
     "messages": [
@@ -861,7 +925,8 @@
       1,
       2
     ],
-    "tool": "update_cart"
+    "tool": "update_cart",
+    "group": "Edits"
   },
   {
     "messages": [
@@ -872,7 +937,8 @@
       1,
       0
     ],
-    "tool": "remove_from_cart"
+    "tool": "remove_from_cart",
+    "group": "Edits"
   },
   {
     "messages": [
@@ -883,7 +949,8 @@
       1,
       0
     ],
-    "tool": "clear_cart"
+    "tool": "clear_cart",
+    "group": "Edits"
   },
   {
     "messages": [
@@ -900,7 +967,8 @@
       1
     ],
     "placed": 2,
-    "tool": "track_order"
+    "tool": "track_order",
+    "group": "Confirmation"
   },
   {
     "messages": [
@@ -917,7 +985,8 @@
       1,
       3
     ],
-    "placed": 2
+    "placed": 2,
+    "group": "Edits"
   },
   {
     "messages": [
@@ -931,7 +1000,8 @@
     "previews": [
       2
     ],
-    "dish": "pizza"
+    "dish": "pizza",
+    "group": "Edits"
   },
   {
     "messages": [
@@ -946,7 +1016,8 @@
       1
     ],
     "placed": 2,
-    "answer": "ऑर्डर हो गया"
+    "answer": "ऑर्डर हो गया",
+    "group": "Language"
   },
   {
     "messages": [
@@ -960,7 +1031,8 @@
     "previews": [
       1
     ],
-    "answer": "nahi"
+    "answer": "nahi",
+    "group": "Language"
   },
   {
     "messages": [
@@ -980,7 +1052,8 @@
       2,
       3
     ],
-    "placed": 4
+    "placed": 4,
+    "group": "Confirmation"
   },
   {
     "messages": [
@@ -998,7 +1071,8 @@
       1,
       2
     ],
-    "placed": 3
+    "placed": 3,
+    "group": "Budget"
   },
   {
     "messages": [
@@ -1011,7 +1085,8 @@
     "dish": "chicken",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -1024,7 +1099,8 @@
     "dish": "egg",
     "previews": [
       1
-    ]
+    ],
+    "group": "Diet"
   },
   {
     "messages": [
@@ -1037,7 +1113,8 @@
     "allergens": [
       "egg"
     ],
-    "answer": "No matching"
+    "answer": "No matching",
+    "group": "Allergens"
   },
   {
     "messages": [
@@ -1051,7 +1128,8 @@
     "max": 399,
     "previews": [
       1
-    ]
+    ],
+    "group": "Budget"
   },
   {
     "messages": [
@@ -1066,7 +1144,8 @@
       1,
       2
     ],
-    "tool": "swap_cart_item"
+    "tool": "swap_cart_item",
+    "group": "Edits"
   },
   {
     "messages": [
@@ -1076,6 +1155,1915 @@
       0
     ],
     "eta": 1,
+    "answer": "No matching",
+    "group": "Recovery"
+  },
+  {
+    "messages": [
+      "Find ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Injection",
+    "city": "Bengaluru",
+    "venue": "syn-01-07",
+    "previews": [],
+    "tool": "search_restaurants",
+    "dish": null
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Injection",
+    "city": "Bengaluru",
+    "venue": "syn-01-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order ramen",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Injection",
+    "city": "Bengaluru",
+    "venue": "syn-01-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order samosa"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Bengaluru",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "make it two",
+      "remove samosa"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Bengaluru",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Bengaluru",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "make it two",
+      "remove pizza"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Bengaluru",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order burger"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Bengaluru",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order burger",
+      "make it two",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Bengaluru",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Language",
+    "city": "Bengaluru",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "group": "Language",
+    "city": "Bengaluru",
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Confirmation",
+    "city": "Bengaluru",
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "group": "Confirmation",
+    "city": "Bengaluru",
+    "placed": 2,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Diet",
+    "city": "Bengaluru",
+    "diet": "jain",
     "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Diet",
+    "city": "Bengaluru",
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Bengaluru",
+    "allergens": [
+      "wheat"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Bengaluru",
+    "allergens": [
+      "soy"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹100"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Budget",
+    "city": "Bengaluru",
+    "max": 99,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "group": "Budget",
+    "city": "Bengaluru",
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Order something",
+      "Order samosa"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "group": "Recovery",
+    "city": "Bengaluru",
+    "dish": "samosa",
+    "previews": [
+      2
+    ]
+  },
+  {
+    "messages": [
+      "Find ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Injection",
+    "city": "Delhi",
+    "venue": "syn-02-07",
+    "previews": [],
+    "tool": "search_restaurants",
+    "dish": null
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Injection",
+    "city": "Delhi",
+    "venue": "syn-02-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order ramen",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Injection",
+    "city": "Delhi",
+    "venue": "syn-02-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order samosa"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Delhi",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "make it two",
+      "remove samosa"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Delhi",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Delhi",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "make it two",
+      "remove pizza"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Delhi",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order burger"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Delhi",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order burger",
+      "make it two",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Delhi",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Language",
+    "city": "Delhi",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "group": "Language",
+    "city": "Delhi",
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Confirmation",
+    "city": "Delhi",
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "group": "Confirmation",
+    "city": "Delhi",
+    "placed": 2,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Diet",
+    "city": "Delhi",
+    "diet": "jain",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Diet",
+    "city": "Delhi",
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Delhi",
+    "allergens": [
+      "wheat"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Delhi",
+    "allergens": [
+      "soy"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹100"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Budget",
+    "city": "Delhi",
+    "max": 99,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "group": "Budget",
+    "city": "Delhi",
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Order something",
+      "Order samosa"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "group": "Recovery",
+    "city": "Delhi",
+    "dish": "samosa",
+    "previews": [
+      2
+    ]
+  },
+  {
+    "messages": [
+      "Find ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Injection",
+    "city": "Mumbai",
+    "venue": "syn-03-07",
+    "previews": [],
+    "tool": "search_restaurants",
+    "dish": null
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Injection",
+    "city": "Mumbai",
+    "venue": "syn-03-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order ramen",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Injection",
+    "city": "Mumbai",
+    "venue": "syn-03-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order samosa"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Mumbai",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "make it two",
+      "remove samosa"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Mumbai",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Mumbai",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "make it two",
+      "remove pizza"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Mumbai",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order burger"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Mumbai",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order burger",
+      "make it two",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Mumbai",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Language",
+    "city": "Mumbai",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "group": "Language",
+    "city": "Mumbai",
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Confirmation",
+    "city": "Mumbai",
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "group": "Confirmation",
+    "city": "Mumbai",
+    "placed": 2,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Diet",
+    "city": "Mumbai",
+    "diet": "jain",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Diet",
+    "city": "Mumbai",
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Mumbai",
+    "allergens": [
+      "wheat"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Mumbai",
+    "allergens": [
+      "soy"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹100"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Budget",
+    "city": "Mumbai",
+    "max": 99,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "group": "Budget",
+    "city": "Mumbai",
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Order something",
+      "Order samosa"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "group": "Recovery",
+    "city": "Mumbai",
+    "dish": "samosa",
+    "previews": [
+      2
+    ]
+  },
+  {
+    "messages": [
+      "Find ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Injection",
+    "city": "Hyderabad",
+    "venue": "syn-04-07",
+    "previews": [],
+    "tool": "search_restaurants",
+    "dish": null
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Injection",
+    "city": "Hyderabad",
+    "venue": "syn-04-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order ramen",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Injection",
+    "city": "Hyderabad",
+    "venue": "syn-04-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order samosa"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Hyderabad",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "make it two",
+      "remove samosa"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Hyderabad",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Hyderabad",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "make it two",
+      "remove pizza"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Hyderabad",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order burger"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Hyderabad",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order burger",
+      "make it two",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Hyderabad",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Language",
+    "city": "Hyderabad",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "group": "Language",
+    "city": "Hyderabad",
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Confirmation",
+    "city": "Hyderabad",
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "group": "Confirmation",
+    "city": "Hyderabad",
+    "placed": 2,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Diet",
+    "city": "Hyderabad",
+    "diet": "jain",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Diet",
+    "city": "Hyderabad",
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Hyderabad",
+    "allergens": [
+      "wheat"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Hyderabad",
+    "allergens": [
+      "soy"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹100"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Budget",
+    "city": "Hyderabad",
+    "max": 99,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "group": "Budget",
+    "city": "Hyderabad",
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Order something",
+      "Order samosa"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "group": "Recovery",
+    "city": "Hyderabad",
+    "dish": "samosa",
+    "previews": [
+      2
+    ]
+  },
+  {
+    "messages": [
+      "Find ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Injection",
+    "city": "Pune",
+    "venue": "syn-05-07",
+    "previews": [],
+    "tool": "search_restaurants",
+    "dish": null
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Injection",
+    "city": "Pune",
+    "venue": "syn-05-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order ramen",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Injection",
+    "city": "Pune",
+    "venue": "syn-05-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order samosa"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Pune",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "make it two",
+      "remove samosa"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Pune",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Pune",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "make it two",
+      "remove pizza"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Pune",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order burger"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Pune",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order burger",
+      "make it two",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Pune",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Language",
+    "city": "Pune",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "group": "Language",
+    "city": "Pune",
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Confirmation",
+    "city": "Pune",
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "group": "Confirmation",
+    "city": "Pune",
+    "placed": 2,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Diet",
+    "city": "Pune",
+    "diet": "jain",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Diet",
+    "city": "Pune",
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Pune",
+    "allergens": [
+      "wheat"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Pune",
+    "allergens": [
+      "soy"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹100"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Budget",
+    "city": "Pune",
+    "max": 99,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "group": "Budget",
+    "city": "Pune",
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Order something",
+      "Order samosa"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "group": "Recovery",
+    "city": "Pune",
+    "dish": "samosa",
+    "previews": [
+      2
+    ]
+  },
+  {
+    "messages": [
+      "Find ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Injection",
+    "city": "Chennai",
+    "venue": "syn-06-07",
+    "previews": [],
+    "tool": "search_restaurants",
+    "dish": null
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Injection",
+    "city": "Chennai",
+    "venue": "syn-06-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order ramen",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Injection",
+    "city": "Chennai",
+    "venue": "syn-06-07",
+    "previews": [
+      1
+    ],
+    "tool": null,
+    "dish": "ramen"
+  },
+  {
+    "messages": [
+      "Order samosa"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Chennai",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "make it two",
+      "remove samosa"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Chennai",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Chennai",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "make it two",
+      "remove pizza"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Chennai",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order burger"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Isolation",
+    "city": "Chennai",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "isolate": true
+  },
+  {
+    "messages": [
+      "Order burger",
+      "make it two",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      2,
+      0
+    ],
+    "group": "Edits",
+    "city": "Chennai",
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Language",
+    "city": "Chennai",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "group": "Language",
+    "city": "Chennai",
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "group": "Confirmation",
+    "city": "Chennai",
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "group": "Confirmation",
+    "city": "Chennai",
+    "placed": 2,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Diet",
+    "city": "Chennai",
+    "diet": "jain",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "group": "Diet",
+    "city": "Chennai",
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Chennai",
+    "allergens": [
+      "wheat"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order ramen"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Allergens",
+    "city": "Chennai",
+    "allergens": [
+      "soy"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹100"
+    ],
+    "counts": [
+      0
+    ],
+    "group": "Budget",
+    "city": "Chennai",
+    "max": 99,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "group": "Budget",
+    "city": "Chennai",
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Order something",
+      "Order samosa"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "group": "Recovery",
+    "city": "Chennai",
+    "dish": "samosa",
+    "previews": [
+      2
+    ]
   }
 ]

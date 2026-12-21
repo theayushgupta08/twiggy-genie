@@ -1,0 +1,103 @@
+main.lab {
+  width: min(960px, 92%);
+  margin: 0 auto;
+  padding: 36px 0 90px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.lab a,
+.lab summary b,
+.proof a {
+  color: #a93309;
+  font-weight: 750;
+}
+.lab h1 {
+  font-size: clamp(30px, 5vw, 52px);
+  letter-spacing: -0.04em;
+  margin: 35px 0 12px;
+  line-height: 1.2;
+  color: #321c32;
+}
+.lab h2 {
+  margin-top: 2em;
+  font-size: 22px;
+}
+.lab p {
+  max-width: 75ch;
+  font-size: 15px;
+  color: #664e59;
+}
+.lab .switches,
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 22px 0;
+}
+.lab :is(button, input, select) {
+  width: auto;
+  max-width: 100%;
+  border: 1px solid #decfc9;
+  border-radius: 12px;
+  padding: 10px 15px;
+  background: white;
+  font-size: 14px;
+}
+.lab button[aria-pressed="true"],
+.lab button:hover {
+  background: #421f3c;
+  color: white;
+}
+.lab .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.lab .metrics div,
+.lab details {
+  background: white;
+  border: 1px solid #ebded5;
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.lab .metrics b {
+  display: block;
+  font-size: 25px;
+}
+.lab details {
+  margin-bottom: 9px;
+}
+.lab summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.lab small {
+  display: block;
+  color: #725460;
+  letter-spacing: 0;
+  font-size: 13px;
+  margin: 4px 0 0 18px;
+}
+.lab code,
+.lab pre {
+  background: #f6ebe2;
+  white-space: pre-wrap;
+  display: block;
+  padding: 14px;
+  border-radius: 10px;
+  line-height: 1.6;
+  font-size: 13px;
+  max-height: 420px;
+  overflow: auto;
+  word-break: break-word;
+}
+.proof {
+  justify-content: center;
+  font-size: 13px;
+  padding-bottom: 80px;
+}
+.proof a {
+  color: var(--ink);
+}

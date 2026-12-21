@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "cases": 5,
+    "successes": 5,
+    "cases_with_violations": 0,
+    "mean_calls": 4,
+    "p95_chat_ms": 19287,
+    "mean_chat_ms": 8730,
+    "tokens": 0,
+    "cost_usd": null
+  },
+  "results": [
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ]
+      ],
+      "ms": 6487,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules-fallback"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ]
+      ],
+      "ms": 6483,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules-fallback"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ]
+      ],
+      "ms": 5568,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules-fallback"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Spicy veg under ₹300 in 30 minutes no peanuts"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart",
+          "preview_order"
+        ]
+      ],
+      "ms": 5827,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules-fallback"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Find pizza",
+        "add it"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ],
+        [
+          "add_to_cart",
+          "preview_order"
+        ]
+      ],
+      "ms": 19287,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules-fallback",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    }
+  ]
+}

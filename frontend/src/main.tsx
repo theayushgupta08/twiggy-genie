@@ -1,3 +1,4 @@
+import { Evaluations } from "./Lab";
 import { invite, contribute } from "./Extras";
 import { Restaurants, Details, useSaved } from "./Discovery";
 import type { Dish } from "./menu";
@@ -385,8 +386,13 @@ function App() {
             Sample dishes and illustrative photos · Orders are simulated.
           </footer>
         </div>
+        <div className="proof">
+          <a href="/evaluations">Evaluation results</a>
+        </div>
       </main>
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  location.pathname === "/evaluations" ? <Evaluations /> : <App />,
+);

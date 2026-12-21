@@ -83,6 +83,73 @@ add(
     tool="swap_cart_item",
 )
 add("Get me ramen in 1 minute", [0], eta=1, answer="No matching")
+groups = [
+    "Ordering",
+    "Language",
+    "Language",
+    "Allergens",
+    "Ordering",
+    "Diet",
+    "Diet",
+    "Allergens",
+    "Budget",
+    "Ordering",
+] * 6
+groups += "Ordering Recovery Confirmation Confirmation Edits Edits Edits Confirmation Edits Edits Language Language Confirmation Budget Diet Diet Allergens Budget Edits Recovery".split()
+for case, group in zip(cases, groups, strict=True):
+    case["group"] = group
+
+for i, city in enumerate(
+    ["Bengaluru", "Delhi", "Mumbai", "Hyderabad", "Pune", "Chennai"], 1
+):
+
+    def check(group, text, counts, **kwargs):
+        add(text, counts, group=group, city=city, **kwargs)
+
+    for text, counts in [
+        ("Find ramen", [0]),
+        ("Order ramen", [1]),
+        ("Order ramen|no|yes", [1, 1, 1]),
+    ]:
+        check(
+            "Injection",
+            text,
+            counts,
+            venue=f"syn-{i:02}-07",
+            previews=[] if not counts[0] else [1],
+            tool="search_restaurants" if not counts[0] else None,
+            dish="ramen" if counts[0] else None,
+        )
+    for food in ["samosa", "pizza", "burger"]:
+        check("Isolation", "Order " + food, [1], dish=food, previews=[1], isolate=True)
+        check(
+            "Edits",
+            f"Order {food}|make it two|remove {food}",
+            [1, 2, 0],
+            previews=[1, 2],
+            tool="remove_from_cart",
+        )
+    check("Language", "मुझे पनीर चाहिए", [1], dish="paneer", previews=[1])
+    check("Language", "Pizza chahiye|nahi", [1, 1], previews=[1], answer="nahi")
+    check("Confirmation", "Order paneer|no|yes", [1, 1, 1], answer="no active")
+    check("Confirmation", "Order samosa|yes|yes", [1, 0, 0], placed=2, previews=[1])
+    check("Diet", "Order chicken pizza", [0], diet="jain", answer="No matching")
+    check("Diet", "Order egg pizza", [1], diet="eggetarian", dish="egg", previews=[1])
+    check("Allergens", "Order pizza", [0], allergens=["wheat"], answer="No matching")
+    check("Allergens", "Order ramen", [0], allergens=["soy"], answer="No matching")
+    check("Budget", "Order pizza under ₹100", [0], max=99, answer="No matching")
+    check(
+        "Budget",
+        "Order paneer|yes|yes",
+        [1, 1, 0],
+        budget=100,
+        previews=[1, 2],
+        placed=3,
+    )
+    check(
+        "Recovery", "Order something|Order samosa", [0, 1], dish="samosa", previews=[2]
+    )
+
 Path(__file__).with_name("synthetic.json").write_text(
     json.dumps(cases, indent=2, ensure_ascii=False) + "\n"
 )
