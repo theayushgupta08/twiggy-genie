@@ -222,12 +222,17 @@ def allowlist(name, defaults):
 
 
 def create_manager():
+    hosts = allowlist("MCP_HOSTS", "localhost:*,127.0.0.1:*,[::1]:*")
+    origins = allowlist("MCP_ORIGINS", "http://localhost:*,http://127.0.0.1:*")
+    # Use the deployment platform's own hostname, never a client-supplied header.
+    production = os.getenv("VERCEL_PROJECT_PRODUCTION_URL")
+    if os.getenv("VERCEL_ENV") == "production" and production:
+        hosts.append(production)
+        origins.append("https://" + production)
     security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
-        allowed_hosts=allowlist("MCP_HOSTS", "localhost:*,127.0.0.1:*,[::1]:*"),
-        allowed_origins=allowlist(
-            "MCP_ORIGINS", "http://localhost:*,http://127.0.0.1:*"
-        ),
+        allowed_hosts=hosts,
+        allowed_origins=origins,
     )
     return StreamableHTTPSessionManager(
         app=server,

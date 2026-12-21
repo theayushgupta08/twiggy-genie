@@ -185,7 +185,7 @@ async def interpret(message):
         "systemInstruction": {
             "parts": [
                 {
-                    "text": "Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Omit missing fields. Ask if ambiguous. Never confirm purchases."
+                    "text": "Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
                 }
             ]
         },
@@ -236,6 +236,13 @@ async def interpret(message):
         data.exclude += local.exclude
         if local.action == "suggest":
             data.action = "suggest"
+        elif (
+            local.action == "add"
+            and data.action == "suggest"
+            and re.match(r"^\s*(?:please\s+)?(?:order|add)\s+", message, re.I)
+        ):
+            # An explicit order requests a cart preview. Placement still needs consent.
+            data.action = "add"
         return data, {
             "provider": model,
             "tokens": payload.get("usageMetadata", {}).get("totalTokenCount", 0),
