@@ -26,5 +26,7 @@ jobs:
         working-directory: frontend
       - run: docker compose up -d --build --wait
       - run: curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/catalogue | grep -q synthetic
+      - if: failure()
+        run: docker compose logs
       - if: always()
         run: docker compose down
