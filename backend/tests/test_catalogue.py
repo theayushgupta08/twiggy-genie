@@ -69,3 +69,8 @@ def test_dish_terms_do_not_match_restaurant_brand():
     for dish in result["dishes"]:
         assert "chicken" in dish["name"].lower()
         assert "burger" in dish["name"].lower()
+
+
+def test_public_cache_only():
+    assert "s-maxage" in client.get("/api/catalogue?city=Pune").headers["cache-control"]
+    assert "s-maxage" not in client.get("/api/cart").headers.get("cache-control", "")

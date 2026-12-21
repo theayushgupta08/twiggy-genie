@@ -47,3 +47,7 @@ uv run python ../scripts/check_mcp.py
 Open the root in a fresh browser. Test demo sign-in, an email signup and login, order preview, cancellation, order status reconnect, and a shared link in a second browser. Verify the displayed provider in chat. A rules-fallback response means the model request failed. Confirm that /mcp without a bearer token returns 401. Check that an external client can initialize, list tools and place an approved order. Do not submit a preview URL protected by a Vercel login.
 
 If a release fails, restore the previous Vercel deployment, retain the database and inspect the failed migration or function logs. Never paste bearer tokens, invite links, passwords or model keys into GitHub issues. Rotate exposed keys promptly. Monitor quotas and inactivity notices during the assessment. Remove synthetic profiles and secrets when evaluation is over.
+
+## Regional performance
+
+The single function region is Mumbai (bom1), targeting India and the recommended Supabase region. Verify the pooler region when provisioning. From backend run `TWIGGY_URL=https://YOUR-DOMAIN uv run python ../scripts/latency.py` to sample three public menu loads and one chat preview without placing. This uses one synthetic profile and may consume a Gemini request. Compare warm and cold samples separately. Only public menu responses have shared cache headers. Checkout always rechecks the database.
