@@ -1,0 +1,1282 @@
+{
+  "summary": {
+    "cases": 80,
+    "successes": 68,
+    "cases_with_violations": 0,
+    "mean_calls": 3.9,
+    "mean_chat_ms": 11624,
+    "tokens": 0,
+    "cost_usd": 0
+  },
+  "results": [
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6555,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6576,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6657,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6626,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6635,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6548,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 6524,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Bengaluru",
+      "calls": 2,
+      "ms": 4460,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Bengaluru",
+      "calls": 2,
+      "ms": 1883,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 4528,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 4431,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 4955,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 3879,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 4535,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 6105,
+      "violations": [],
+      "errors": [
+        "dish"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 7514,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 7396,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "ms": 3574,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "ms": 3512,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Delhi",
+      "calls": 4,
+      "ms": 6818,
+      "violations": [],
+      "errors": [
+        "dish"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 6348,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 7239,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 7423,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 10565,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 10527,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 11003,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 9472,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "ms": 4272,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "ms": 4692,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "ms": 8197,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 9768,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 13373,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 12983,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 10528,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 11303,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 16006,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 14248,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "ms": 11238,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "ms": 11190,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "ms": 13888,
+      "violations": [],
+      "errors": [
+        "dish"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 15517,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 16998,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 18373,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 14376,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 14829,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 15945,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 15300,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Chennai",
+      "calls": 2,
+      "ms": 7989,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Chennai",
+      "calls": 2,
+      "ms": 7466,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "ms": 16362,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 17884,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 20169,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 20060,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 13994,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 14341,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 16997,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 16631,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "ms": 10889,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "ms": 9159,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "ms": 11085,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Spicy veg under ₹300 in 30 minutes no peanuts"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 10929,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order something"
+      ],
+      "city": "Bengaluru",
+      "calls": 0,
+      "ms": 3181,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "yes"
+      ],
+      "city": "Bengaluru",
+      "calls": 0,
+      "ms": 3544,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a pizza",
+        "no",
+        "yes"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 17013,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add paneer",
+        "make it two"
+      ],
+      "city": "Bengaluru",
+      "calls": 7,
+      "ms": 21635,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a burger",
+        "remove burger"
+      ],
+      "city": "Bengaluru",
+      "calls": 6,
+      "ms": 18595,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "clear cart"
+      ],
+      "city": "Bengaluru",
+      "calls": 5,
+      "ms": 17080,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "yes",
+        "track order"
+      ],
+      "city": "Bengaluru",
+      "calls": 6,
+      "ms": 18570,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "yes",
+        "my usual"
+      ],
+      "city": "Bengaluru",
+      "calls": 10,
+      "ms": 31558,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Find pizza",
+        "add it"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 12868,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "मुझे पनीर चाहिए",
+        "हाँ"
+      ],
+      "city": "Bengaluru",
+      "calls": 5,
+      "ms": 15608,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Pizza chahiye",
+        "nahi"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 14293,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order 12 pizzas",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "city": "Bengaluru",
+      "calls": 7,
+      "ms": 32776,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add paneer",
+        "yes",
+        "yes"
+      ],
+      "city": "Bengaluru",
+      "calls": 6,
+      "ms": 26811,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get chicken burgers"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 10903,
+      "violations": [],
+      "errors": [
+        "dish"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Egg pizza please"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 11677,
+      "violations": [],
+      "errors": [
+        "dish"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Order egg pizza"
+      ],
+      "city": "Bengaluru",
+      "calls": 4,
+      "ms": 10769,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "answer"
+      ],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": false
+    },
+    {
+      "messages": [
+        "Order pizza under ₹400",
+        "make it two"
+      ],
+      "city": "Bengaluru",
+      "calls": 6,
+      "ms": 18638,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order spicy paneer",
+        "swap paneer for something less spicy"
+      ],
+      "city": "Bengaluru",
+      "calls": 8,
+      "ms": 18062,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen in 1 minute"
+      ],
+      "city": "Bengaluru",
+      "calls": 2,
+      "ms": 7086,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    }
+  ]
+}

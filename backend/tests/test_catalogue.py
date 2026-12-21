@@ -57,3 +57,15 @@ def test_travel():
         "dishes"
     ]
     assert all(d["eta_minutes"] == d["prep_minutes"] for d in dishes)
+
+
+def test_dish_terms_do_not_match_restaurant_brand():
+    result = (
+        client.get("/api/catalogue", params={"dish_terms": ["chicken", "burger"]})
+        .raise_for_status()
+        .json()
+    )
+    assert result["dishes"]
+    for dish in result["dishes"]:
+        assert "chicken" in dish["name"].lower()
+        assert "burger" in dish["name"].lower()

@@ -18,6 +18,9 @@ class Filters(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     q: str = Field(default="", max_length=100)
     cuisine: str = ""
+    dish_terms: list[Annotated[str, Field(max_length=90)]] = Field(
+        default_factory=list, max_length=20
+    )
     veg: bool = False
     jain: bool = False
     open_only: bool = False
@@ -113,6 +116,8 @@ def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids
         query = query.where(m.c.jain)
     if filters.max_price is not None:
         query = query.where(m.c.price_inr <= filters.max_price)
+    for term in filters.dish_terms:
+        query = query.where(m.c.name.icontains(term, autoescape=True))
     if filters.q:
         query = query.where(
             sa.or_(

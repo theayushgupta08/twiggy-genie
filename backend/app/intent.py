@@ -24,6 +24,7 @@ class Intent(BaseModel):
     ] = "ask"
     query: str = Field("", max_length=90)
     cuisine: str = ""
+    terms: list[str] = Field(default_factory=list, max_length=20)
     quantity: int = Field(1, ge=1, le=99)
     budget: int | None = Field(None, gt=0)
     eta: int | None = Field(None, gt=0)
@@ -67,8 +68,9 @@ def parse(message):
 
     for term, query in WORDS.items():
         if re.search(r"(?<![a-z])" + term + r"s?(?![a-z])", s):
-            i.query = query
-            break
+            if not i.query:
+                i.query = query
+            i.terms.append(query)
     for c in ("Japanese", "Italian", "Street Food", "North Indian", "American"):
         if c.casefold() in s:
             i.cuisine = c
@@ -103,6 +105,8 @@ def parse(message):
             "without|no |avoid|allerg|free|बिना|नहीं|bina|nahi|mat "
         ):
             i.exclude.append(label)
+            if label in i.terms:
+                i.terms.remove(label)
             if label == i.query:
                 i.query = ""
     qty = has(
@@ -221,6 +225,7 @@ async def interpret(message):
         ):
             if getattr(local, field):
                 setattr(data, field, getattr(local, field))
+        data.terms = local.terms
         data.exclude += local.exclude
         if local.action == "suggest":
             data.action = "suggest"

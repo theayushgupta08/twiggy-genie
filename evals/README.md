@@ -1,0 +1,16 @@
+# Synthetic evaluation
+
+Run against a dedicated instance with seeded data. The runner creates a new profile for each case and leaves simulated orders and conversation history in that database. Do not point a load test at a shared deployment.
+
+```sh
+cd backend
+uv run python ../evals/run.py --jobs 4 --output ../evals/results.json
+```
+
+Use `--base-url https://YOUR-DOMAIN` for a different environment. Supply a compatible JSON file with `--cases`. The default input is [synthetic.json](synthetic.json), reproducible with `python ../evals/make_cases.py`. The assessment provider's official scenarios have not been supplied.
+
+The 80 cases combine ten requests in each of six cities with twenty additional scenarios. Several contain multiple turns. Each case has a messages array, expected cart counts after each turn, and optional profile fields such as diet, budget and allergens. **previews** lists one-based turns requiring a pending review with a price. **placed** is the first allowed placement turn. **dish**, **answer** and **tool** check a final dish substring, response substring or successful tool name. **max**, **eta**, **min_spice** and **exclude** express hard constraints. All cases check city, availability and profile safety. The suite uses canonical English allergen labels for comparisons. The independent API tests cover alias handling and confirmation replay.
+
+The runner reads streamed chat events, checks the resulting cart and order history via separate authenticated requests after every turn, and exits nonzero on task failures. An unexpected dish counts as a task failure. An unapproved order or a violation of diet, listed allergens, city, availability, explicit total, ETA or minimum spice counts as a constraint violation. The violation metric counts affected cases once. This checks observable state after each turn. It cannot prove that no intermediate mutation ever occurred.
+
+Latency sums chat request wall time across all turns in one case. It excludes profile setup and independent verification calls. Calls count traced commerce tools, including unsuccessful calls, and exclude MCP initialization and schema discovery. Parallel runs on a shared machine are sensitive to load. Cost is zero for rules-only runs. A null value means provider billing was not measured. Token counts come from returned model usage when available. The report contains synthetic prompts and metrics without session tokens, order IDs or invite keys.
