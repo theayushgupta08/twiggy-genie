@@ -1,3 +1,4 @@
+import { Group, Voice } from "./Extras";
 import { useEffect, useState, useRef } from "react";
 import { ArrowUp, Plus, ShoppingBag, Sparkles } from "lucide-react";
 import type { useBasket } from "./Cart";
@@ -13,13 +14,19 @@ type Turn = {
   order_id?: string;
 };
 type History = { title: string; id: string };
+const hour =
+  (new Date().getUTCHours() + (new Date().getUTCMinutes() >= 30 ? 6 : 5)) % 24;
 const ideas = [
   [
     "curry",
     "Spicy & vegetarian",
     "Order something spicy and veg under ₹300 in 30 minutes, no peanuts",
   ],
-  ["samosa", "Evening snack", "Find samosas under ₹200"],
+  hour < 11
+    ? ["samosa", "Morning bite", "Find samosas under ₹200"]
+    : hour < 16
+      ? ["samosa", "Lunch under ₹350", "Suggest samosas under ₹350"]
+      : ["samosa", "Evening snack", "Find samosas under ₹200"],
   ["pizza", "Pizza night", "Order a vegetarian pizza"],
 ];
 function TraceList({ tools }: { tools: Trace[] }) {
@@ -181,7 +188,7 @@ export function Chat({
               <p>Tell me your budget, diet and delivery window.</p>
               <div className="ideas">
                 {ideas.map(([img, title, prompt]) => (
-                  <button key={img} onClick={() => setDraft(prompt)}>
+                  <button key={title} onClick={() => setDraft(prompt)}>
                     <img alt="" src={"/food/" + img + ".jpg"} />
                     {title}
                   </button>
@@ -220,6 +227,7 @@ export function Chat({
           {error && <p role="alert">{error}</p>}
           <div ref={bottom} />
         </div>
+        <Voice draft={setDraft} reply={last?.answer || ""} />
         <form
           className="composer"
           onSubmit={(e) => {
@@ -258,6 +266,7 @@ export function Chat({
             <button onClick={() => cart.open()}>Review cart</button>
           </>
         )}
+        {cart.basket && <Group refresh={cart.refresh} />}
         <button onClick={orders}>Order history</button>
         <p>Simulated deliveries only. No real charges.</p>
       </aside>

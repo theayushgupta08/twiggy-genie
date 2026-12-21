@@ -163,3 +163,25 @@ aside button {
     padding-top: 15px;
   }
 }
+.voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.voice button,
+.voice select {
+  font: inherit;
+  padding: 5px;
+  background: transparent;
+  border: none;
+}
+.invite {
+  background: #fff0df;
+  padding: 12px;
+  border-radius: 12px;
+}
+aside details {
+  margin: 16px 0;
+}

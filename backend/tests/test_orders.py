@@ -63,3 +63,16 @@ def test_stages():
         "OUT_FOR_DELIVERY",
         "DELIVERED",
     ]
+
+
+def test_group_access():
+    host, guest = account(), account()
+    key = client.post("/api/groups", headers=host).json()["invite"]
+    body = {"invite": key, "item_id": "syn-01-01-01"}
+    path = "/api/groups/items"
+    assert client.post(path, json=body, headers=guest).json() == {"added": True}
+    assert client.get("/api/cart", headers=guest).json()["items"] == []
+    assert len(client.get("/api/cart", headers=host).json()["items"]) == 1
+    client.delete("/api/groups", headers=guest)
+    client.delete("/api/groups", headers=host)
+    assert client.post(path, json=body, headers=guest).status_code == 404

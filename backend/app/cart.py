@@ -111,6 +111,7 @@ def locked_cart(
         if replace_id:
             conn.execute(lines.delete().where(owned, lines.c.item_id == replace_id))
         if action == "clear":
+            conn.execute(db.invites.delete().where(db.invites.c.profile_id == uid))
             conn.execute(lines.delete().where(owned))
         elif action == "remove":
             conn.execute(lines.delete().where(owned, lines.c.item_id == item_id))
