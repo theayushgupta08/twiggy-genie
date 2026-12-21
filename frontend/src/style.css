@@ -434,3 +434,22 @@ button:disabled {
     padding: 0 7px;
   }
 }
+.reviewBox {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 4px;
+  padding: 14px;
+  background: #fff7ee;
+  border-radius: 14px;
+}
+.reviewBox button {
+  background: #fff;
+  color: #9b3205;
+  border-color: #e6b698;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+}
+.reviewBox p {
+  line-height: 1.5;
+}

@@ -1,9 +1,10 @@
 from types import SimpleNamespace
+
 import pytest
-from fastapi.testclient import TestClient
 from app.main import app
-from app.safety import canonical, diet_allows, approvals, problems
+from app.safety import approvals, canonical, diet_allows, problems
 from app.synthetic import generate
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.parametrize(

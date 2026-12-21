@@ -6,18 +6,39 @@ type Basket = {
   items: { dish: Dish; quantity: number; subtotal_inr: number }[];
   total_inr: number;
   budget_inr: number;
+  max_total_inr: number | null;
   over_budget: boolean;
   eta_minutes: number | null;
   issues: string[];
 };
 
+type Review = {
+  cart: Basket;
+  confirmation_id: string;
+  expires_at: string;
+  required_approval: "above_budget" | "high_value" | null;
+};
+
 export function useBasket(session: number) {
   const [basket, setBasket] = useState<Basket>();
+  const [review, setReview] = useState<Review>();
+  useEffect(() => {
+    if (!review) return;
+    const timer = window.setTimeout(
+      () => {
+        setReview(undefined);
+        setError("Review expired. Preview the cart again.");
+      },
+      Math.max(0, Date.parse(review.expires_at) - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [review]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<AbortController | null>(null);
   async function request(method = "GET", item?: string, quantity?: number) {
+    setReview(undefined);
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
@@ -62,13 +83,52 @@ export function useBasket(session: number) {
     void request();
     return () => pending.current?.abort();
   }, [session]);
+  async function reviewCart() {
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(
+        "/api/checkout/" + (review ? "approve" : "preview"),
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "X-Twiggy": "web", "Content-Type": "application/json" },
+          body: review
+            ? JSON.stringify({
+                confirmation_id: review.confirmation_id,
+                approve: review.required_approval,
+              })
+            : undefined,
+        },
+      );
+      const data = await res.json();
+      if (controller.signal.aborted) return;
+      if (!res.ok) throw Error(data.detail || "Review unavailable.");
+      setReview(data);
+      setBasket(data.cart);
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setReview(undefined);
+        setError(err instanceof Error ? err.message : "Review unavailable.");
+      }
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
   function open(item?: string) {
     dialog.current?.showModal();
     void request(item ? "POST" : "GET", item);
   }
   const count = basket?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   const panel = (
-    <dialog className="basket" ref={dialog} aria-label="Your cart">
+    <dialog
+      className="basket"
+      ref={dialog}
+      aria-label="Your cart"
+      onClose={() => setReview(undefined)}
+    >
       <button
         className="close"
         aria-label="Close cart"
@@ -133,6 +193,53 @@ export function useBasket(session: number) {
             <p role="alert">
               ₹{basket.total_inr - basket.budget_inr} above your saved budget
             </p>
+          )}
+          {basket.max_total_inr !== null && (
+            <p>Cart limit ₹{basket.max_total_inr}</p>
+          )}
+          {!basket.issues.length && (
+            <div className="reviewBox">
+              {!review ? (
+                <button disabled={busy} onClick={reviewCart}>
+                  Preview order
+                </button>
+              ) : (
+                <>
+                  <small>ORDER PREVIEW</small>
+                  {review.required_approval === "above_budget" && (
+                    <>
+                      <p>
+                        Your usual budget is ₹{basket.budget_inr}. Allow ₹
+                        {basket.total_inr} for this cart?
+                      </p>
+                      <button disabled={busy} onClick={reviewCart}>
+                        Approve budget exception
+                      </button>
+                    </>
+                  )}
+                  {review.required_approval === "high_value" && (
+                    <>
+                      <p>
+                        This total exceeds ₹2,000. Confirm the full amount
+                        separately.
+                      </p>
+                      <button disabled={busy} onClick={reviewCart}>
+                        Confirm ₹{basket.total_inr} total
+                      </button>
+                    </>
+                  )}
+                  {!review.required_approval && (
+                    <p role="status">
+                      Review complete. No order has been placed.
+                    </p>
+                  )}
+                  <p>
+                    Preview only · Expires at{" "}
+                    {new Date(review.expires_at).toLocaleTimeString()}
+                  </p>
+                </>
+              )}
+            </div>
           )}
           <button
             className="switch"
