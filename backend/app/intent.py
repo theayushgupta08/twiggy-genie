@@ -181,7 +181,13 @@ def provider_reason(response: httpx.Response) -> str:
 
 async def extract(model, key, body):
     # Retry only extraction. Never replay commerce operations or quota failures.
-    async with httpx.AsyncClient(timeout=12) as client:
+    # Both standard text models are available on the free tier. Preserve
+    # any other explicitly selected model, including future deployments.
+    alternate = {
+        "gemini-3.1-flash-lite": "gemini-3.5-flash-lite",
+        "gemini-3.5-flash-lite": "gemini-3.1-flash-lite",
+    }.get(model, model)
+    async with httpx.AsyncClient(timeout=httpx.Timeout(10, connect=4)) as client:
         for attempt in range(2):
             try:
                 response = await client.post(
@@ -189,7 +195,7 @@ async def extract(model, key, body):
                     headers={"x-goog-api-key": key},
                     json=body,
                 )
-            except (httpx.ConnectError, httpx.ConnectTimeout):
+            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout):
                 if attempt:
                     raise
             else:
@@ -198,7 +204,8 @@ async def extract(model, key, body):
                     or response.status_code not in {500, 502, 503, 504}
                     or "retry-after" in response.headers
                 ):
-                    return response.raise_for_status().json()
+                    return model, response.raise_for_status().json()
+            model = alternate
             await asyncio.sleep(0.5)
 
 
@@ -259,7 +266,7 @@ async def interpret(message):
         "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
     }
     try:
-        payload = await extract(model, key, body)
+        model, payload = await extract(model, key, body)
         parts = payload["candidates"][0]["content"]["parts"]
         calls = [part["functionCall"] for part in parts if "functionCall" in part]
         if len(calls) != 1 or calls[0]["name"] != "food_request":
