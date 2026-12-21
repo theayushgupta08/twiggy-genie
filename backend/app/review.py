@@ -78,7 +78,7 @@ def verify(conn, uid, confirmation_id):
 
 
 def consume(conn, uid: UUID, confirmation_id: str) -> Cart:
-    """Call inside the same transaction as the future order insert and cart clear."""
+    """Call inside the same transaction as the order insert and cart clear."""
     cart, _, pending = verify(conn, uid, confirmation_id)
     if pending:
         raise HTTPException(409, "Additional approval required.")

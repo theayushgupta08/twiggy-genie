@@ -1,4 +1,4 @@
-name: Catalogue
+name: Commerce and MCP
 on:
   push:
     branches: [main]
@@ -44,6 +44,9 @@ jobs:
       - run: docker compose up -d --build --wait
       - run: curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/catalogue | grep synthetic > /dev/null
       - run: uv run --locked python ../scripts/check_auth.py
+        working-directory: backend
+      - name: Exercise all MCP tools over Streamable HTTP
+        run: uv run --locked python ../scripts/check_mcp.py
         working-directory: backend
       - if: failure()
         run: docker compose logs

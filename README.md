@@ -2,7 +2,7 @@
 
 A food ordering project for MCP clients and a multilingual web assistant.
 
-**Phase 5** adds dietary and allergy checks, cart spending limits and checkout reviews. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. Order placement is still in development.
+**Phase 6** exposes 12 authenticated MCP tools for discovery, carts, checkout and simulated orders. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. The web cart currently ends at preview. Use MCP or the commerce API to place a simulated order.
 
 ## Run locally
 
@@ -55,7 +55,41 @@ TOKEN=$(curl -fsS http://localhost:8000/api/eval/token \
 curl -fsS http://localhost:8000/api/profile -H "Authorization: Bearer $TOKEN"
 ```
 
-The token endpoint returns `{"token":"..."}`. Verify it with the profile endpoint above until the MCP transport is implemented. Use `PUT /api/profile` for a complete replacement and `POST /api/auth/logout` to revoke the current token.
+The token endpoint returns `{"token":"..."}`. Use this bearer token for Streamable HTTP at `/mcp`. Use `PUT /api/profile` for a complete replacement and `POST /api/auth/logout` to revoke the current token.
+
+## Connect an MCP client
+
+Start Compose and get `TOKEN` using the evaluator commands above. In a client that supports custom bearer headers, choose Streamable HTTP, point it at `http://127.0.0.1:8000/mcp` and send `Authorization: Bearer <token>` on every request. Use the API port directly. The browser session cookie is insufficient.
+
+Try the official Inspector CLI with Node 24.
+
+```sh
+npx -y @modelcontextprotocol/inspector@2.20.0 --cli http://127.0.0.1:8000/mcp \
+  --transport http --method tools/list --header "Authorization: Bearer $TOKEN"
+npx -y @modelcontextprotocol/inspector@2.20.0 --cli http://127.0.0.1:8000/mcp \
+  --transport http --method tools/call --tool-name view_cart --header "Authorization: Bearer $TOKEN"
+```
+
+To run the full two-user Python SDK check against the running stack, run `cd backend && uv run --locked python ../scripts/check_mcp.py`. The check creates fresh evaluation profiles, places and cancels a simulated order, and verifies isolation, replay protection and revocation. Set `TWIGGY_URL` to change the base URL.
+
+| Tool | Inputs and behavior |
+|---|---|
+| `search_restaurants` | Defaults to the profile city. Try `{"veg":true,"max_price":299,"max_eta":30,"min_spice":3}`. Each restaurant includes up to three matching dishes. Use limit and offset for paging. |
+| `get_menu` | Pass restaurant_id and optional filters for the full eligible selection. |
+| `add_to_cart` | Pass item_id from a dish's id field, quantity and optional max_total_inr. |
+| `view_cart` | No arguments. Returns quantities, totals, ETA and safety warnings. |
+| `update_cart` | Pass item_id and absolute quantity. |
+| `remove_from_cart` | Pass item_id. |
+| `clear_cart` | No arguments. Removes all lines. |
+| `preview_order` | No arguments. Show the returned cart and total to the user. |
+| `approve_order` | After explicit approval, send confirmation_id and approve equal to the pending step. Repeat with the replacement ID if a second approval is needed. |
+| `place_order` | After final user consent, send the latest confirmation_id. Returns order_id and status. |
+| `track_order` | Pass order_id for the current stage and original cart snapshot. |
+| `cancel_order` | Pass order_id before preparation starts. |
+
+The simulator advances every 30 seconds from PLACED through ACCEPTED, PREPARING and OUT_FOR_DELIVERY to DELIVERED. Cancellation is available for the first 60 seconds. No payment or real delivery occurs. The same operations use `POST /api/orders`, `GET /api/orders/{order_id}` and `POST /api/orders/{order_id}/cancel`.
+
+For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The deployed runtime must support ASGI lifespan and Streamable HTTP. OAuth discovery is outside this bearer-token implementation.
 
 ## Synthetic data
 
@@ -104,7 +138,7 @@ For a local demonstration, sign into a new demo, search for Copper Tandoor and a
 - A cart add or quantity update can include `max_total_inr`. This inclusive cap applies to the entire cart. Later writes can tighten it. Omitting it or sending a higher number cannot raise it. Removing the last item resets it.
 - An authenticated `POST /api/checkout/preview` returns the cart, `confirmation_id`, `expires_at` and `required_approval`. Only one review per profile remains current.
 - When an extra approval is required, show the amount and ask the user. Only after consent, send `POST /api/checkout/approve` with `{"confirmation_id":"<current id>","approve":"above_budget"}` or the requested `high_value` step. Each response replaces the ID without extending the five-minute window.
-- A null `required_approval` means no extra spending approval is pending. Final order consent and placement are separate, upcoming steps. Treat a 409 as a reason to recheck the cart and obtain a fresh preview.
+- A null `required_approval` means no extra spending approval is pending. Ask for final consent before calling place_order. Treat a 409 as a reason to recheck the cart and obtain a fresh preview.
 
 Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in the configured backend to check the fixture policies and review lifecycle. The fixture labels and alias list cannot establish real-world food safety.
 
@@ -112,7 +146,7 @@ Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in th
 
 The official catalogue and 40 assessment intents have not been supplied. No assessment results are claimed.
 
-The [architecture](ARCHITECTURE.md) describes the planned authenticated MCP and confirmation flows. MCP tools, Gemini chat and live deployment are pending.
+The [architecture](ARCHITECTURE.md) describes the authenticated MCP and confirmation flows. Gemini chat and live deployment are pending.
 
 ## Image sources
 

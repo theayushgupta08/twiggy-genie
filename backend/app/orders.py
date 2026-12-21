@@ -1,0 +1,109 @@
+"""Transactional simulated orders. Lifecycle is derived from the database clock."""
+
+from datetime import datetime
+from typing import Literal
+from uuid import UUID, uuid4
+
+import sqlalchemy as sa
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import db
+from .cart import Cart, locked_cart
+from .identity import User, browser
+from .review import consume
+
+router = APIRouter(prefix="/api/orders")
+Status = Literal[
+    "PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"
+]
+STAGES: tuple[Status, ...] = (
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+)
+
+
+class Placement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    confirmation_id: str = Field(min_length=1, max_length=128)
+
+
+class Order(BaseModel):
+    order_id: UUID
+    status: Status
+    placed_at: datetime
+    cancelled_at: datetime | None
+    cart: Cart
+
+
+def stage(seconds: float) -> Status:
+    return STAGES[min(4, max(0, int(seconds // 30)))]
+
+
+@router.post("", dependencies=browser)
+def place(user: User, body: Placement) -> Order:
+    with db.engine().begin() as conn:
+        cart = consume(conn, user.id, body.confirmation_id)
+        address = conn.scalar(
+            sa.select(db.profiles.c.address).where(db.profiles.c.id == user.id)
+        )
+        order_id = uuid4()
+        now = conn.scalar(sa.select(sa.func.clock_timestamp()))
+        conn.execute(
+            db.orders.insert().values(
+                id=order_id,
+                profile_id=user.id,
+                cart_revision=cart.revision,
+                address=address,
+                snapshot=cart.model_dump(mode="json"),
+                placed_at=now,
+            )
+        )
+        locked_cart(conn, user.id, "clear")
+        return Order(
+            order_id=order_id,
+            status="PLACED",
+            placed_at=now,
+            cancelled_at=None,
+            cart=cart,
+        )
+
+
+def read_order(user, order_id, cancel=False):
+    table = db.orders
+    with db.engine().begin() as conn:
+        owned = sa.and_(table.c.id == order_id, table.c.profile_id == user.id)
+        query = sa.select(table).where(owned)
+        row = conn.execute(query.with_for_update() if cancel else query).one_or_none()
+        if not row:
+            raise HTTPException(404, "Order not found.")
+        now = conn.scalar(sa.select(sa.func.clock_timestamp()))
+        current = stage((now - row.placed_at).total_seconds())
+        cancelled = row.cancelled_at
+        if cancel and not cancelled:
+            if current not in ("PLACED", "ACCEPTED"):
+                raise HTTPException(
+                    409, "Cancellation is closed once preparation starts."
+                )
+            conn.execute(table.update().where(owned).values(cancelled_at=now))
+            cancelled = now
+        return Order(
+            order_id=row.id,
+            status="CANCELLED" if cancelled else current,
+            placed_at=row.placed_at,
+            cancelled_at=cancelled,
+            cart=row.snapshot,
+        )
+
+
+@router.get("/{order_id}")
+def track(user: User, order_id: UUID) -> Order:
+    return read_order(user, order_id)
+
+
+@router.post("/{order_id}/cancel", dependencies=browser)
+def cancel(user: User, order_id: UUID) -> Order:
+    return read_order(user, order_id, True)
