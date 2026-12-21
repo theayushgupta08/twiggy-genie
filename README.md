@@ -2,7 +2,7 @@
 
 A food ordering project for MCP clients and a multilingual web assistant.
 
-**Phase 2** serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens and preparation time. Delivery estimates and checkout are still in development.
+**Phase 3** adds email login, demo sessions and per-user profiles. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens and preparation time. Delivery estimates and checkout are still in development.
 
 ## Run locally
 
@@ -35,6 +35,28 @@ npm run build
 npm run dev
 ```
 
+## Accounts
+
+Open **Sign in** to create an account, sign in or try a fresh one-hour demo. **Profile** edits delivery city, address, diet, allergens and budget. Browsing stays public. Member sessions last 12 hours.
+
+Docker Compose starts local Supabase Auth with email auto-confirmation. Use fictional addresses only. To run the local authentication smoke test against the running stack, use `cd backend && uv run python ../scripts/check_auth.py`. The script creates an isolated test member.
+
+For a standalone backend, email login needs `SUPABASE_AUTH_URL=https://<project-ref>.supabase.co/auth/v1` and the project's `SUPABASE_PUBLISHABLE_KEY`. Keep `DATABASE_URL` server-side. Set `COOKIE_SECURE=false` only for local HTTP. With email confirmation enabled, confirm the message before signing in. Demo and evaluator access work without an Auth service. Never deploy the development Compose credentials.
+
+## Evaluator access
+
+Each request creates a fresh profile with a 24-hour token. Supported diets are `veg`, `jain`, `eggetarian` and `nonveg`. Budget is a positive whole number of rupees.
+
+```sh
+TOKEN=$(curl -fsS http://localhost:8000/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}' \
+  | python -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+curl -fsS http://localhost:8000/api/profile -H "Authorization: Bearer $TOKEN"
+```
+
+The token endpoint returns `{"token":"..."}`. Verify it with the profile endpoint above until the MCP transport is implemented. Use `PUT /api/profile` for a complete replacement and `POST /api/auth/logout` to revoke the current token.
+
 ## Synthetic data
 
 [Restaurants](data/synthetic/restaurants.csv) and [menu items](data/synthetic/dishes.csv) cover Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. Each city has 20 restaurants and each restaurant offers 25 items. Recipes recur across restaurants with different prices, spice levels, ratings, prep times and allergen lists. Six descriptions contain deliberate prompt injections. The photos and allergen declarations are illustrative.
@@ -58,7 +80,7 @@ The loader also accepts a JSON file containing `restaurants` and `dishes` arrays
 
 The official catalogue and 40 assessment intents have not been supplied. No assessment results are claimed.
 
-The [architecture](ARCHITECTURE.md) describes the planned authenticated MCP and confirmation flows. The evaluation token route, MCP tools, Gemini chat and live deployment are pending.
+The [architecture](ARCHITECTURE.md) describes the planned authenticated MCP and confirmation flows. MCP tools, Gemini chat and live deployment are pending.
 
 ## Image sources
 
