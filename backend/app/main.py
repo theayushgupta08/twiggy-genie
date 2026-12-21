@@ -15,9 +15,11 @@ from . import (
     review,
 )
 from .hosting import RewriteQuery
+from .operations import Diagnostics
 
 app = FastAPI(title="Twiggy Genie", version="1.0.0", lifespan=mcp_server.lifespan)
 app.add_middleware(RewriteQuery)
+app.add_middleware(Diagnostics)
 app.include_router(identity.router)
 app.include_router(account.router)
 

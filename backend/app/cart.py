@@ -1,7 +1,12 @@
 """Cart commands use a profile row lock, including on the first add."""
 
+import hashlib
+import json
+from typing import Annotated
+from uuid import NAMESPACE_URL, uuid5
+
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.dialects.postgresql import insert
 
@@ -20,6 +25,7 @@ class Quantity(BaseModel):
 
 
 class Add(Quantity):
+    idempotency_key: str | None = Field(None, min_length=1, max_length=128)
     item_id: str = Field(min_length=1, max_length=64)
     quantity: int = Field(default=1, strict=True, ge=1, le=99)
 
@@ -42,9 +48,55 @@ class Cart(BaseModel):
 
 
 def cart_state(
-    user, action="view", item_id=None, quantity=None, limit=None, replace_id=None
+    user,
+    action="view",
+    item_id=None,
+    quantity=None,
+    limit=None,
+    replace_id=None,
+    request_key=None,
 ) -> Cart:
     with db.engine().begin() as conn:
+        if request_key:
+            # Serialize before checking the bounded, user-specific replay ledger.
+            p = db.profiles
+            conn.execute(sa.select(p.c.id).where(p.c.id == user.id).with_for_update())
+            docs = db.chats
+            key = uuid5(NAMESPACE_URL, f"twiggy:cart-requests:{user.id}")
+            fingerprint = hashlib.sha256(
+                json.dumps([action, item_id, quantity, limit, replace_id]).encode()
+            ).hexdigest()
+            tag = hashlib.sha256(request_key.encode()).hexdigest()
+            records = (
+                conn.scalar(
+                    sa.select(docs.c.state).where(
+                        docs.c.id == key, docs.c.profile_id == user.id
+                    )
+                )
+                or {}
+            )
+            if tag in records:
+                if records[tag] != fingerprint:
+                    raise HTTPException(
+                        409, "Request key reused with different cart details."
+                    )
+                return locked_cart(conn, user.id, "view")
+            records = dict(list(records.items())[-63:])
+            records[tag] = fingerprint
+            stmt = insert(docs).values(
+                id=key,
+                profile_id=user.id,
+                state=records,
+                turns=[],
+                updated_at=sa.func.now(),
+            )
+            conn.execute(
+                stmt.on_conflict_do_update(
+                    index_elements=[docs.c.id],
+                    set_={"state": records, "updated_at": sa.func.now()},
+                    where=docs.c.profile_id == user.id,
+                )
+            )
         return locked_cart(conn, user.id, action, item_id, quantity, limit, replace_id)
 
 
@@ -150,21 +202,37 @@ def view(user: User, response: Response) -> Cart:
     return cart_state(user)
 
 
+RequestKey = Annotated[
+    str | None, Header(alias="Idempotency-Key", min_length=1, max_length=128)
+]
+
+
 @router.post("/items", dependencies=browser)
-def add(user: User, body: Add) -> Cart:
-    return cart_state(user, "add", body.item_id, body.quantity, body.max_total_inr)
+def add(user: User, body: Add, request_key: RequestKey = None) -> Cart:
+    return cart_state(
+        user,
+        "add",
+        body.item_id,
+        body.quantity,
+        body.max_total_inr,
+        request_key=request_key or body.idempotency_key,
+    )
 
 
 @router.patch("/items/{item_id}", dependencies=browser)
-def update(user: User, item_id: str, body: Quantity) -> Cart:
-    return cart_state(user, "set", item_id, body.quantity, body.max_total_inr)
+def update(
+    user: User, item_id: str, body: Quantity, request_key: RequestKey = None
+) -> Cart:
+    return cart_state(
+        user, "set", item_id, body.quantity, body.max_total_inr, request_key=request_key
+    )
 
 
 @router.delete("/items/{item_id}", dependencies=browser)
-def remove(user: User, item_id: str) -> Cart:
-    return cart_state(user, "remove", item_id)
+def remove(user: User, item_id: str, request_key: RequestKey = None) -> Cart:
+    return cart_state(user, "remove", item_id, request_key=request_key)
 
 
 @router.delete("", dependencies=browser)
-def clear(user: User) -> Cart:
-    return cart_state(user, "clear")
+def clear(user: User, request_key: RequestKey = None) -> Cart:
+    return cart_state(user, "clear", request_key=request_key)

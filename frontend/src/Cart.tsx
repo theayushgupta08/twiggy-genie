@@ -55,7 +55,7 @@ export function useBasket(session: number, showOrders: () => void) {
       const res = await fetch("/api/cart" + path, {
         method,
         signal: controller.signal,
-        headers: { "X-Twiggy": "web", "Content-Type": "application/json" },
+        headers: { "X-Twiggy": "web", "Content-Type": "application/json",...(method==="GET"?{}:{"Idempotency-Key":crypto.randomUUID()}) },
         body:
           method === "POST"
             ? JSON.stringify({ item_id: item, quantity: quantity ?? 1 })

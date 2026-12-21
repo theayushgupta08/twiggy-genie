@@ -100,3 +100,34 @@ def test_atomic_adds():
         responses = list(workers.map(add, [a] * 4))
     assert all(r.is_success for r in responses)
     assert view(a)["items"][0]["quantity"] == 4
+
+
+def test_retry_and_request_trace():
+    a = session() | {"Idempotency-Key": "test-retry"}
+    with ThreadPoolExecutor(2) as pool:
+        replies = list(
+            pool.map(
+                lambda _: client.post(items, json={"item_id": first}, headers=a),
+                range(2),
+            )
+        )
+    assert all(r.json()["total_inr"] == 229 for r in replies)
+    assert replies[0].headers["x-request-id"] != replies[1].headers["x-request-id"]
+    assert "no-store" in replies[0].headers["cache-control"]
+    assert (
+        client.post(
+            items, json={"item_id": first, "quantity": 2}, headers=a
+        ).status_code
+        == 409
+    )
+    assert client.get("/api/chat", headers=a).json() == []
+
+
+def test_rate_limit_is_bounded():
+    from app.operations import Windows
+
+    limit = Windows()
+    assert limit.accept("a", 1, 0)
+    assert not limit.accept("a", 1, 1)
+    assert limit.accept("b", 1, 1)
+    assert limit.accept("a", 1, 60)
