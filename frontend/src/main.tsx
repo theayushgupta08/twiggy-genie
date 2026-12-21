@@ -11,14 +11,25 @@ import {
   Leaf,
   MapPin,
   Search,
+  Moon,
+  Sun,
   Sparkles,
+  Utensils,
   IndianRupee,
 } from "lucide-react";
 import { filterMenu, type Catalogue } from "./menu";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
+import "./theme.css";
 
 function App() {
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("twiggy-theme") === "dark",
+  );
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("twiggy-theme", dark ? "dark" : "light");
+  }, [dark]);
   const [chat, setChat] = useState(!invite);
   const [result, setResult] = useState("");
   const [data, setData] = useState<Catalogue>();
@@ -120,10 +131,17 @@ function App() {
         )}
         <div className="modes">
           <button aria-pressed={chat} onClick={() => setChat(true)}>
-            Ask Genie
+            <Sparkles size={17} /> Ask Genie
           </button>
           <button aria-pressed={!chat} onClick={() => setChat(false)}>
-            Explore menu
+            <Utensils size={16} /> Explore menu
+          </button>
+          <button
+            className="theme"
+            aria-label={dark ? "Light mode" : "Dark mode"}
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
         </div>
         <div hidden={!chat}>
@@ -191,7 +209,11 @@ function App() {
               <button onClick={() => location.reload()}>Retry</button>
             </p>
           ) : !data ? (
-            <p role="status">Loading menu…</p>
+            <div role="status" className="skeleton" aria-label="Loading menu">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} />
+              ))}
+            </div>
           ) : !dishes.length ? (
             <p role="status">
               No dishes match. <button onClick={clear}>Clear filters</button>
@@ -207,7 +229,11 @@ function App() {
                 {dishes.slice(0, limit).map((d) => (
                   <article key={city + d.id}>
                     <div className="photo">
-                      <img src={"/food/" + d.photo + ".jpg"} alt="" />
+                      <img
+                        loading="lazy"
+                        src={"/food/" + d.photo + ".jpg"}
+                        alt=""
+                      />
                       <span className={d.diet === "Veg" ? "green" : "brown"}>
                         ● {d.diet}
                       </span>

@@ -1,0 +1,291 @@
+:root {
+  --paper: #fff9f2;
+  --panel: #fff;
+  --ink: #321c32;
+  --muted: #735c61;
+  --line: #ebded5;
+  --accent: #cf4109;
+  --soft: #fff0df;
+  --shadow: 0 12px 32px #66321b08;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #191319;
+  --panel: #261e26;
+  --ink: #fff4eb;
+  --muted: #d6bdba;
+  --line: #50404a;
+  --accent: #ff9964;
+  --soft: #3e2930;
+  --shadow: none;
+  color-scheme: dark;
+}
+body {
+  background:
+    radial-gradient(ellipse 48% 35% at 20% 0, #ff9b501c, transparent),
+    var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+header,
+dialog,
+.conversation,
+aside,
+.search,
+article,
+button,
+input,
+select,
+.filterBar select,
+.filterBar button,
+dialog input,
+dialog select {
+  color: var(--ink);
+  background-color: var(--panel);
+  border-color: var(--line);
+}
+button {
+  transition:
+    transform 0.17s,
+    border-color 0.17s,
+    box-shadow 0.17s;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+:focus-visible {
+  outline: 3px solid #f48b49;
+  outline-offset: 3px;
+}
+a,
+small,
+em,
+b,
+.location svg:first-child,
+button.restaurant {
+  color: var(--accent);
+}
+.welcome p,
+aside p,
+.transcript details,
+.line,
+.allergens,
+footer,
+.info .dishAction > span,
+.orders small {
+  color: var(--muted);
+}
+main {
+  padding-top: 26px;
+}
+.modes {
+  gap: 6px;
+}
+.modes button {
+  height: 42px;
+  border-radius: 24px;
+}
+.modes .theme {
+  margin-left: auto;
+  width: 42px;
+  justify-content: center;
+}
+.genieGrid {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.conversation,
+aside,
+article,
+dialog {
+  box-shadow: var(--shadow);
+}
+.conversation {
+  height: clamp(590px, 75dvh, 860px);
+  background:
+    radial-gradient(ellipse 48% 45% at 50% 30%, #fe914516, transparent),
+    var(--panel);
+}
+.welcome {
+  margin: 1% auto;
+}
+.genieMark {
+  display: block;
+  position: static;
+  width: 78px;
+  height: auto;
+  margin: 0 auto 10px;
+}
+.welcome h1 {
+  font-size: clamp(34px, 4.1vw, 56px);
+  margin: 8px 0;
+}
+.ideas {
+  max-width: 635px;
+  gap: 15px;
+  margin: 26px auto 8px;
+}
+.ideas button {
+  max-width: none;
+  gap: 0;
+  padding: 0;
+  border-radius: 18px;
+  text-align: left;
+  display: block;
+  width: 100%;
+}
+.ideas img {
+  height: 106px;
+  display: block;
+  transition: transform 0.3s;
+}
+.ideas button:hover img {
+  transform: scale(1.04);
+}
+.ideas span {
+  display: block;
+  padding: 14px 12px;
+}
+aside .cartTitle {
+  gap: 10px;
+  justify-content: flex-start;
+  letter-spacing: -0.04em;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+aside details {
+  padding: 15px;
+  border-radius: 15px;
+  background: var(--soft);
+}
+aside summary {
+  font-weight: 700;
+}
+.composer {
+  box-shadow: 0 5px 25px #91462b0d;
+  border-color: var(--line);
+  background: var(--panel);
+}
+.voice {
+  margin: 6px 0;
+}
+.reviewBox,
+.invite {
+  background: var(--soft);
+}
+.mine,
+.basketButton,
+button[aria-pressed="true"] {
+  background: #392039;
+  color: #fff;
+}
+[data-theme="dark"] button[aria-pressed="true"],
+[data-theme="dark"] .basketButton,
+[data-theme="dark"] .mine {
+  background: #69334d;
+}
+[data-theme="dark"] .reviewBox button {
+  color: var(--ink);
+  background: var(--panel);
+}
+.skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+.skeleton div {
+  height: 260px;
+  background: linear-gradient(110deg, var(--soft), var(--panel), var(--soft));
+  background-size: 200%;
+  animation: shimmer 1.5s linear infinite;
+  border-radius: 22px;
+}
+@keyframes shimmer {
+  to {
+    background-position: 200% 0;
+  }
+}
+@media (max-width: 900px) {
+  .genieGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ideas button {
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  .ideas img {
+    width: 82px;
+    height: 54px;
+  }
+  .ideas {
+    gap: 8px;
+    margin-top: 18px;
+    flex-direction: column;
+  }
+  .conversation {
+    height: clamp(530px, 71dvh, 780px);
+  }
+  .genieMark {
+    width: 54px;
+  }
+  .welcome {
+    margin: 0;
+  }
+  .welcome h1 {
+    font-size: 32px;
+  }
+  .welcome p {
+    margin: 6px;
+  }
+}
+@media (max-width: 600px) {
+  main {
+    padding-top: 14px;
+    padding-bottom: 104px;
+  }
+  .modes {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 4;
+    justify-content: center;
+    padding: 10px 3% calc(10px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+  .modes button {
+    font-size: 13px;
+    padding: 0 11px;
+  }
+  .conversation {
+    height: calc(100dvh - 196px);
+    min-height: 435px;
+  }
+  .transcript {
+    padding-block: 10px;
+  }
+  .welcome p {
+    font-size: 13px;
+  }
+  .ideas img {
+    height: 47px;
+  }
+  .ideas span {
+    padding: 10px;
+  }
+  .ideas {
+    margin-top: 12px;
+  }
+  .composer input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
