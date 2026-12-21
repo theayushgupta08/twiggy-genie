@@ -1,4 +1,6 @@
 import { invite, contribute } from "./Extras";
+import { Restaurants, Details, useSaved } from "./Discovery";
+import type { Dish } from "./menu";
 import { Chat } from "./Chat";
 import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
@@ -35,6 +37,30 @@ function App() {
   const [data, setData] = useState<Catalogue>();
   const [failed, setFailed] = useState(false);
   const [city, setCity] = useState("Bengaluru");
+  const saved = useSaved();
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [detail, setDetail] = useState<Dish>();
+  const [venue, setVenue] = useState<Dish>();
+  const [category, setCategory] = useState("");
+  function choose(d?: Dish) {
+    clear();
+    setVenue(d);
+    setLimit(30);
+    setCategory("");
+    window.scrollTo({ top: 0 });
+  }
+  useEffect(() => {
+    setVenue(undefined);
+    setCategory("");
+    setDetail(undefined);
+  }, [city]);
+  async function add(d: Dish, q = 1) {
+    setDetail(undefined);
+    if (invite) {
+      setResult(await contribute(d.id));
+      document.querySelector(".invite")?.scrollIntoView();
+    } else basket.open(d.id, q);
+  }
   const [query, setQuery] = useState("");
   const [veg, setVeg] = useState(false);
   const [budget, setBudget] = useState(false);
@@ -69,6 +95,11 @@ function App() {
   }, [city]);
   const dishes = filterMenu(data?.dishes ?? [], query, veg, budget).filter(
     (d) =>
+      (!venue || venue.restaurant_id === d.restaurant_id) &&
+      (!category || (category === "Jain" ? d.jain : d.diet === category)) &&
+      (!onlySaved ||
+        saved.ids.includes(d.id) ||
+        saved.ids.includes(d.restaurant_id)) &&
       (!cuisine || d.cuisine === cuisine) &&
       (!fast || d.eta_minutes <= 30) &&
       (!rated || d.restaurant_rating >= 4) &&
@@ -78,6 +109,8 @@ function App() {
     new Set(data?.dishes.map((d) => d.cuisine)),
   ).sort();
   function clear() {
+    setOnlySaved(false);
+    setCategory("");
     setQuery("");
     setVeg(false);
     setBudget(false);
@@ -148,10 +181,37 @@ function App() {
           <Chat key={session} cart={basket} orders={orders.open} />
         </div>
         <div hidden={chat}>
-          <small>EXPLORE / SYNTHETIC MENU</small>
-          <h1>
-            What are you <em>craving?</em>
-          </h1>
+          {detail && (
+            <Details
+              dish={detail}
+              close={() => setDetail(undefined)}
+              group={!!invite}
+              add={(q) => add(detail, q)}
+            />
+          )}
+          {venue ? (
+            <div className="cover">
+              <button onClick={() => choose()}>← All restaurants</button>
+              <h1>{venue.restaurant}</h1>
+              <p>
+                {venue.city} · {venue.cuisine} · ★ {venue.restaurant_rating} ·{" "}
+                {venue.is_open ? "Open" : "Closed"}
+              </p>
+              <img alt="" src={"/food/" + venue.photo + ".jpg"} />
+            </div>
+          ) : (
+            <>
+              <small>DISCOVER · {city.toUpperCase()}</small>
+              <h1>
+                Popular in <em>{city}</em>
+              </h1>
+              <Restaurants
+                items={data?.dishes ?? []}
+                choose={choose}
+                saved={saved}
+              />
+            </>
+          )}
           <div className="tools">
             <label className="search">
               <Search size={20} />
@@ -195,7 +255,14 @@ function App() {
             >
               Open now
             </button>
-            {(cuisine ||
+            <button
+              aria-pressed={onlySaved}
+              onClick={() => setOnlySaved(!onlySaved)}
+            >
+              Saved on device
+            </button>
+            {(onlySaved ||
+              cuisine ||
               fast ||
               rated ||
               veg ||
@@ -203,6 +270,19 @@ function App() {
               query ||
               openOnly) && <button onClick={clear}>Reset</button>}
           </div>
+          {venue && (
+            <div className="categories">
+              {["", "Veg", "Jain", "Egg", "Non-veg"].map((c) => (
+                <button
+                  key={c}
+                  aria-pressed={category === c}
+                  onClick={() => setCategory(c)}
+                >
+                  {c || "All dishes"}
+                </button>
+              ))}
+            </div>
+          )}
           {failed ? (
             <p role="alert">
               Menu unavailable.{" "}
@@ -229,6 +309,7 @@ function App() {
                 {dishes.slice(0, limit).map((d) => (
                   <article key={city + d.id}>
                     <div className="photo">
+                      {saved.heart(d.id, d.name)}
                       <img
                         loading="lazy"
                         src={"/food/" + d.photo + ".jpg"}
@@ -243,8 +324,7 @@ function App() {
                         <button
                           className="restaurant"
                           onClick={() => {
-                            clear();
-                            setQuery(d.restaurant);
+                            choose(d);
                           }}
                         >
                           {d.restaurant}
@@ -255,7 +335,12 @@ function App() {
                         </span>
                       </div>
                       <h2>
-                        {d.name}
+                        <button
+                          className="nameButton"
+                          onClick={() => setDetail(d)}
+                        >
+                          {d.name}
+                        </button>
                         <span>₹{d.price_inr}</span>
                       </h2>
                       <div className="allergens">
@@ -271,14 +356,7 @@ function App() {
                         <button
                           disabled={!d.is_open || basket.busy}
                           aria-label={"Add " + d.name}
-                          onClick={async () => {
-                            if (invite) {
-                              setResult(await contribute(d.id));
-                              document
-                                .querySelector(".invite")
-                                ?.scrollIntoView();
-                            } else basket.open(d.id);
-                          }}
+                          onClick={() => add(d)}
                         >
                           {d.is_open
                             ? invite

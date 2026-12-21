@@ -1,0 +1,104 @@
+.venues {
+  display: flex;
+  overflow-x: auto;
+  gap: 14px;
+  scroll-snap-type: x proximity;
+  padding: 4px 0 12px;
+  margin: 0 0 15px;
+  scrollbar-width: thin;
+}
+.venues > div,
+.photo {
+  position: relative;
+  scroll-snap-align: start;
+}
+.venue {
+  width: 250px;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+  padding: 8px 36px 8px 8px;
+  gap: 10px;
+}
+.venue img {
+  position: static;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.venue small {
+  display: block;
+  letter-spacing: 0;
+  margin-top: 5px;
+  font-weight: 600;
+}
+.heart {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  justify-content: center;
+  z-index: 1;
+}
+.heart[aria-pressed="true"] {
+  color: #fff;
+  background: #be344a;
+}
+.detail img,
+.cover img {
+  position: static;
+  object-fit: cover;
+  border-radius: 18px;
+  width: 100%;
+  height: 168px;
+  margin-bottom: 12px;
+}
+.detail .close {
+  background: var(--panel);
+}
+.detail input {
+  max-width: 100px;
+  margin: 0 0 0 16px;
+}
+.cover {
+  margin-bottom: 22px;
+}
+.cover h1 {
+  margin-bottom: 12px;
+}
+.cover img {
+  height: clamp(120px, 23vw, 230px);
+}
+.categories {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  padding: 10px 0;
+  z-index: 2;
+  margin-bottom: 16px;
+}
+.categories button {
+  flex-shrink: 0;
+  font-size: 13px;
+  height: 38px;
+}
+.nameButton {
+  font: inherit;
+  font-weight: 750;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  white-space: normal;
+  height: auto;
+}
+.nameButton:hover {
+  text-decoration: underline;
+}

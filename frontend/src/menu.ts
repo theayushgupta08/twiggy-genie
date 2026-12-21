@@ -10,6 +10,7 @@ export type Dish = {
   price_inr: number;
   diet: "Veg" | "Egg" | "Non-veg";
   allergens: string[];
+  spice?: number;
   prep_minutes: number;
   cuisine: string;
   restaurant_rating: number;
