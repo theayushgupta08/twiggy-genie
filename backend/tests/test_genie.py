@@ -25,3 +25,13 @@ def test_no_implicit_consent():
     state = {"pending": {"id": "abc", "step": None}}
     asyncio.run(decide("no", state, forbidden, {}))
     assert "pending" not in state
+
+
+def test_language():
+    from app.language import detect, localize
+
+    assert parse("veggie pizza no peanuts").exclude == ["peanut"]
+    assert not parse("veggie").query
+    assert parse("मुझे दो समोसे चाहिए").quantity == 2
+    assert detect("pizza chahiye") == "mixed"
+    assert "हाँ" in localize("Reply yes or no.", detect("पनीर"))

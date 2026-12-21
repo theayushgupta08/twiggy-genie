@@ -157,3 +157,13 @@ chats = sa.Table(
     sa.Column("state", sa.JSON, nullable=False),
     sa.Column("busy_until", sa.DateTime(timezone=True)),
 )
+
+invites = sa.Table(
+    "group_invites",
+    metadata,
+    sa.Column(
+        "profile_id", sa.ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True
+    ),
+    sa.Column("digest", sa.Text, unique=True, nullable=False),
+    sa.Column("expires", sa.DateTime(timezone=True), nullable=False),
+)

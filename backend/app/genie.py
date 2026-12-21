@@ -18,7 +18,7 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db, identity, intent, safety
+from . import db, identity, intent, safety, language
 
 router = APIRouter(prefix="/api/chat")
 table = db.chats
@@ -167,6 +167,10 @@ async def decide(text, state, call, usage):
         return f"Order placed · ₹{order['cart']['total_inr']}. Follow it in Orders."
     if phrase in {"no", "no thanks", "nahi", "नहीं"}:
         return "I didn't place an order. Your cart is unchanged."
+    suggested = state.pop("suggested", None)
+    if suggested and phrase in {"add it", "order it", "add karo", "जोड़ो"}:
+        await call("add_to_cart", **suggested)
+        return preview(state, await call("preview_order"))
     plan, metrics = await intent.interpret(text)
     usage.update(metrics)
     if plan.action == "ask":
@@ -178,6 +182,7 @@ async def decide(text, state, call, usage):
             if not recent:
                 return "No previous orders found."
             order_id = recent[0]["order_id"]
+        state["order_id"] = order_id
         order = await call("track_order", order_id=order_id)
         return "Order status · " + order["status"].replace("_", " ").lower()
     if plan.action == "clear":
@@ -284,6 +289,9 @@ async def decide(text, state, call, usage):
         ),
     )
     if plan.action == "suggest":
+        state["suggested"] = dict(
+            item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget
+        )
         return f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Ask me to add it by name."
     params = dict(item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget)
     if plan.action == "swap":
@@ -307,6 +315,7 @@ async def chat(body: Message, user: identity.User, request: Request):
 
     async def run():
         started = monotonic()
+        lang = language.detect(body.message, state.get("language"))
         try:
             async with asyncio.timeout(75), connect(token) as client:
 
@@ -332,6 +341,8 @@ async def chat(body: Message, user: identity.User, request: Request):
             state.pop("pending", None)
             answer = "I couldn't verify that request. Check your cart and orders before retrying."
             usage["failed"] = True
+        state["language"] = lang
+        answer = language.localize(answer, lang)
         turn = {
             "message": body.message,
             "answer": answer,

@@ -39,8 +39,10 @@ WORDS = {
     "पनीर": "paneer",
     "ramen": "ramen",
     "pizza": "pizza",
+    "पिज्जा": "pizza",
     "पिज़्ज़ा": "pizza",
     "samosa": "samosa",
+    "समोसे": "samosa",
     "समोसा": "samosa",
     "burger": "burger",
     "chicken": "chicken",
@@ -64,7 +66,7 @@ def parse(message):
         return re.search(pattern, s)
 
     for term, query in WORDS.items():
-        if term in s:
+        if re.search(r"(?<![a-z])" + term + r"s?(?![a-z])", s):
             i.query = query
             break
     for c in ("Japanese", "Italian", "Street Food", "North Indian", "American"):
@@ -80,7 +82,7 @@ def parse(message):
         i.eta = int(eta[1])
     i.mild = bool(has("less spicy|mild|not spicy|kam (?:spicy|teekha)|कम तीख"))
     i.spice = 0 if i.mild else 3 if has("spicy|teekha|tikha|तीख|मसालेदार") else 0
-    i.veg = bool(has(r"\bveg(?:etarian)?\b|शाकाहारी") and not has(r"non[ -]?veg"))
+    i.veg = bool(has(r"\bveg(?:etarian|gie)?\b|शाकाहारी") and not has(r"non[ -]?veg"))
     i.jain = bool(has("jain|जैन"))
     for label in (
         "peanut",
@@ -97,7 +99,9 @@ def parse(message):
         "मूंगफली",
         "moongfali",
     ):
-        if label in s and has("without|no |avoid|allerg|free|बिना|नहीं|nahi|mat "):
+        if re.search(r"(?<![a-z])" + label + r"s?(?![a-z])", s) and has(
+            "without|no |avoid|allerg|free|बिना|नहीं|bina|nahi|mat "
+        ):
             i.exclude.append(label)
             if label == i.query:
                 i.query = ""
@@ -135,7 +139,7 @@ def parse(message):
     ):
         i.action = (
             "suggest"
-            if has("suggest|recommend|show|find|options|what|दिखाओ")
+            if has("suggest|recommend|show|find|options|what|दिखाओ|batao|सुझाओ")
             else "add"
         )
     return i

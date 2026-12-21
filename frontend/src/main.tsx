@@ -1,3 +1,4 @@
+import { invite, contribute } from "./Extras";
 import { Chat } from "./Chat";
 import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
@@ -18,7 +19,8 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 
 function App() {
-  const [chat, setChat] = useState(true);
+  const [chat, setChat] = useState(!invite);
+  const [result, setResult] = useState("");
   const [data, setData] = useState<Catalogue>();
   const [failed, setFailed] = useState(false);
   const [city, setCity] = useState("Bengaluru");
@@ -110,6 +112,12 @@ function App() {
       {orders.panel}
       {basket.panel}
       <main>
+        {invite && (
+          <p role="status" className="invite">
+            Group order · Sign in, then add from Explore menu. {result}{" "}
+            <a href="/">Leave group</a>
+          </p>
+        )}
         <div className="modes">
           <button aria-pressed={chat} onClick={() => setChat(true)}>
             Ask Genie
@@ -237,9 +245,20 @@ function App() {
                         <button
                           disabled={!d.is_open || basket.busy}
                           aria-label={"Add " + d.name}
-                          onClick={() => basket.open(d.id)}
+                          onClick={async () => {
+                            if (invite) {
+                              setResult(await contribute(d.id));
+                              document
+                                .querySelector(".invite")
+                                ?.scrollIntoView();
+                            } else basket.open(d.id);
+                          }}
                         >
-                          {d.is_open ? "Add +" : "Closed"}
+                          {d.is_open
+                            ? invite
+                              ? "Add to group"
+                              : "Add +"
+                            : "Closed"}
                         </button>
                       </div>
                     </div>
