@@ -1,6 +1,6 @@
 import { Group, Voice } from "./Extras";
 import { useEffect, useState, useRef } from "react";
-import { ArrowUp, Plus, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowUp, Plus, ShoppingBag } from "lucide-react";
 import type { useBasket } from "./Cart";
 import "./chat.css";
 
@@ -181,7 +181,11 @@ export function Chat({
         <div className="transcript">
           {!turns.length && !busy && (
             <div className="welcome">
-              <Sparkles size={36} color="#df4c0a" />
+              <img className="genieMark" src="/genie.svg" alt="" />
+              <small>
+                GOOD{" "}
+                {hour < 12 ? "MORNING" : hour < 17 ? "AFTERNOON" : "EVENING"}
+              </small>
               <h1>
                 What are you <em>craving?</em>
               </h1>
@@ -190,7 +194,7 @@ export function Chat({
                 {ideas.map(([img, title, prompt]) => (
                   <button key={title} onClick={() => setDraft(prompt)}>
                     <img alt="" src={"/food/" + img + ".jpg"} />
-                    {title}
+                    <span>{title} ↗</span>
                   </button>
                 ))}
               </div>
@@ -248,8 +252,9 @@ export function Chat({
         </form>
       </div>
       <aside>
-        <ShoppingBag size={23} />
-        <h2>Your cart</h2>
+        <h2 className="cartTitle">
+          <ShoppingBag size={21} /> Your cart
+        </h2>
         {!cart.basket ? (
           <p>Sign in or choose a demo account to start ordering.</p>
         ) : !cart.basket.items.length ? (
