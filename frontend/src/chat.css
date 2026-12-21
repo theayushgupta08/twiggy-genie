@@ -39,6 +39,7 @@ aside {
   justify-content: space-between;
 }
 .chatTools select {
+  min-width: 0;
   border: none;
   max-width: 55%;
   font-weight: 700;
@@ -136,7 +137,7 @@ aside button {
 }
 @media (max-width: 800px) {
   .genieGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .conversation {
     padding: 12px;
@@ -184,4 +185,24 @@ aside button {
 }
 aside details {
   margin: 16px 0;
+}
+.conversation,
+.chatTools,
+.composer,
+aside {
+  min-width: 0;
+}
+.chatTools button {
+  flex-shrink: 0;
+}
+@media (max-width: 390px) {
+  .chatTools button,
+  .consent button:first-child {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .voice button,
+  .voice select {
+    padding: 3px;
+  }
 }

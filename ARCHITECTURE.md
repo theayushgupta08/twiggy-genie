@@ -1,12 +1,12 @@
 # Architecture
 
-React and Vite serve the web client. FastAPI hosts the commerce API. The first milestone uses deterministic fixtures so developers can run the app without credentials.
+React and Vite serve the web client. FastAPI hosts the commerce API. The local stack uses deterministic fixtures so developers can run the app without credentials.
 
 ## Trust boundaries
 
-External assistants use authenticated Streamable HTTP at `/mcp`. Genie will use this same endpoint. The commerce layer validates ownership, dietary restrictions, allergens, prices and restaurant availability independently of model output. Catalogue text is untrusted.
+External assistants use authenticated Streamable HTTP at `/mcp`. Genie uses this same endpoint. The commerce layer validates ownership, dietary restrictions, allergens, prices and restaurant availability independently of model output. Catalogue text is untrusted.
 
-PostgreSQL stores profiles, carts, pending reviews and order snapshots. Checkout consumes an expiring confirmation tied to the user, cart revision and total in the same transaction that creates the order. Genie will require an affirmative response to a displayed preview and extra approval above ₹2,000.
+PostgreSQL stores profiles, carts, pending reviews and order snapshots. Checkout consumes an expiring confirmation tied to the user, cart revision and total in the same transaction that creates the order. Genie requires an affirmative response to a displayed preview and extra approval above ₹2,000.
 
 ## Catalogue data flow
 
@@ -26,7 +26,7 @@ FastAPI forwards email and password to Supabase Auth over its signup or password
 
 The backend generates a random 256-bit Twiggy token and stores its SHA-256 digest and expiry. Member and demo sessions use an HttpOnly, SameSite=Lax cookie, secure by default. Browser writes require the X-Twiggy header and use the same origin. Do not enable arbitrary credentialed CORS. The evaluation endpoint returns a bearer token in JSON. Explicit authorization takes precedence over cookies, including when invalid. Logout deletes the matching session. Upstream revocation does not invalidate independent Twiggy sessions before expiry.
 
-The authenticated profile ID comes from the session join. No profile ID is accepted from the client. Row level security is enabled on both private tables with no browser policies. The trusted API database owner performs scoped queries. A demo or evaluation request creates its own profile without a Supabase identity. Expiry blocks access but leaves rows until cleanup. Before public deployment, set retention and rate limits for these endpoints.
+The authenticated profile ID comes from the session join. No profile ID is accepted from the client. Row level security is enabled on private application tables with no browser policies. The trusted API database owner performs scoped queries. A demo or evaluation request creates its own profile without a Supabase identity. Expiry blocks access but leaves rows until cleanup. Before public deployment, set retention and rate limits for these endpoints.
 
 The current profile stores one editable address and an array of normalized allergen labels. Saved preferences do not yet filter the browsing catalogue. Cart changes and reviews enforce the profile on the server.
 
@@ -57,3 +57,34 @@ FastAPI starts the official Python SDK's stateless Streamable HTTP session manag
 Discovery filters dishes by the saved city, diet, allergens and opening status. Search bounds the returned menus to reduce model context. The restaurant description field never enters the response. The client must pass any explicit overall spending limit to the cart and present each required approval to the user.
 
 Order placement snapshots the validated cart, prices and saved address in PostgreSQL. The simulator supports evaluation profiles with a city only. No address is returned in tool output. Tracking computes status from the database clock and placed timestamp. Cancellation locks the owned order before checking the preparation cutoff. A cancelled order remains cancelled across restarts.
+
+## Genie decisions and data flow
+
+```mermaid
+flowchart LR
+  UI[React chat] -->|POST chat with SSE| G[Genie]
+  G -->|User message only| L[Optional Gemini extraction]
+  L -->|Typed constraints| G
+  G -->|Python MCP client| M[Authenticated /mcp]
+  X[External assistant] -->|Bearer token| M
+  M --> C[Commerce services]
+  UI -->|REST and order events| C
+  C --> DB[(PostgreSQL)]
+  G -->|Conversation and lease| DB
+```
+
+The model can extract a search, suggestion, add request or clarification. The local parser preserves recognized constraints, including dish terms. Catalogue descriptions are excluded from tool results and model requests. The orchestration code selects tools. Only the affirmative branch with an existing review can call approve_order or place_order. A bare yes without a pending preview has no authority. Replies other than an affirmative end that pending prompt.
+
+When a request lacks a dish or usable constraints, Genie asks one question. A cart edit requires one identifiable line. Suggestions leave the cart unchanged and an “add it” follow-up uses the saved item. A swap validates the proposed replacement before committing any deletion. “My usual” looks at the last five orders, skips cancellations, then searches for a previous single-line meal under current constraints. It never reuses a previous approval.
+
+A profile-scoped conversation stores messages, timings, tool names and server-side state. A 90-second lease serializes turns per conversation. Browser history omits private state. The chat response emits the conversation ID, completed tool events, answer lines and a saved final turn. This is application-level streaming. The model extracts fields rather than generating prose token by token. If a connection drops during checkout, consult order history before retrying.
+
+## Live status and shared carts
+
+The browser opens an EventSource on an owned order. The API reads an initial snapshot before sending headers, checks the clock every two seconds with short database connections, and closes on delivery or cancellation. Short streams reconnect automatically for active orders. A reconnect receives the current state, so no worker has to stay alive for the entire delivery.
+
+The link fragment carries a random one-hour invite. The database holds its digest. An authenticated contributor submits the key and a single dish ID in the request body. The service locks both profiles in stable order, verifies the invite again, validates the host cart and guest restrictions, and rolls back on budget or policy failure. It never returns the host cart or address. A contribution invalidates existing checkout previews. Sharing expires on a new invite, revocation, cart clearing or placement.
+
+## Hosting
+
+Docker uses the Python SDK over TCP. The Vercel entry point uses HTTPX ASGI transport for Genie's internal HTTP requests to /mcp. It still runs MCP initialization, bearer checks, schema validation and the same tools. External assistants always use the public HTTP endpoint. Hosts without lifespan get a request-scoped stateless manager. The hosted process uses a small SQLAlchemy pool and disables automatic prepared statements for pooler compatibility. See [deployment steps](DEPLOYMENT.md).

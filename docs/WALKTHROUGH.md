@@ -1,0 +1,26 @@
+# Reviewer walkthrough
+
+Start with Docker Compose, a new Bengaluru demo and a clear cart. The dataset is fictional. The [mobile screenshot](mobile.png) shows how the confirmation fits on a phone.
+
+## 1. Ask, act and confirm
+
+Send “Order something”. With no actionable constraint, Genie asks one question. Follow with “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes”. Inspect the four calls and the cart. For a single line, “make it two” targets that line. A price cap is sticky. Changing the total beyond it must leave the original cart intact.
+
+Ask for “preview” and then “yes”. Open **Orders** or follow the status in chat. “My usual” in a fresh conversation uses recent non-cancelled orders and still requires a new preview. For a replacement demo, start with an empty cart and try “Order spicy paneer” followed by “swap paneer for something less spicy”.
+
+## 2. Explain the confirmation ID
+
+A model can misunderstand the user or repeat a request. The checkout service controls one expiring review for the profile and cart revision. A price change, cart change, new preview or profile edit invalidates the old authorization. A budget exception and a high-value approval each rotate the ID. Final consumption, order insertion and cart clearing share one transaction. Two concurrent placement attempts produce one order. The external MCP client must still obtain real human consent.
+
+Demonstrate it with “Order 12 pizzas” on an empty ₹500 profile. Review the total, answer the budget question, approve the high-value amount separately, and then decide whether to place. A “no” ends the prompt without placing.
+
+## 3. Show a measured failure
+
+In the [baseline](../evals/baseline.json), the vegetarian chicken-pizza test could lead to a vegetarian pizza. The safety filter rejected chicken, but the parser discarded that part of the request. The fix keeps multiple recognized food terms and matches each against the dish name. The desired result is an empty cart and an explanation that no matching dish was found. Compare the [CI run](https://github.com/theayushgupta08/twiggy-genie/actions/runs/50773270063) with the baseline. These are synthetic cases in deterministic mode.
+
+## 4. Inspect the boundaries
+
+- [Intent extraction](../backend/app/intent.py) and [orchestration](../backend/app/genie.py) separate language understanding from ordering authority.
+- [MCP tools](../backend/app/mcp_server.py) authenticate each HTTP request and validate structured inputs and outputs.
+- [Safety](../backend/app/safety.py), [cart transactions](../backend/app/cart.py) and [review checks](../backend/app/review.py) apply regardless of client.
+- [The two-account SDK check](../scripts/check_mcp.py) covers the public protocol. [The isolated evaluation](../evals/run.py) verifies resulting carts and orders independently of the chat text.
