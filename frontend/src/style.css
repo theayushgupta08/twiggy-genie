@@ -231,3 +231,103 @@ footer {
     height: 64px;
   }
 }
+.account {
+  gap: 5px;
+  height: 40px;
+  margin-left: 12px;
+}
+.location {
+  margin-left: auto;
+}
+dialog {
+  border: 0;
+  border-radius: 22px;
+  width: min(430px, 94vw);
+  padding: 28px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #22132888;
+}
+dialog h2 {
+  font-size: 26px;
+  margin-bottom: 20px;
+}
+dialog fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+dialog label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 14px;
+}
+dialog input,
+dialog select {
+  border: 1px solid #d8cfc8;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 500;
+  width: 100%;
+}
+dialog input:focus-visible {
+  outline: 2px solid #ef510f;
+}
+dialog button {
+  justify-content: center;
+}
+dialog p {
+  font-size: 13px;
+  margin: 0;
+  color: #69586b;
+}
+dialog .primary {
+  background: #321c32;
+  color: white;
+}
+dialog .switch,
+dialog .close {
+  border: 0;
+  color: #ad3905;
+}
+dialog .close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 10px;
+}
+dialog [role="alert"] {
+  color: #a22d00;
+  margin-top: 10px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+@media (max-width: 540px) {
+  nav {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  .account {
+    order: 1;
+    padding: 0 10px;
+  }
+  .location {
+    order: 2;
+    flex-basis: 100%;
+    margin-top: 6px;
+  }
+  .location svg:last-child {
+    position: static;
+  }
+  .location select {
+    padding-right: 3px;
+  }
+}

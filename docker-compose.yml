@@ -37,7 +37,6 @@ services:
   api:
     environment:
       SUPABASE_AUTH_URL: http://auth:9999
-      NO_PROXY: auth,db,localhost,127.0.0.1
       COOKIE_SECURE: "false"
       DATABASE_URL: postgresql+psycopg://postgres:localonly@db:5432/twiggy
     depends_on:

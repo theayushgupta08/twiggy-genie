@@ -198,6 +198,7 @@ def authenticate(
     try:
         result = httpx.post(
             url + path,
+            trust_env=url != "http://auth:9999",
             headers={"apikey": key} if key else {},
             json={
                 "email": str(body.email),
