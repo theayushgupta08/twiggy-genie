@@ -4,7 +4,9 @@ version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "email-validator>=2.4.0",
     "fastapi>=0.115,<1",
+    "httpx>=0.29.0",
     "psycopg[binary]>=3.3.10",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.34,<1",
@@ -12,7 +14,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx>=0.28,<1",
     "pytest>=8,<10",
     "ruff>=0.17.8",
 ]

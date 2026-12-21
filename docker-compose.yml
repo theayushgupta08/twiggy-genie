@@ -10,10 +10,38 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  auth-init:
+    image: postgres:17-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: localonly
+    command: ["psql","-h","db","-U","postgres","-d","twiggy","-c","CREATE SCHEMA IF NOT EXISTS auth"]
+  auth:
+    image: supabase/gotrue:v2.177.0
+    depends_on:
+      auth-init:
+        condition: service_completed_successfully
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:9999
+      GOTRUE_SITE_URL: http://localhost:5173
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:localonly@db:5432/twiggy?search_path=auth&sslmode=disable
+      GOTRUE_DB_NAMESPACE: auth
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_JWT_SECRET: local-only-development-secret-change-before-hosting
   api:
     environment:
+      SUPABASE_AUTH_URL: http://auth:9999
+      COOKIE_SECURE: "false"
       DATABASE_URL: postgresql+psycopg://postgres:localonly@db:5432/twiggy
     depends_on:
+      auth:
+        condition: service_started
       db:
         condition: service_healthy
     command:
