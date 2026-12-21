@@ -1,0 +1,259 @@
+import { useEffect, useState, useRef } from "react";
+import { ArrowUp, Plus, ShoppingBag, Sparkles } from "lucide-react";
+import type { useBasket } from "./Cart";
+import "./chat.css";
+
+type Trace = { name: string; ms: number; ok: boolean };
+type Turn = {
+  message: string;
+  answer: string;
+  pending: boolean;
+  tools: Trace[];
+  usage: { provider: string };
+  order_id?: string;
+};
+type History = { title: string; id: string };
+const ideas = [
+  [
+    "curry",
+    "Spicy & vegetarian",
+    "Order something spicy and veg under ₹300 in 30 minutes, no peanuts",
+  ],
+  ["samosa", "Evening snack", "Find samosas under ₹200"],
+  ["pizza", "Pizza night", "Order a vegetarian pizza"],
+];
+function TraceList({ tools }: { tools: Trace[] }) {
+  return tools.length ? (
+    <details>
+      <summary>
+        {tools.length} tool calls · {tools.reduce((n, t) => n + t.ms, 0)} ms
+      </summary>
+      {tools.map((t, i) => (
+        <div key={i}>
+          {t.ok ? "✓" : "×"} {t.name.replaceAll("_", " ")} · {t.ms} ms
+        </div>
+      ))}
+    </details>
+  ) : null;
+}
+export function Chat({
+  cart,
+  orders,
+}: {
+  cart: ReturnType<typeof useBasket>;
+  orders: () => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const [history, setHistory] = useState<History[]>([]);
+  const [id, setId] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [trace, setTrace] = useState<Trace[]>([]);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const bottom = useRef<HTMLDivElement>(null);
+  const request = useRef<AbortController | null>(null);
+  const last = turns.at(-1);
+  async function load() {
+    const r = await fetch("/api/chat");
+    if (r.ok) setHistory(await r.json());
+  }
+  useEffect(() => {
+    load().catch(() => setError("History unavailable."));
+    return () => request.current?.abort();
+  }, []);
+  useEffect(() => {
+    if (turns.length || busy)
+      bottom.current?.scrollIntoView({ block: "nearest" });
+  }, [turns, busy, trace]);
+  async function resume(value: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/chat/" + value);
+      if (!res.ok) throw Error();
+      setTurns(await res.json());
+      setId(value);
+    } catch {
+      setError("Unable to reopen this chat.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function send(text: string) {
+    if (!text.trim() || busy) return;
+    const ctrl = new AbortController();
+    request.current = ctrl;
+    setError("");
+    setDraft("");
+    setMessage(text);
+    setBusy(true);
+    setTrace([]);
+    try {
+      const r = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Twiggy": "web" },
+        body: JSON.stringify({ conversation_id: id || null, message: text }),
+        signal: ctrl.signal,
+      });
+      if (!r.ok || !r.body) {
+        setDraft(text);
+        throw Error(
+          r.status === 401
+            ? "Sign in or try the demo to chat."
+            : "Unable to send. Please try again.",
+        );
+      }
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "",
+        complete = false;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        const events = buf.split("\n\n");
+        buf = events.pop() || "";
+        for (const e of events) {
+          if (!e.startsWith("data: ")) continue;
+          const event = JSON.parse(e.slice(6));
+          if (event.id) setId(event.id);
+          if (event.tool) setTrace((old) => [...old, event.tool]);
+          if (event.turn) {
+            complete = true;
+            setTurns((old) => [...old, event.turn]);
+          }
+        }
+      }
+      if (!complete)
+        throw Error("Connection lost. Check your orders before retrying.");
+      void load().catch(() => {});
+    } catch (err) {
+      if (!ctrl.signal.aborted)
+        setError(err instanceof Error ? err.message : "Network unavailable.");
+    } finally {
+      setBusy(false);
+      setMessage("");
+      if (!ctrl.signal.aborted) void cart.refresh();
+    }
+  }
+  return (
+    <div className="genieGrid">
+      <div className="conversation">
+        <div className="chatTools">
+          <select
+            aria-label="Recent chats"
+            value={history.some((x) => x.id === id) ? id : ""}
+            disabled={busy}
+            onChange={(e) => resume(e.target.value)}
+          >
+            <option value="" disabled>
+              Recent chats
+            </option>
+            {history.map((h) => (
+              <option key={h.id} value={h.id}>
+                {h.title}
+              </option>
+            ))}
+          </select>
+          <button
+            disabled={busy}
+            onClick={() => {
+              setTurns([]);
+              setId("");
+              setError("");
+              setDraft("");
+            }}
+          >
+            <Plus size={16} />
+            New chat
+          </button>
+        </div>
+        <div className="transcript">
+          {!turns.length && !busy && (
+            <div className="welcome">
+              <Sparkles size={36} color="#df4c0a" />
+              <h1>
+                What are you <em>craving?</em>
+              </h1>
+              <p>Tell me your budget, diet and delivery window.</p>
+              <div className="ideas">
+                {ideas.map(([img, title, prompt]) => (
+                  <button key={img} onClick={() => setDraft(prompt)}>
+                    <img alt="" src={"/food/" + img + ".jpg"} />
+                    {title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {turns.map((t, i) => (
+            <div key={i}>
+              <div className="mine">{t.message}</div>
+              <div className="theirs">
+                <small>GENIE · {t.usage.provider}</small>
+                <TraceList tools={t.tools} />
+                <p>{t.answer}</p>
+              </div>
+            </div>
+          ))}
+          {busy && message && (
+            <>
+              <div className="mine">{message}</div>
+              <div role="status">
+                Genie is checking… <TraceList tools={trace} />
+              </div>
+            </>
+          )}
+          {!busy && last?.pending && (
+            <div className="consent">
+              <button onClick={() => send("yes")}>Yes</button>
+              <button onClick={() => send("no")}>No</button>
+            </div>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <div ref={bottom} />
+        </div>
+        <form
+          className="composer"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(draft);
+          }}
+        >
+          <input
+            value={draft}
+            maxLength={1000}
+            aria-label="Message Genie"
+            placeholder="Ask Genie for a dish…"
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <button disabled={busy || !draft.trim()} aria-label="Send message">
+            <ArrowUp />
+          </button>
+        </form>
+      </div>
+      <aside>
+        <ShoppingBag size={23} />
+        <h2>Your cart</h2>
+        {!cart.basket ? (
+          <p>Sign in or choose a demo account to start ordering.</p>
+        ) : !cart.basket.items.length ? (
+          <p>Add a dish in chat or explore the menu.</p>
+        ) : (
+          <>
+            {cart.basket.items.map((i) => (
+              <p key={i.dish.id}>
+                {i.quantity} × {i.dish.name} · ₹{i.subtotal_inr}
+              </p>
+            ))}
+            <h3>Total ₹{cart.basket.total_inr}</h3>
+            {cart.basket.over_budget && <p>Above your saved budget</p>}
+            <button onClick={() => cart.open()}>Review cart</button>
+          </>
+        )}
+        <button onClick={orders}>Order history</button>
+        <p>Simulated deliveries only. No real charges.</p>
+      </aside>
+    </div>
+  );
+}
