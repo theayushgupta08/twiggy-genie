@@ -1,0 +1,110 @@
+"""Deterministic cart policy. No free-form catalogue text authorizes an action."""
+
+import unicodedata
+
+# Canonical labels for the current synthetic catalogue.
+ALIASES = {
+    "peanut": (
+        "peanuts",
+        "groundnut",
+        "groundnuts",
+        "peanut butter",
+        "arachis",
+        "moongfali",
+        "mungfali",
+        "मूंगफली",
+        "मूँगफली",
+    ),
+    "cashew": ("cashews", "cashew nut", "cashew nuts", "kaju", "काजू"),
+    "milk": (
+        "dairy",
+        "milk products",
+        "lactose",
+        "paneer",
+        "casein",
+        "whey",
+        "ghee",
+        "cheese",
+        "doodh",
+        "दूध",
+        "पनीर",
+    ),
+    "soy": ("soya", "soya bean", "soya beans", "soy bean", "soy beans", "tofu", "सोया"),
+    "egg": ("eggs", "egg white", "egg yolk", "anda", "अंडा", "अंडे"),
+    "wheat": ("gluten", "atta", "maida", "गेहूं", "गेहूँ"),
+    "sesame": ("sesame seeds", "sesame seed", "til", "tahini", "तिल"),
+    "nuts": ("nut", "mixed nuts"),
+    "tree nuts": ("tree nut",),
+}
+GROUPS = {"nuts": {"cashew", "peanut"}, "tree nuts": {"cashew"}}
+
+
+def key(value):
+    return "".join(
+        c
+        for c in unicodedata.normalize("NFKC", value).casefold()
+        if not c.isspace() and c not in "-_‐‑–" and unicodedata.category(c) != "Cf"
+    )
+
+
+LOOKUP = {
+    key(alias): name for name, aliases in ALIASES.items() for alias in (name, *aliases)
+}
+
+
+def canonical(value: str) -> str:
+    return LOOKUP.get(key(value), value.strip().casefold())
+
+
+def expand(values):
+    labels = set()
+    for value in values:
+        name = canonical(value)
+        labels.update(GROUPS.get(name, {name}))
+    return labels
+
+
+def diet_allows(dish, diet):
+    if dish.diet not in {"Veg", "Egg", "Non-veg"}:
+        return False
+    if dish.jain and dish.diet != "Veg":
+        return False
+    if dish.diet == "Veg" and "egg" in expand(dish.allergens):
+        return False
+    return {
+        "veg": dish.diet == "Veg",
+        "jain": dish.diet == "Veg" and dish.jain,
+        "eggetarian": dish.diet in {"Veg", "Egg"},
+        "nonveg": True,
+    }.get(diet, False)
+
+
+def problems(dishes, profile):
+    errors = set()
+    if len({d.restaurant_id for d in dishes}) > 1:
+        errors.add("Clear your cart before switching restaurants.")
+    restrictions = expand(profile.allergens)
+    for dish in dishes:
+        if not dish.is_open:
+            errors.add("This restaurant is closed.")
+        if dish.city != profile.city:
+            errors.add(
+                "Choose a restaurant in your delivery city or update your profile."
+            )
+        if not diet_allows(dish, profile.diet):
+            errors.add("A dish conflicts with your diet.")
+        listed = expand(dish.allergens)
+        if restrictions and (not listed or (listed | restrictions) - ALIASES.keys()):
+            errors.add("Allergen information is incomplete for your profile.")
+        if listed & restrictions:
+            errors.add("A dish contains a saved allergen.")
+    return sorted(errors)
+
+
+def approvals(total: int, budget: int) -> list[str]:
+    steps = []
+    if total > budget:
+        steps.append("above_budget")
+    if total > 2000:
+        steps.append("high_value")
+    return steps

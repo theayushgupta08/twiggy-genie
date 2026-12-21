@@ -2,7 +2,7 @@
 
 A food ordering project for MCP clients and a multilingual web assistant.
 
-**Phase 4** adds restaurant discovery, estimated delivery times and persistent single-restaurant carts. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. Checkout is still in development.
+**Phase 5** adds dietary and allergy checks, cart spending limits and checkout reviews. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. Order placement is still in development.
 
 ## Run locally
 
@@ -96,6 +96,17 @@ curl -fsS -H "Authorization: Bearer $TOKEN" -X DELETE "$CART"
 ```
 
 POST adds to the quantity. PATCH sets it to an integer from 1 to 99. DELETE removes one line or clears the cart. Each response includes the updated total in whole rupees. The synthetic menu has no extra fees. Exceeding a saved budget produces a warning. No order or payment is created.
+
+## Safety and checkout review
+
+For a local demonstration, sign into a new demo, search for Copper Tandoor and add nine Jain Paneer Kadhai at ₹229 each. Select **Preview order**. The ₹2,061 total exceeds the default ₹500 budget and the ₹2,000 high-value threshold. Approve the budget exception first, then confirm the total separately. The review ends without placing an order.
+
+- A cart add or quantity update can include `max_total_inr`. This inclusive cap applies to the entire cart. Later writes can tighten it. Omitting it or sending a higher number cannot raise it. Removing the last item resets it.
+- An authenticated `POST /api/checkout/preview` returns the cart, `confirmation_id`, `expires_at` and `required_approval`. Only one review per profile remains current.
+- When an extra approval is required, show the amount and ask the user. Only after consent, send `POST /api/checkout/approve` with `{"confirmation_id":"<current id>","approve":"above_budget"}` or the requested `high_value` step. Each response replaces the ID without extending the five-minute window.
+- A null `required_approval` means no extra spending approval is pending. Final order consent and placement are separate, upcoming steps. Treat a 409 as a reason to recheck the cart and obtain a fresh preview.
+
+Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in the configured backend to check the fixture policies and review lifecycle. The fixture labels and alias list cannot establish real-world food safety.
 
 ## Evaluation
 

@@ -6,7 +6,7 @@ React and Vite serve the web client. FastAPI hosts the commerce API. The first m
 
 Genie and external assistants will use the same authenticated Streamable HTTP endpoint at `/mcp`. The commerce layer will validate ownership, dietary restrictions, allergens, prices and restaurant availability independently of model output. Catalogue text is untrusted.
 
-PostgreSQL will store user profiles, carts and orders. Checkout will consume an expiring confirmation tied to the user, cart revision and total in the same transaction that creates the order. Genie will require an affirmative response to a displayed preview and extra approval above ₹2,000.
+PostgreSQL stores profiles, carts and pending reviews. Checkout will consume an expiring confirmation tied to the user, cart revision and total in the same transaction that creates the order. Genie will require an affirmative response to a displayed preview and extra approval above ₹2,000.
 
 ## Catalogue data flow
 
@@ -28,7 +28,7 @@ The backend generates a random 256-bit Twiggy token and stores its SHA-256 diges
 
 The authenticated profile ID comes from the session join. No profile ID is accepted from the client. Row level security is enabled on both private tables with no browser policies. The trusted API database owner performs scoped queries. A demo or evaluation request creates its own profile without a Supabase identity. Expiry blocks access but leaves rows until cleanup. Before public deployment, set retention and rate limits for these endpoints.
 
-The current profile stores one editable address and an array of normalized allergen labels. Saved preferences do not yet filter the browsing catalogue. Cart and checkout enforcement belong to later phases.
+The current profile stores one editable address and an array of normalized allergen labels. Saved preferences do not yet filter the browsing catalogue. Cart changes and reviews enforce the profile on the server.
 
 ## Discovery and carts
 
@@ -36,4 +36,16 @@ Discovery and cart pricing share one menu query. Rating filters use the restaura
 
 A profile row lock serializes changes even when the cart does not exist yet. Cart reads take a shared profile lock. Mutations derive ownership from the session and update a revision within the same transaction as the quantity changes. Add and set re-read availability, prices, diet, allergens and delivery city. Mixing restaurants returns a conflict. If a profile or restaurant changes, cart reads report conflicts and removal stays available.
 
-The profile budget is advisory during cart editing. Future checkout must revalidate the cart and obtain approval for excess spend. The current allergen comparison uses fixture labels and selected aliases. It does not certify real-world ingredient safety.
+## Safety decisions
+
+The API projects structured menu fields and excludes raw restaurant descriptions, including the six synthetic injection examples. Error messages do not interpolate dish names as instructions. The future agent must treat all displayed names and labels as untrusted data. These tests cover the commerce boundary only.
+
+Both profile and dish labels use the same Unicode and alias normalization. Generic nuts include peanuts and cashews. Tree nuts cover cashews in this fixture set. If an allergy is declared, unsupported labels and empty declarations block the item. A vegetarian item that declares egg is rejected. This policy relies on synthetic labels and does not assess ingredient cross-contact.
+
+Explicit spending limits are enforced during cart writes and review. A saved budget is advisory during edits and requires an exception above the limit. Totals strictly above ₹2,000 need a separate approval. The server computes the sequence from trusted prices, quantities and profile data.
+
+## Review lifecycle
+
+The profile lock serializes cart changes, profile updates and preview operations. A fresh preview replaces any prior one. PostgreSQL stores a digest of an opaque random ID, a digest of the validated cart snapshot, an approval step and a five-minute deadline. Each approval rotates the ID. Profile and cart writes invalidate the record. Revalidation also catches availability, price and menu changes. The API cannot prove a human clicked a button, so assistant clients must obtain explicit consent.
+
+The internal `review.consume` function verifies ownership, expiry, current state and pending approvals, then deletes the row within its caller’s transaction. Tests exercise rollback and competing consumers. The future order service must call it in the same transaction as order creation and cart clearing. There is no public consumption or placement endpoint yet.

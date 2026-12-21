@@ -97,6 +97,8 @@ carts = sa.Table(
         "profile_id", sa.ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True
     ),
     sa.Column("revision", sa.BigInteger, nullable=False, server_default="0"),
+    sa.Column("max_total_inr", sa.Integer),
+    sa.CheckConstraint("max_total_inr > 0", name="positive_cart_limit"),
 )
 
 cart_items = sa.Table(
@@ -110,4 +112,19 @@ cart_items = sa.Table(
     sa.Column("item_id", sa.ForeignKey("menu_items.id"), primary_key=True),
     sa.Column("quantity", sa.Integer, nullable=False),
     sa.CheckConstraint("quantity BETWEEN 1 AND 99"),
+)
+
+previews = sa.Table(
+    "order_previews",
+    metadata,
+    sa.Column(
+        "profile_id",
+        sa.ForeignKey("carts.profile_id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("token_digest", sa.String(64), nullable=False, unique=True),
+    sa.Column("snapshot_digest", sa.String(64), nullable=False),
+    sa.Column("step", sa.Integer, nullable=False),
+    sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+    sa.CheckConstraint("step BETWEEN 0 AND 2"),
 )
