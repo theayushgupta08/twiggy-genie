@@ -94,3 +94,27 @@ def test_stale_card_never_mutates_cart():
         raise AssertionError("Unexpected mutation")
 
     assert "expired" in asyncio.run(decide("Add option 3", {}, forbidden, {}))
+
+
+def test_cheaper_keeps_previous_search(monkeypatch):
+    from app import intent
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    state = {
+        "search": intent.parse("Find vegetarian pizza under ₹500").model_dump(),
+        "price": 350,
+    }
+
+    async def tools(name, **params):
+        if name == "view_cart":
+            return {
+                "items": [],
+                "total_inr": 0,
+                "budget_inr": 500,
+                "max_total_inr": None,
+            }
+        assert name == "search_restaurants" and params["veg"] and params["q"] == "pizza"
+        assert params["max_price"] == 349
+        return {"restaurants": []}
+
+    assert "No matching" in asyncio.run(decide("something cheaper", state, tools, {}))

@@ -2,7 +2,17 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from . import cart, catalogue, genie, groups, identity, mcp_server, orders, review
+from . import (
+    cart,
+    catalogue,
+    genie,
+    groups,
+    identity,
+    mcp_server,
+    orders,
+    preferences,
+    review,
+)
 from .hosting import RewriteQuery
 
 app = FastAPI(title="Twiggy Genie", version="1.0.0", lifespan=mcp_server.lifespan)
@@ -15,6 +25,7 @@ app.include_router(cart.router)
 app.include_router(review.router)
 app.include_router(orders.router)
 app.include_router(genie.router)
+app.include_router(preferences.router)
 app.include_router(groups.router)
 app.router.routes.append(mcp_server.route)
 

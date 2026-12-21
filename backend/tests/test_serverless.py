@@ -94,3 +94,25 @@ def test_production_hostname(monkeypatch):
         ).status_code
         == 403
     )
+
+
+def test_preferences_are_private_and_reversible():
+    from app.preferences import rank
+
+    client = TestClient(app)
+
+    def user():
+        body = {"city": "Pune", "diet": "veg", "budget": 500, "allergens": []}
+        return {
+            "Authorization": "Bearer "
+            + client.post("/api/eval/token", json=body).json()["token"]
+        }
+
+    a, b = user(), user()
+    data = {"cuisine": "Japanese", "spice": 2, "avoid": "Corn", "restaurant": ""}
+    assert client.put("/api/preferences", headers=a, json=data).json() == data
+    assert client.get("/api/preferences", headers=b).json()["avoid"] == ""
+    assert client.get("/api/chat", headers=a).json() == []
+    item = dict(name="Tofu", restaurant="Place", cuisine="Japanese", spice=2)
+    assert rank(item, data) < rank(dict(item, name="Corn"), data)
+    assert client.delete("/api/preferences", headers=a).json()["spice"] is None

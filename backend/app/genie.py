@@ -18,7 +18,7 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db, identity, intent, safety, language
+from . import db, identity, intent, safety, language, preferences
 
 router = APIRouter(prefix="/api/chat")
 table = db.chats
@@ -56,7 +56,13 @@ async def connect(token):
 
 def claim(uid, cid):
     with db.engine().begin() as conn:
-        now = conn.scalar(sa.select(sa.func.clock_timestamp()))
+        now, prefs = conn.execute(
+            sa.select(
+                sa.func.clock_timestamp(), preferences.query(uid).scalar_subquery()
+            )
+        ).one()
+        if cid == preferences.key(uid):
+            raise HTTPException(404, "Conversation not found")
         until = now + timedelta(seconds=90)
         if cid is None:
             cid = uuid4()
@@ -70,7 +76,7 @@ def claim(uid, cid):
                     busy_until=until,
                 )
             )
-            return cid, [], {}, until
+            return cid, [], {}, until, prefs or {}
         row = conn.execute(
             sa.select(table)
             .where(table.c.id == cid, table.c.profile_id == uid)
@@ -81,7 +87,7 @@ def claim(uid, cid):
         if row.busy_until and row.busy_until > now:
             raise HTTPException(409, "A reply is in progress")
         conn.execute(table.update().where(table.c.id == cid).values(busy_until=until))
-        return cid, row.turns, row.state, until
+        return cid, row.turns, row.state, until, prefs or {}
 
 
 def save(uid, cid, turns, state, lease):
@@ -110,7 +116,10 @@ def history(user: identity.User, response: Response):
             {"id": row.id, "title": row.turns[0]["message"][:60]}
             for row in conn.execute(
                 sa.select(table.c.id, table.c.turns)
-                .where(table.c.profile_id == user.id)
+                .where(
+                    table.c.profile_id == user.id,
+                    table.c.id != preferences.key(user.id),
+                )
                 .order_by(table.c.updated_at.desc())
                 .limit(25)
             )
@@ -154,7 +163,7 @@ def preview(state, data):
     return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\n{question} Reply yes or no."
 
 
-async def decide(text, state, call, usage):
+async def decide(text, state, call, usage, prefs=None):
     phrase = text.strip().casefold().strip(" .!?।")
     options = state.pop("options", [])
     pending = state.pop("pending", None)
@@ -188,8 +197,31 @@ async def decide(text, state, call, usage):
     if suggested and phrase in {"add it", "order it", "add karo", "जोड़ो"}:
         await call("add_to_cart", **suggested)
         return preview(state, await call("preview_order"))
-    plan, metrics = await intent.interpret(text)
-    usage.update(metrics)
+    cheaper = phrase in {
+        "cheaper",
+        "something cheaper",
+        "anything cheaper",
+        "sasta",
+        "कुछ सस्ता",
+    }
+    if cheaper:
+        previous = state.get("search")
+        if not previous:
+            return "Which dish would you like a cheaper option for?"
+        plan = intent.Intent.model_validate(previous)
+        plan.action = "suggest"
+        plan.budget = min(plan.budget or 2147483647, state["price"] * plan.quantity - 1)
+    else:
+        plan, metrics = await intent.interpret(text)
+        usage.update(metrics)
+    if phrase in {"how much", "total", "what's my total", "what is my total"}:
+        plan.action = "cart"
+    if (
+        plan.action == "ask"
+        and prefs
+        and phrase in {"suggest something", "recommend something", "what should i eat"}
+    ):
+        plan.action = "suggest"
     if plan.action == "ask":
         return "Which dish, cuisine or spice level would you like?"
     if plan.action == "track":
@@ -215,6 +247,10 @@ async def decide(text, state, call, usage):
             return summary(cart)
         return preview(state, await call("preview_order"))
     if plan.action in {"quantity", "remove", "swap"}:
+        if not lines and suggested and plan.action == "quantity":
+            suggested["quantity"] = plan.quantity
+            await call("add_to_cart", **suggested)
+            return preview(state, await call("preview_order"))
         selected = [
             line
             for line in lines
@@ -232,6 +268,13 @@ async def decide(text, state, call, usage):
             return preview(state, await call("preview_order"))
         plan.quantity = line["quantity"]
         plan.query = ""
+        prior = state.get("search", {})
+        plan.veg |= prior.get("veg", False)
+        plan.jain |= prior.get("jain", False)
+        if prior.get("eta"):
+            plan.eta = min(plan.eta or prior["eta"], prior["eta"])
+        if not plan.mild and not plan.spice:
+            plan.spice = prior.get("spice", 0)
     if plan.action == "usual":
         recent = [
             o
@@ -302,12 +345,16 @@ async def decide(text, state, call, usage):
         dishes,
         key=lambda x: (
             x["price_inr"] * plan.quantity + total > cap,
+            preferences.rank(x, prefs or {}),
             x["eta_minutes"],
             -x["rating"],
             x["price_inr"],
         ),
     )
     d = ranked[0]
+    if plan.action in {"suggest", "add"}:
+        state["search"] = plan.model_dump()
+        state["price"] = d["price_inr"]
     if plan.action == "suggest":
         choices = ranked[:3]
         state["options"] = [
@@ -340,7 +387,7 @@ async def chat(body: Message, user: identity.User, request: Request):
     token = request.headers.get("authorization", "").partition(" ")[
         2
     ] or request.cookies.get(identity.COOKIE)
-    cid, turns, state, lease = await run_in_threadpool(
+    cid, turns, state, lease, prefs = await run_in_threadpool(
         claim, user.id, body.conversation_id
     )
     queue = asyncio.Queue()
@@ -368,7 +415,7 @@ async def chat(body: Message, user: identity.User, request: Request):
                     return result.structuredContent
 
                 try:
-                    answer = await decide(body.message, state, call, usage)
+                    answer = await decide(body.message, state, call, usage, prefs)
                 except ToolFailure as exc:
                     answer = str(exc)
         except Exception:

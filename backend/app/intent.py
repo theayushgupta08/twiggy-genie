@@ -130,7 +130,7 @@ def parse(message):
         i.action = "quantity"
     elif has("preview|checkout|check out"):
         i.action = "preview"
-    elif has("show cart|view cart|my cart|^cart$"):
+    elif has("show cart|view cart|my cart|^cart$|my total|^total$"):
         i.action = "cart"
     elif (
         i.query
@@ -185,7 +185,7 @@ async def interpret(message):
         "systemInstruction": {
             "parts": [
                 {
-                    "text": "Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
+                    "text": "Leave query and cuisine empty unless a specific dish or cuisine is named. Do not guess a cuisine. Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
                 }
             ]
         },
@@ -232,6 +232,19 @@ async def interpret(message):
         ):
             if getattr(local, field) or (field == "budget" and local.budget == 0):
                 setattr(data, field, getattr(local, field))
+        # Generic modifiers belong in structured filters, never in a literal menu search.
+        if not local.query and re.fullmatch(
+            r"(?:spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
+            data.query.strip().lower(),
+        ):
+            data.query = ""
+        if (
+            not local.cuisine
+            and data.cuisine.strip().casefold()
+            in {"any", "all", "none", "indian", "vegetarian"}
+            and data.cuisine.casefold() not in message.casefold()
+        ):
+            data.cuisine = ""
         data.terms = local.terms
         data.exclude += local.exclude
         if local.action == "suggest":
