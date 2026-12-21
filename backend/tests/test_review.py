@@ -143,3 +143,23 @@ def test_alias_blocks_add():
         client.post(path, headers=h, json={"item_id": "syn-01-01-02"}).status_code
         == 409
     )
+
+
+def test_profile_allergy_rechecked_before_preview():
+    h, _ = account()
+    client.put(
+        "/api/profile", headers=h, json=profile | {"allergens": ["whey"]}
+    ).raise_for_status()
+    assert client.post(preview, headers=h).status_code == 409
+
+
+def test_approval_cannot_override_prices_or_skip_review():
+    h, _ = account(9)
+    first = review(h)
+    forged = {
+        "confirmation_id": first["confirmation_id"],
+        "approve": "above_budget",
+        "total_inr": 1,
+    }
+    assert client.post(approve, headers=h, json=forged).status_code == 422
+    assert accept(h, first, "above_budget").json()["required_approval"] == "high_value"
