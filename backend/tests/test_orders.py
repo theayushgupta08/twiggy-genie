@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
-import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
 from app import db
