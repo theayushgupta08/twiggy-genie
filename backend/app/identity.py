@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from .db import engine, profiles, sessions
 from .synthetic import CITIES
+from .safety import canonical
 
 router = APIRouter(prefix="/api")
 COOKIE = "twiggy_session"
@@ -34,14 +35,7 @@ class Profile(BaseModel):
     @field_validator("allergens")
     @classmethod
     def normalize(cls, values):
-        aliases = {
-            "peanuts": "peanut",
-            "groundnut": "peanut",
-            "groundnuts": "peanut",
-            "eggs": "egg",
-            "cashews": "cashew",
-        }
-        return sorted({aliases.get(a.casefold(), a.casefold()) for a in values})
+        return sorted({canonical(a) for a in values})
 
     @field_validator("city")
     @classmethod

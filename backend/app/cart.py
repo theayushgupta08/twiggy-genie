@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from . import db
 from .catalogue import Filters, MenuItem, menu_rows
 from .identity import User, browser
+from .safety import problems
 
 router = APIRouter(prefix="/api/cart")
 
@@ -36,39 +37,6 @@ class Cart(BaseModel):
     over_budget: bool
     eta_minutes: int | None
     issues: list[str]
-
-
-def problems(dishes, profile):
-    errors = set()
-    if len({d.restaurant_id for d in dishes}) > 1:
-        errors.add("Clear your cart before switching restaurants.")
-    for d in dishes:
-        if not d.is_open:
-            errors.add("This restaurant is closed.")
-        if d.city != profile.city:
-            errors.add(
-                "Choose a restaurant in your delivery city or update your profile."
-            )
-        allowed = {
-            "veg": d.diet == "Veg",
-            "jain": d.jain and d.diet == "Veg",
-            "eggetarian": d.diet != "Non-veg",
-            "nonveg": True,
-        }
-        if not allowed[profile.diet]:
-            errors.add(f"{d.name} conflicts with your diet.")
-        listed = {a.casefold() for a in d.allergens}
-        if "milk" in listed:
-            listed.add("dairy")
-        if "wheat" in listed:
-            listed.add("gluten")
-        if "cashew" in listed:
-            listed.update(["nuts", "tree nuts"])
-        if "peanut" in listed:
-            listed.add("nuts")
-        if listed.intersection(profile.allergens):
-            errors.add(f"{d.name} contains a saved allergen.")
-    return sorted(errors)
 
 
 def cart_state(user, action="view", item_id=None, quantity=None) -> Cart:
