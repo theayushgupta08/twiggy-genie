@@ -1,6 +1,7 @@
 """Stateless MCP adapter. The ASGI boundary authenticates every HTTP request."""
 
 import os
+from functools import cache
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -187,6 +188,11 @@ server = Server(
 
 @server.list_tools()
 async def list_tools():
+    return schemas()
+
+
+@cache
+def schemas():
     return [
         types.Tool(
             name=name,

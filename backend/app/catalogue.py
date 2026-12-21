@@ -4,7 +4,7 @@ from math import asin, ceil, cos, radians, sin, sqrt
 from typing import Annotated
 
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import db
@@ -147,6 +147,16 @@ def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids
 
 
 @router.get("/catalogue")
+def public_catalogue(
+    filters: Annotated[Search, Query()], response: Response
+) -> Catalogue:
+    result = catalogue(filters)
+    response.headers["Cache-Control"] = (
+        "public, max-age=30, s-maxage=90, stale-while-revalidate=60"
+    )
+    return result
+
+
 def catalogue(filters: Annotated[Search, Query()]) -> Catalogue:
     with db.engine().connect() as conn:
         cities = list(
