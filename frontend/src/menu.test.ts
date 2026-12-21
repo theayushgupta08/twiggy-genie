@@ -1,0 +1,30 @@
+import { expect, test } from "vitest";
+import { filterMenu, type Dish } from "./menu";
+const dish: Dish = {
+  id: "1",
+  name: "Naan",
+  restaurant: "Clay Oven",
+  price_inr: 299,
+  diet: "Veg",
+  allergens: ["Wheat"],
+  prep_minutes: 8,
+};
+test("matches restaurants and dishes", () => {
+  expect(filterMenu([dish], " clay ", false, false)).toEqual([dish]);
+  expect(filterMenu([dish], "NAAN", false, false)).toEqual([dish]);
+});
+test("combines vegetarian and strict price filters", () => {
+  expect(
+    filterMenu(
+      [
+        dish,
+        { ...dish, price_inr: 300 },
+        { ...dish, diet: "Egg" },
+        { ...dish, diet: "Non-veg" },
+      ],
+      "",
+      true,
+      true,
+    ),
+  ).toEqual([dish]);
+});
