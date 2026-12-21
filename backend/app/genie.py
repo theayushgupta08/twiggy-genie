@@ -145,6 +145,7 @@ def preview(state, data):
     step = data["required_approval"]
     state["pending"] = {"id": data["confirmation_id"], "step": step}
     cart = data["cart"]
+    state["cards"] = [{**i["dish"], "quantity": i["quantity"]} for i in cart["items"]]
     question = {
         "above_budget": f"Above your ₹{cart['budget_inr']} budget. Approve an exception?",
         "high_value": "This exceeds ₹2,000. Approve this amount separately?",
@@ -155,6 +156,7 @@ def preview(state, data):
 
 async def decide(text, state, call, usage):
     phrase = text.strip().casefold().strip(" .!?।")
+    options = state.pop("options", [])
     pending = state.pop("pending", None)
     if phrase in {"yes", "yes please", "confirm", "haan", "han", "हाँ", "हां", "जी हाँ"}:
         if not pending:
@@ -174,6 +176,14 @@ async def decide(text, state, call, usage):
         return f"Order placed · ₹{order['cart']['total_inr']}. Follow it in Orders."
     if phrase in {"no", "no thanks", "nahi", "नहीं"}:
         return "I didn't place an order. Your cart is unchanged."
+    choice = re.fullmatch(r"add option ([123])", phrase)
+    if choice:
+        state.pop("suggested", None)
+        index = int(choice[1]) - 1
+        if index >= len(options):
+            return "Those options have expired. Which dish would you like?"
+        await call("add_to_cart", **options[index])
+        return preview(state, await call("preview_order"))
     suggested = state.pop("suggested", None)
     if suggested and phrase in {"add it", "order it", "add karo", "जोड़ो"}:
         await call("add_to_cart", **suggested)
@@ -288,19 +298,35 @@ async def decide(text, state, call, usage):
         return (
             "No matching dish fits your constraints. Would you like a different dish?"
         )
-    d = min(
+    ranked = sorted(
         dishes,
         key=lambda x: (
             x["price_inr"] * plan.quantity + total > cap,
             x["eta_minutes"],
             -x["rating"],
+            x["price_inr"],
         ),
     )
+    d = ranked[0]
     if plan.action == "suggest":
-        state["suggested"] = dict(
-            item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget
-        )
-        return f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Ask me to add it by name."
+        choices = ranked[:3]
+        state["options"] = [
+            dict(item_id=x["id"], quantity=plan.quantity, max_total_inr=plan.budget)
+            for x in choices
+        ]
+        state["suggested"] = state["options"][0]
+        state["cards"] = [
+            {
+                **x,
+                "quantity": plan.quantity,
+                "option": idx + 1,
+                "limit": plan.budget,
+                "eta_limit": plan.eta,
+                "excluded": sorted(blocked),
+            }
+            for idx, x in enumerate(choices)
+        ]
+        return f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Choose a dish or say “add it” for the first option."
     params = dict(item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget)
     if plan.action == "swap":
         await call("swap_cart_item", replace_id=old["id"], **params)
@@ -352,6 +378,7 @@ async def chat(body: Message, user: identity.User, request: Request):
         state["language"] = lang
         answer = language.localize(answer, lang)
         turn = {
+            "cards": state.pop("cards", []),
             "message": body.message,
             "answer": answer,
             "tools": trace,

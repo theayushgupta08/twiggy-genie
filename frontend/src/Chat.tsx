@@ -1,11 +1,20 @@
 import { Group, Voice } from "./Extras";
 import { useEffect, useState, useRef } from "react";
 import { ArrowUp, Plus, ShoppingBag } from "lucide-react";
+import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import "./chat.css";
 
 type Trace = { name: string; ms: number; ok: boolean };
 type Turn = {
+  cards?: (Dish & {
+    rating: number;
+    quantity: number;
+    option?: number;
+    limit?: number;
+    eta_limit?: number;
+    excluded?: string[];
+  })[];
   message: string;
   answer: string;
   pending: boolean;
@@ -27,7 +36,7 @@ const ideas = [
     : hour < 16
       ? ["samosa", "Lunch under ₹350", "Suggest samosas under ₹350"]
       : ["samosa", "Evening snack", "Find samosas under ₹200"],
-  ["pizza", "Pizza night", "Order a vegetarian pizza"],
+  ["pizza", "Pizza picks", "Recommend vegetarian pizzas"],
 ];
 function TraceList({ tools }: { tools: Trace[] }) {
   return tools.length ? (
@@ -194,7 +203,7 @@ export function Chat({
                 {ideas.map(([img, title, prompt]) => (
                   <button key={title} onClick={() => setDraft(prompt)}>
                     <img alt="" src={"/food/" + img + ".jpg"} />
-                    <span>{title} ↗</span>
+                    <span>{title}</span>
                   </button>
                 ))}
               </div>
@@ -207,6 +216,52 @@ export function Chat({
                 <small>GENIE · {t.usage.provider}</small>
                 <TraceList tools={t.tools} />
                 <p>{t.answer}</p>
+                {t.cards?.length ? (
+                  <div className="picks">
+                    {t.cards.map((d) => (
+                      <div className="pick" key={d.id}>
+                        <img alt="" src={"/food/" + d.photo + ".jpg"} />
+                        <div>
+                          <small>
+                            {d.restaurant} · ★ {d.rating}
+                          </small>
+                          <h3>
+                            {d.quantity} × {d.name} · ₹
+                            {d.quantity * d.price_inr}
+                          </h3>
+                          <span>
+                            {d.jain ? "Jain · " : ""}
+                            {d.diet} · Spice {d.spice}/5 · {d.eta_minutes} min
+                          </span>
+                          <details>
+                            <summary>Why this dish?</summary>
+                            Matches the profile checked for this request.{" "}
+                            {d.limit
+                              ? "Checked against ₹" + d.limit + " total. "
+                              : ""}
+                            {d.eta_limit
+                              ? "Within " + d.eta_limit + " min. "
+                              : ""}
+                            {d.excluded?.length
+                              ? "Excluded " + d.excluded.join(", ") + ". "
+                              : ""}
+                            {d.allergens.length
+                              ? "Contains " + d.allergens.join(", ") + "."
+                              : "No listed allergens. Check before ordering."}
+                          </details>
+                        </div>
+                        {d.option && i === turns.length - 1 && !busy && (
+                          <button
+                            aria-label={"Choose " + d.name}
+                            onClick={() => send("Add option " + d.option)}
+                          >
+                            Add +
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </div>
           ))}
@@ -214,7 +269,23 @@ export function Chat({
             <>
               <div className="mine">{message}</div>
               <div role="status">
-                {partial || "Genie is checking…"}
+                {partial ||
+                  (trace.length
+                    ? trace.map((t, i) => (
+                        <div key={i}>
+                          {t.ok ? "✓" : "×"}{" "}
+                          {(
+                            {
+                              view_cart: "Checked cart",
+                              search_restaurants: "Searched eligible dishes",
+                              get_menu: "Checked menu",
+                              add_to_cart: "Cart update",
+                              preview_order: "Cart preview",
+                            } as Record<string, string>
+                          )[t.name] || t.name.replaceAll("_", " ")}
+                        </div>
+                      ))
+                    : "Genie is checking…")}
                 <TraceList tools={trace} />
               </div>
             </>
