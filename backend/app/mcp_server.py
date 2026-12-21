@@ -38,6 +38,10 @@ class Menu(catalogue.Filters):
     restaurant_id: str
 
 
+class Swap(cart.Add):
+    replace_id: str = Field(min_length=1)
+
+
 class Update(cart.Quantity):
     item_id: str
 
@@ -86,6 +90,14 @@ class Tool:
 
 
 TOOLS = {
+    "swap_cart_item": Tool(
+        "Replace a cart line atomically.",
+        Swap,
+        cart.Cart,
+        lambda u, p: cart.cart_state(
+            u, "add", p.item_id, p.quantity, p.max_total_inr, p.replace_id
+        ),
+    ),
     "get_order_history": Tool(
         "Recent orders for this user, newest first.",
         Empty,

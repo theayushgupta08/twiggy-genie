@@ -1,0 +1,361 @@
+"""Genie controls consent locally and uses the public MCP interface for commerce."""
+
+import asyncio
+import json
+import os
+import re
+from contextlib import asynccontextmanager
+from datetime import timedelta
+from time import monotonic
+from uuid import UUID, uuid4
+
+import httpx
+import sqlalchemy as sa
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import StreamingResponse
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+from . import db, identity, intent, safety
+
+router = APIRouter(prefix="/api/chat")
+table = db.chats
+
+
+class Message(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+    conversation_id: UUID | None = None
+
+
+class ToolFailure(Exception):
+    pass
+
+
+@asynccontextmanager
+async def connect(token):
+    url = os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")
+    async with httpx.AsyncClient(
+        headers={"Authorization": "Bearer " + token},
+        timeout=30,
+        trust_env=not url.startswith("http://127.0.0.1:"),
+    ) as http:
+        async with streamable_http_client(url, http_client=http) as (read, write, _):
+            async with ClientSession(read, write) as client:
+                await client.initialize()
+                yield client
+
+
+def claim(uid, cid):
+    with db.engine().begin() as conn:
+        now = conn.scalar(sa.select(sa.func.clock_timestamp()))
+        until = now + timedelta(seconds=90)
+        if cid is None:
+            cid = uuid4()
+            conn.execute(
+                table.insert().values(
+                    id=cid,
+                    profile_id=uid,
+                    updated_at=now,
+                    turns=[],
+                    state={},
+                    busy_until=until,
+                )
+            )
+            return cid, [], {}, until
+        row = conn.execute(
+            sa.select(table)
+            .where(table.c.id == cid, table.c.profile_id == uid)
+            .with_for_update()
+        ).one_or_none()
+        if not row:
+            raise HTTPException(404, "Conversation not found")
+        if row.busy_until and row.busy_until > now:
+            raise HTTPException(409, "A reply is in progress")
+        conn.execute(table.update().where(table.c.id == cid).values(busy_until=until))
+        return cid, row.turns, row.state, until
+
+
+def save(uid, cid, turns, state, lease):
+    with db.engine().begin() as conn:
+        conn.execute(
+            table.update()
+            .where(
+                table.c.id == cid,
+                table.c.profile_id == uid,
+                table.c.busy_until == lease,
+            )
+            .values(
+                turns=turns[-100:],
+                state=state,
+                updated_at=sa.func.now(),
+                busy_until=None,
+            )
+        )
+
+
+@router.get("")
+def history(user: identity.User, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    with db.engine().connect() as conn:
+        return [
+            {"id": row.id, "title": row.turns[0]["message"][:60]}
+            for row in conn.execute(
+                sa.select(table.c.id, table.c.turns)
+                .where(table.c.profile_id == user.id)
+                .order_by(table.c.updated_at.desc())
+                .limit(25)
+            )
+            if row.turns
+        ]
+
+
+@router.get("/{cid}")
+def messages(cid: UUID, user: identity.User, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    with db.engine().connect() as conn:
+        turns = conn.scalar(
+            sa.select(table.c.turns).where(
+                table.c.id == cid, table.c.profile_id == user.id
+            )
+        )
+    if turns is None:
+        raise HTTPException(404, "Conversation not found")
+    return turns
+
+
+def summary(cart):
+    return (
+        ", ".join(
+            f"{line['quantity']} × {line['dish']['name']}" for line in cart["items"]
+        )
+        + f" · ₹{cart['total_inr']} · {cart['eta_minutes']} min"
+    )
+
+
+def preview(state, data):
+    step = data["required_approval"]
+    state["pending"] = {"id": data["confirmation_id"], "step": step}
+    cart = data["cart"]
+    question = {
+        "above_budget": f"Above your ₹{cart['budget_inr']} budget. Approve an exception?",
+        "high_value": "This exceeds ₹2,000. Approve this amount separately?",
+        None: "Place this simulated order?",
+    }[step]
+    return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\n{question} Reply yes or no."
+
+
+async def decide(text, state, call, usage):
+    phrase = text.strip().casefold().strip(" .!?।")
+    pending = state.pop("pending", None)
+    if phrase in {"yes", "yes please", "confirm", "haan", "han", "हाँ", "हां", "जी हाँ"}:
+        if not pending:
+            return "There is no active preview. What would you like to order?"
+        if pending["step"]:
+            return preview(
+                state,
+                await call(
+                    "approve_order",
+                    confirmation_id=pending["id"],
+                    approve=pending["step"],
+                ),
+            )
+        order = await call("place_order", confirmation_id=pending["id"])
+        state.clear()
+        state["order_id"] = order["order_id"]
+        return f"Order placed · ₹{order['cart']['total_inr']}. Follow it in Orders."
+    if phrase in {"no", "no thanks", "nahi", "नहीं"}:
+        return "I didn't place an order. Your cart is unchanged."
+    plan, metrics = await intent.interpret(text)
+    usage.update(metrics)
+    if plan.action == "ask":
+        return "Which dish, cuisine or spice level would you like?"
+    if plan.action == "track":
+        order_id = state.get("order_id")
+        if not order_id:
+            recent = (await call("get_order_history"))["orders"]
+            if not recent:
+                return "No previous orders found."
+            order_id = recent[0]["order_id"]
+        order = await call("track_order", order_id=order_id)
+        return "Order status · " + order["status"].replace("_", " ").lower()
+    if plan.action == "clear":
+        await call("clear_cart")
+        state.clear()
+        return "Cart cleared."
+    cart = await call("view_cart")
+    lines = cart["items"]
+    if plan.action in {"cart", "preview"}:
+        if not lines:
+            return "Your cart is empty. What would you like?"
+        if plan.action == "cart":
+            return summary(cart)
+        return preview(state, await call("preview_order"))
+    if plan.action in {"quantity", "remove", "swap"}:
+        selected = [
+            line
+            for line in lines
+            if not plan.query or plan.query in line["dish"]["name"].casefold()
+        ]
+        if len(selected) != 1:
+            return "Which cart item should I change?"
+        line = selected[0]
+        old = line["dish"]
+        if plan.action == "remove":
+            await call("remove_from_cart", item_id=old["id"])
+            return "Removed " + old["name"] + "."
+        if plan.action == "quantity":
+            await call("update_cart", item_id=old["id"], quantity=plan.quantity)
+            return preview(state, await call("preview_order"))
+        plan.quantity = line["quantity"]
+        plan.query = ""
+    if plan.action == "usual":
+        recent = [
+            o
+            for o in (await call("get_order_history"))["orders"]
+            if o["status"] != "CANCELLED"
+        ]
+        if not recent:
+            return "No previous order yet. Which dish would you like?"
+        saved = recent[0]["cart"]["items"]
+        if len(saved) != 1:
+            return "Which dish from your last order would you like?"
+        plan.quantity = saved[0]["quantity"]
+        plan.query = saved[0]["dish"]["name"]
+    blocked = safety.expand(plan.exclude) | set(state.get("exclude", []))
+    state["exclude"] = sorted(blocked)
+    if plan.budget is not None and plan.budget < 1:
+        return "No dish fits that budget."
+    args = dict(
+        q=plan.query,
+        cuisine=plan.cuisine,
+        veg=plan.veg,
+        jain=plan.jain,
+        min_spice=plan.spice,
+        max_eta=plan.eta,
+    )
+    if plan.action == "swap" or lines or plan.action == "usual":
+        rid = (
+            lines[0]["dish"]["restaurant_id"]
+            if lines
+            else saved[0]["dish"]["restaurant_id"]
+        )
+        dishes = (await call("get_menu", restaurant_id=rid, **args))["dishes"]
+    else:
+        matches = await call(
+            "search_restaurants", **args, limit=20, max_price=plan.budget
+        )
+        dishes = [d for r in matches["restaurants"] for d in r["dishes"]]
+    if plan.action == "swap":
+        dishes = [
+            d
+            for d in dishes
+            if d["id"] != old["id"] and (not plan.mild or d["spice"] < old["spice"])
+        ]
+    elif plan.mild:
+        dishes = [d for d in dishes if d["spice"] <= 2]
+    if blocked:
+        dishes = [
+            d
+            for d in dishes
+            if d["allergens"]
+            and not blocked.intersection(safety.expand(d["allergens"]))
+            and not blocked - safety.ALIASES.keys()
+        ]
+    total = cart["total_inr"] - (line["subtotal_inr"] if plan.action == "swap" else 0)
+    cap = plan.budget or cart["max_total_inr"] or cart["budget_inr"]
+    dishes = [
+        d
+        for d in dishes
+        if total + plan.quantity * d["price_inr"] <= cap
+        or (not plan.budget and not cart["max_total_inr"] and plan.query)
+    ]
+    if not dishes:
+        return (
+            "No matching dish fits your constraints. Would you like a different dish?"
+        )
+    d = min(
+        dishes,
+        key=lambda x: (
+            x["price_inr"] * plan.quantity + total > cap,
+            x["eta_minutes"],
+            -x["rating"],
+        ),
+    )
+    if plan.action == "suggest":
+        return f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Ask me to add it by name."
+    params = dict(item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget)
+    if plan.action == "swap":
+        await call("swap_cart_item", replace_id=old["id"], **params)
+    else:
+        await call("add_to_cart", **params)
+    return preview(state, await call("preview_order"))
+
+
+@router.post("", dependencies=identity.browser)
+async def chat(body: Message, user: identity.User, request: Request):
+    token = request.headers.get("authorization", "").partition(" ")[
+        2
+    ] or request.cookies.get(identity.COOKIE)
+    cid, turns, state, lease = await run_in_threadpool(
+        claim, user.id, body.conversation_id
+    )
+    queue = asyncio.Queue()
+    trace = []
+    usage = {"provider": "rules", "tokens": 0}
+
+    async def run():
+        started = monotonic()
+        try:
+            async with asyncio.timeout(75), connect(token) as client:
+
+                async def call(name, **kwargs):
+                    start = monotonic()
+                    result = await client.call_tool(name, kwargs)
+                    event = {
+                        "name": name,
+                        "ms": round((monotonic() - start) * 1000),
+                        "ok": not result.isError,
+                    }
+                    trace.append(event)
+                    await queue.put({"tool": event})
+                    if result.isError:
+                        raise ToolFailure(result.content[0].text)
+                    return result.structuredContent
+
+                try:
+                    answer = await decide(body.message, state, call, usage)
+                except ToolFailure as exc:
+                    answer = str(exc)
+        except Exception:
+            state.pop("pending", None)
+            answer = "I couldn't verify that request. Check your cart and orders before retrying."
+            usage["failed"] = True
+        turn = {
+            "message": body.message,
+            "answer": answer,
+            "tools": trace,
+            "usage": usage,
+            "ms": round((monotonic() - started) * 1000),
+            "order_id": state.get("order_id"),
+            "pending": "pending" in state,
+        }
+        try:
+            await run_in_threadpool(save, user.id, cid, turns + [turn], state, lease)
+            await queue.put({"turn": turn})
+        finally:
+            await queue.put(None)
+
+    async def stream():
+        task = asyncio.create_task(run())
+        yield "data: " + json.dumps({"id": str(cid)}) + "\n\n"
+        while (event := await queue.get()) is not None:
+            yield "data: " + json.dumps(event) + "\n\n"
+        await task
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
