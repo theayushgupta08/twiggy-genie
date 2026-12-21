@@ -1,10 +1,13 @@
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 import sqlalchemy as sa
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from . import db
+from . import db, identity
 from .seed import Dish
 
-app = FastAPI(title="Twiggy Genie", version="0.2.0")
+app = FastAPI(title="Twiggy Genie", version="0.3.0")
+app.include_router(identity.router)
 
 
 class MenuItem(Dish):
@@ -57,3 +60,17 @@ def catalogue(city: str = "Bengaluru") -> Catalogue:
             values["allergens"] = sorted(values["allergens"] or [])
             dishes.append(MenuItem(**values))
     return Catalogue(cities=cities, city=city, dishes=dishes)
+
+
+# FastAPI's default validation errors can include the submitted password.
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": "Check the submitted fields",
+            "fields": [error["loc"] for error in exc.errors()],
+        },
+    )
