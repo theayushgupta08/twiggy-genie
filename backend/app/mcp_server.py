@@ -86,6 +86,12 @@ class Tool:
 
 
 TOOLS = {
+    "get_order_history": Tool(
+        "Recent orders for this user, newest first.",
+        Empty,
+        orders.History,
+        lambda u, p: orders.recent(u, 5),
+    ),
     "search_restaurants": Tool(
         "Find open restaurants for the saved profile. Returns up to three matching dishes each. q searches dish and restaurant names. max_price (INR) and max_eta (minutes) are inclusive.",
         Find,

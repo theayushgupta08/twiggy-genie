@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import db
@@ -107,3 +107,39 @@ def track(user: User, order_id: UUID) -> Order:
 @router.post("/{order_id}/cancel", dependencies=browser)
 def cancel(user: User, order_id: UUID) -> Order:
     return read_order(user, order_id, True)
+
+
+class History(BaseModel):
+    orders: list[Order]
+
+
+def recent(user, limit=30) -> History:
+    t = db.orders
+    with db.engine().connect() as conn:
+        rows = conn.execute(
+            sa.select(t)
+            .where(t.c.profile_id == user.id)
+            .order_by(t.c.placed_at.desc())
+            .limit(limit)
+        ).all()
+        now = conn.scalar(sa.select(sa.func.clock_timestamp()))
+    return History(
+        orders=[
+            Order(
+                order_id=r.id,
+                placed_at=r.placed_at,
+                cancelled_at=r.cancelled_at,
+                cart=r.snapshot,
+                status="CANCELLED"
+                if r.cancelled_at
+                else stage((now - r.placed_at).total_seconds()),
+            )
+            for r in rows
+        ]
+    )
+
+
+@router.get("")
+def history(user: User, response: Response) -> History:
+    response.headers["Cache-Control"] = "no-store"
+    return recent(user)
