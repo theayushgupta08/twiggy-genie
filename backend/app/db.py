@@ -57,3 +57,35 @@ links = sa.Table(
 @cache
 def engine():
     return sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+
+
+profiles = sa.Table(
+    "profiles",
+    metadata,
+    sa.Column("id", sa.Uuid, primary_key=True),
+    sa.Column("kind", sa.Text, nullable=False),
+    sa.Column("auth_id", sa.Uuid, unique=True),
+    sa.Column("city", sa.Text, nullable=False),
+    sa.Column("address", sa.Text, nullable=False),
+    sa.Column("diet", sa.Text, nullable=False),
+    sa.Column("allergens", sa.ARRAY(sa.Text), nullable=False),
+    sa.Column("budget", sa.Integer, nullable=False),
+    sa.CheckConstraint("diet IN ('veg','jain','eggetarian','nonveg')"),
+    sa.CheckConstraint("budget > 0"),
+    sa.CheckConstraint(
+        "kind IN ('member','demo','eval') AND (kind='member')=(auth_id IS NOT NULL)"
+    ),
+)
+
+sessions = sa.Table(
+    "twiggy_sessions",
+    metadata,
+    sa.Column("digest", sa.String(64), primary_key=True),
+    sa.Column(
+        "profile_id",
+        sa.ForeignKey("profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False, index=True),
+)

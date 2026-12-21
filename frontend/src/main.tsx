@@ -1,3 +1,4 @@
+import { Account } from "./Account";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -71,6 +72,7 @@ function App() {
             </select>
             <ChevronDown size={16} />
           </label>
+          <Account cities={data?.cities ?? []} selectCity={setCity} />
         </nav>
       </header>
       <main>
