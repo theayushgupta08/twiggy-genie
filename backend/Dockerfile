@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /srv
 RUN pip install --no-cache-dir uv==0.13.9
-COPY pyproject.toml uv.lock ./
+COPY --chown=1000:1000 pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY --chown=1000:1000 app app
 COPY --chown=1000:1000 migrations migrations
