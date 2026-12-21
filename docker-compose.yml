@@ -1,12 +1,35 @@
 services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: localonly
+      POSTGRES_DB: twiggy
+    volumes: ["catalogue:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d twiggy"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   api:
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:localonly@db:5432/twiggy
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -ec
+      - |
+        .venv/bin/alembic upgrade head
+        .venv/bin/python -m app.seed
+        exec .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
     build: ./backend
     ports: ["127.0.0.1:8000:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
       interval: 3s
       timeout: 2s
-      retries: 10
+      retries: 30
   web:
     build: ./frontend
     environment:
@@ -15,3 +38,5 @@ services:
       api:
         condition: service_healthy
     ports: ["127.0.0.1:5173:5173"]
+volumes:
+  catalogue:

@@ -1,4 +1,4 @@
-name: Foundation
+name: Catalogue
 on:
   push:
     branches: [main]
@@ -8,6 +8,13 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: localonly
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +24,17 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.13.9'
-      - run: uv run --locked python -m pytest -q
+      - name: Migrate, import and test against PostgreSQL
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:localonly@localhost:5432/postgres
+        run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+          uv run python -m app.seed --input ../data/synthetic
+          uv run python -m pytest -q
         working-directory: backend
       - uses: actions/setup-node@v4
         with:
@@ -25,7 +42,7 @@ jobs:
       - run: npm ci && npm test && npm run build
         working-directory: frontend
       - run: docker compose up -d --build --wait
-      - run: curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/catalogue | grep -q synthetic
+      - run: curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/catalogue | grep synthetic > /dev/null
       - if: failure()
         run: docker compose logs
       - if: always()
