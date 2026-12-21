@@ -1,10 +1,20 @@
 """Time public menu and a single isolated chat preview. Never place an order."""
 
-import os
+import argparse
 import json
+import os
 from time import perf_counter
+
 import httpx
 
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--require-gemini",
+    action="store_true",
+    help="Fail if the preview used local rules or has no reported Gemini usage",
+)
+args = parser.parse_args()
+turn = None
 with httpx.Client(
     base_url=os.getenv("TWIGGY_URL", "http://127.0.0.1:8000"), timeout=100
 ) as c:
@@ -40,7 +50,7 @@ with httpx.Client(
                 print("first event ms", ms, flush=True)
                 first = False
             if "turn" in event:
-                t = event["turn"]
+                turn = t = event["turn"]
                 print(
                     "total ms",
                     ms,
@@ -52,3 +62,10 @@ with httpx.Client(
                 )
                 assert t["pending"] and not t["order_id"]
     c.post("/api/auth/logout").raise_for_status()
+
+if not turn:
+    raise SystemExit("Missing final chat event")
+if args.require_gemini and not (
+    turn["usage"]["provider"].startswith("gemini-") and turn["usage"]["tokens"] > 0
+):
+    raise SystemExit("Gemini usage not verified")

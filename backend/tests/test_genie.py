@@ -44,8 +44,9 @@ def test_all_food_words_are_required():
 
 
 def test_model_cannot_select_other_tools_or_relax_constraints(monkeypatch):
-    from app import intent
     import httpx
+
+    from app import intent
 
     call = {"name": "food_request", "args": {"action": "clear"}}
 
@@ -71,8 +72,9 @@ def test_model_cannot_select_other_tools_or_relax_constraints(monkeypatch):
 
 
 def test_explicit_order_gets_a_preview_instead_of_a_suggestion(monkeypatch):
-    from app import intent
     import httpx
+
+    from app import intent
 
     async def respond(self, url, **kwargs):
         call = {"name": "food_request", "args": {"action": "suggest"}}
@@ -122,6 +124,7 @@ def test_cheaper_keeps_previous_search(monkeypatch):
 
 def test_provider_limit_exposes_only_safe_reason(monkeypatch):
     import httpx
+
     from app import intent
 
     async def limited(self, url, **kwargs):
@@ -138,3 +141,51 @@ def test_provider_limit_exposes_only_safe_reason(monkeypatch):
         "tokens": 0,
         "reason": "provider limit",
     }
+
+
+def test_provider_retry_only_on_transient_failures(monkeypatch):
+    import httpx
+
+    from app import intent
+
+    monkeypatch.setenv("GEMINI_API_KEY", " synthetic ")
+    monkeypatch.setenv("GEMINI_MODEL", " models/gemini-3.1-flash-lite\n")
+    calls = []
+
+    async def respond(self, url, **kwargs):
+        assert url.endswith("/models/gemini-3.1-flash-lite:generateContent")
+        assert kwargs["headers"]["x-goog-api-key"] == "synthetic"
+        calls.append(url)
+        if len(calls) == 1:
+            return httpx.Response(
+                status, text="private diagnostic", request=httpx.Request("POST", url)
+            )
+        result = {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "functionCall": {
+                                    "name": "food_request",
+                                    "args": {"action": "add"},
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "usageMetadata": {"totalTokenCount": 101},
+        }
+        return httpx.Response(200, json=result, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    for status in (400, 403, 404, 429, 503):
+        calls.clear()
+        _, usage = asyncio.run(intent.interpret("Order pizza"))
+        if status == 503:
+            assert len(calls) == 2
+            assert usage == {"provider": "gemini-3.1-flash-lite", "tokens": 101}
+        else:
+            assert len(calls) == 1 and usage["provider"] == "rules-fallback"
+            assert "private" not in usage["reason"]
