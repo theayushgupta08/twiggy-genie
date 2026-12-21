@@ -153,10 +153,13 @@ def test_provider_retry_only_on_transient_failures(monkeypatch):
     calls = []
 
     async def respond(self, url, **kwargs):
-        assert url.endswith("/models/gemini-3.1-flash-lite:generateContent")
+        expected = "3.5" if calls else "3.1"
+        assert url.endswith(f"/models/gemini-{expected}-flash-lite:generateContent")
         assert kwargs["headers"]["x-goog-api-key"] == "synthetic"
         calls.append(url)
         if len(calls) == 1:
+            if status == "timeout":
+                raise httpx.ReadTimeout("synthetic timeout")
             return httpx.Response(
                 status, text="private diagnostic", request=httpx.Request("POST", url)
             )
@@ -180,12 +183,12 @@ def test_provider_retry_only_on_transient_failures(monkeypatch):
         return httpx.Response(200, json=result, request=httpx.Request("POST", url))
 
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
-    for status in (400, 403, 404, 429, 503):
+    for status in (400, 403, 404, 429, 503, "timeout"):
         calls.clear()
         _, usage = asyncio.run(intent.interpret("Order pizza"))
-        if status == 503:
+        if status in (503, "timeout"):
             assert len(calls) == 2
-            assert usage == {"provider": "gemini-3.1-flash-lite", "tokens": 101}
+            assert usage == {"provider": "gemini-3.5-flash-lite", "tokens": 101}
         else:
             assert len(calls) == 1 and usage["provider"] == "rules-fallback"
             assert "private" not in usage["reason"]
