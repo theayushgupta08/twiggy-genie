@@ -51,3 +51,12 @@ If a release fails, restore the previous Vercel deployment, retain the database 
 ## Regional performance
 
 The single function region is Mumbai (bom1), targeting India and the recommended Supabase region. Verify the pooler region when provisioning. From backend run `TWIGGY_URL=https://YOUR-DOMAIN uv run python ../scripts/latency.py` to sample three public menu loads and one chat preview without placing. This uses one synthetic profile and may consume a Gemini request. Compare warm and cold samples separately. Only public menu responses have shared cache headers. Checkout always rechecks the database.
+
+## Optional account providers
+
+Core demo, email/password, profile, remember-me and sign-out work without these extra settings. Leave optional providers disabled until configured. Do not switch on billing.
+
+* Set Supabase's Site URL to your stable HTTPS web origin. Before enabling email confirmation, configure a verified SMTP sender that accepts external recipients. In the Supabase recovery template include the one-time code `{{ .Token }}` and instruct the user to enter it in Twiggy. Test with a consenting recipient. Set AUTH_EMAIL_DELIVERY=1 for resend and reset controls once delivery works.
+* For Google, enable the Supabase Google provider, configure your Google OAuth client's redirect to the Supabase auth callback and allow the exact https://YOUR-DOMAIN/api/account/callback URL in Supabase. Set PUBLIC_ORIGIN to the HTTPS site origin and AUTH_GOOGLE=1. The application exchanges the authorization code server-side using PKCE.
+* For password-confirmed deletion of email accounts only, an optional legacy SUPABASE_SERVICE_ROLE_KEY enables Supabase admin deletion. This highly privileged key must stay in **production server** secrets only. Leave it unset if unnecessary. Demo deletion needs no admin key. Delete on the provider and local cleanup are separate operations. In case of partial failure use a trusted administrator to verify both.
+* Redeploy after changing environment variables. Verify sign-up with confirmation, recovery, login and revocation with isolated test users. Auth delivery, OAuth and admin operations require external configuration and are excluded from the default live checks.

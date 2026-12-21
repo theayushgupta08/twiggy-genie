@@ -26,6 +26,41 @@ async function api(path: string, method = "GET", data?: unknown) {
 export function Account({ cities, selectCity }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [config, setConfig] = useState({
+    google: false,
+    email: false,
+    delete: false,
+  });
+  const [show, setShow] = useState(false);
+  const [reset, setReset] = useState(false);
+  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [remove, setRemove] = useState(false);
+  function clearSensitive() {
+    setRemove(false);
+    setShow(false);
+    setReset(false);
+    setPassword("");
+    setEmail("");
+    setNotice("");
+    setSignup(false);
+  }
+  function signedOut() {
+    setProfile(null);
+    selectCity("Bengaluru");
+    dialog.current?.close();
+  }
+  function mail(purpose: string) {
+    void run(async () => {
+      await api("account/email/" + purpose, "POST", { email });
+      setNotice("If your address is eligible, check your inbox.");
+      if (purpose === "recover") {
+        setSignup(false);
+        setReset(true);
+        setPassword("");
+      }
+    });
+  }
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
@@ -34,6 +69,9 @@ export function Account({ cities, selectCity }: Props) {
     if (p) selectCity(p.city);
   }
   useEffect(() => {
+    api("account/options")
+      .then(setConfig)
+      .catch(() => {});
     api("profile")
       .then(apply)
       .catch(() => setNotice("Unable to load profile"))
@@ -53,7 +91,12 @@ export function Account({ cities, selectCity }: Props) {
   function authenticate(action: string, credentials?: unknown) {
     return run(async () => {
       const result = await api("auth/" + action, "POST", credentials);
+      setPassword("");
+      setShow(false);
+      setReset(false);
       if (result.status === "confirm_email") {
+        setPassword("");
+        setShow(false);
         setSignup(false);
         setNotice("Confirm your email, then sign in.");
         return;
@@ -68,11 +111,22 @@ export function Account({ cities, selectCity }: Props) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    if (reset)
+      return run(async () => {
+        await api("account/reset", "POST", {
+          email,
+          code: form.get("code"),
+          password,
+        });
+        setReset(false);
+        setPassword("");
+        setNotice("Password updated. Sign in again.");
+      });
     if (!profile)
-      return authenticate(
-        signup ? "signup" : "login",
-        Object.fromEntries(form),
-      );
+      return authenticate(signup ? "signup" : "login", {
+        ...Object.fromEntries(form),
+        remember: form.has("remember"),
+      });
     const data = {
       ...Object.fromEntries(form),
       budget: Number(form.get("budget")),
@@ -98,11 +152,8 @@ export function Account({ cities, selectCity }: Props) {
       </button>
       <dialog
         ref={dialog}
+        onClose={clearSensitive}
         aria-labelledby="account-title"
-        onClose={() => {
-          setSignup(false);
-          setNotice("");
-        }}
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
@@ -119,11 +170,13 @@ export function Account({ cities, selectCity }: Props) {
           {profile?.kind === "demo" ? "DEMO · 1 HOUR" : "TWIGGY GENIE"}
         </small>
         <h2 id="account-title">
-          {profile
-            ? "Your preferences"
-            : signup
-              ? "Create account"
-              : "Welcome back"}
+          {reset
+            ? "Reset password"
+            : profile
+              ? "Your preferences"
+              : signup
+                ? "Create account"
+                : "Welcome back"}
         </h2>
         <form
           key={profile ? "profile" : signup ? "signup" : "login"}
@@ -195,6 +248,24 @@ export function Account({ cities, selectCity }: Props) {
                 >
                   Sign out
                 </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    run(async () => {
+                      await api("account/logout-all", "POST");
+                      signedOut();
+                    })
+                  }
+                >
+                  Sign out on all devices
+                </button>
+                {(profile.kind === "demo" || config.delete) && (
+                  <button type="button" onClick={() => setRemove(!remove)}>
+                    {profile.kind === "demo"
+                      ? "Delete demo data"
+                      : "Delete account"}
+                  </button>
+                )}
               </>
             ) : (
               <>
@@ -202,26 +273,92 @@ export function Account({ cities, selectCity }: Props) {
                   Email
                   <input
                     name="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     autoComplete="email"
                     required
                     type="email"
                   />
                 </label>
+                {reset && (
+                  <label>
+                    Recovery code
+                    <input
+                      name="code"
+                      autoComplete="one-time-code"
+                      required
+                      minLength={6}
+                      maxLength={12}
+                    />
+                  </label>
+                )}
                 <label>
-                  Password
+                  {reset ? "New password" : "Password"}
                   <input
                     name="password"
-                    type="password"
-                    autoComplete={signup ? "new-password" : "current-password"}
+                    type={show ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete={
+                      signup || reset ? "new-password" : "current-password"
+                    }
                     placeholder="At least 8 characters"
                     minLength={8}
                     maxLength={128}
                     required
                   />
                 </label>
-                <button className="primary">
-                  {signup ? "Create account" : "Sign in"}
+                <button
+                  type="button"
+                  className="switch"
+                  onClick={() => setShow(!show)}
+                >
+                  {show ? "Hide password" : "Show password"}
                 </button>
+                {(signup || reset) && password && (
+                  <p>
+                    {password.length < 8
+                      ? "At least 8 characters"
+                      : password.length >= 14
+                        ? "Good length"
+                        : "Use 14+ characters for a longer passphrase"}
+                  </p>
+                )}
+                {!reset && (
+                  <label>
+                    <input
+                      style={{ width: "auto", marginRight: 10 }}
+                      type="checkbox"
+                      name="remember"
+                    />
+                    Remember me for 7 days
+                  </label>
+                )}
+                <button className="primary">
+                  {reset
+                    ? "Update password"
+                    : signup
+                      ? "Create account"
+                      : "Sign in"}
+                </button>
+                {config.google && !reset && (
+                  <button
+                    type="button"
+                    onClick={() => location.assign("/api/account/google")}
+                  >
+                    Continue with Google
+                  </button>
+                )}
+                {config.email && !reset && (
+                  <>
+                    <button type="button" onClick={() => mail("recover")}>
+                      Forgot password?
+                    </button>
+                    <button type="button" onClick={() => mail("resend")}>
+                      Resend confirmation
+                    </button>
+                  </>
+                )}
                 <button type="button" onClick={() => authenticate("demo")}>
                   Try a demo account
                 </button>
@@ -229,18 +366,57 @@ export function Account({ cities, selectCity }: Props) {
                   type="button"
                   className="switch"
                   onClick={() => {
-                    setSignup(!signup);
+                    setReset(false);
+                    setShow(false);
+                    setPassword("");
+                    setSignup(reset ? false : !signup);
                     setNotice("");
                   }}
                 >
-                  {signup
-                    ? "Already registered? Sign in"
-                    : "New here? Create account"}
+                  {reset
+                    ? "Back to sign in"
+                    : signup
+                      ? "Already registered? Sign in"
+                      : "New here? Create account"}
                 </button>
               </>
             )}
           </fieldset>
         </form>
+        {remove && profile && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = Object.fromEntries(new FormData(e.currentTarget));
+              run(async () => {
+                await api("account", "DELETE", data);
+                signedOut();
+              });
+            }}
+          >
+            <p>
+              This permanently erases this account and its chats, orders, cart
+              and preferences.
+            </p>
+            {profile.kind === "member" && (
+              <>
+                <label>
+                  Email
+                  <input name="email" type="email" required />
+                </label>
+                <label>
+                  Current password
+                  <input name="password" type="password" required />
+                </label>
+              </>
+            )}
+            <label>
+              Type DELETE to confirm
+              <input name="confirm" required pattern="DELETE" />
+            </label>
+            <button disabled={busy}>Permanently delete</button>
+          </form>
+        )}
         {notice && <p role="alert">{notice}</p>}
       </dialog>
     </>

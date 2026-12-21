@@ -46,6 +46,7 @@ class Profile(BaseModel):
 
 
 class Credentials(BaseModel):
+    remember: bool = False
     email: EmailStr
     password: SecretStr = Field(min_length=8, max_length=128)
 
@@ -153,8 +154,10 @@ def update_profile(user: User, profile: Profile) -> Account:
     return Account(kind=user.kind, **profile.model_dump())
 
 
-def start(response: Response, kind: str, subject: UUID | None = None):
-    ttl = HOUR if kind == "demo" else 12 * HOUR
+def start(
+    response: Response, kind: str, subject: UUID | None = None, remember: bool = False
+):
+    ttl = HOUR if kind == "demo" else (7 * 24 if remember else 12) * HOUR
     initial = Profile(city="Bengaluru", diet="veg", budget=500, allergens=[])
     token = issue(initial, kind, ttl, subject)
     response.set_cookie(
@@ -216,4 +219,4 @@ def authenticate(
         subject = UUID(data["user"]["id"])
     except (httpx.HTTPError, KeyError, ValueError, TypeError):
         raise HTTPException(503, "Email sign-in is unavailable") from None
-    return start(response, "member", subject)
+    return start(response, "member", subject, body.remember)

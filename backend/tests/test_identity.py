@@ -108,3 +108,43 @@ def test_confirmation_pending(monkeypatch):
         json={"email": "user@example.org", "password": "placeholder"},
     ).json() == {"status": "confirm_email"}
     assert not c.cookies
+
+
+def test_account_controls(monkeypatch):
+    monkeypatch.delenv("AUTH_EMAIL_DELIVERY", raising=False)
+    client = TestClient(app, base_url="https://testserver")
+    assert (
+        client.post(
+            "/api/account/email/recover", json={"email": "x@example.org"}, headers=web
+        ).status_code
+        == 404
+    )
+    assert client.get("/api/account/callback?code=no").status_code == 400
+    client.post("/api/auth/demo", headers=web).raise_for_status()
+    assert client.post("/api/account/logout-all", headers=web).is_success
+    assert client.get("/api/profile").status_code == 401
+    client.post("/api/auth/demo", headers=web).raise_for_status()
+    assert client.request(
+        "DELETE", "/api/account", headers=web, json={"confirm": "DELETE"}
+    ).is_success
+    assert client.get("/api/profile").status_code == 401
+
+
+def test_pkce_flow(monkeypatch):
+    from app import account
+    from uuid import uuid4
+
+    monkeypatch.setenv("AUTH_GOOGLE", "1")
+    monkeypatch.setenv("PUBLIC_ORIGIN", "https://testserver")
+    monkeypatch.setenv("SUPABASE_AUTH_URL", "https://auth.example.org")
+    client = TestClient(app, base_url="https://testserver", follow_redirects=False)
+    r = client.get("/api/account/google")
+    assert "code_challenge=" in r.headers["location"]
+
+    def exchange(path, body):
+        assert len(body["code_verifier"]) >= 43 and body["auth_code"] == "test"
+        return {"access_token": "mock", "user": {"id": str(uuid4())}}
+
+    monkeypatch.setattr(account, "upstream", exchange)
+    assert client.get("/api/account/callback?code=test").status_code == 303
+    assert client.get("/api/profile").json()["kind"] == "member"
