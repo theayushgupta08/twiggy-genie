@@ -68,3 +68,22 @@ def test_model_cannot_select_other_tools_or_relax_constraints(monkeypatch):
         and plan.budget == 399
         and "peanut" in plan.exclude
     )
+
+
+def test_explicit_order_gets_a_preview_instead_of_a_suggestion(monkeypatch):
+    from app import intent
+    import httpx
+
+    async def respond(self, url, **kwargs):
+        call = {"name": "food_request", "args": {"action": "suggest"}}
+        payload = {"candidates": [{"content": {"parts": [{"functionCall": call}]}}]}
+        return httpx.Response(200, json=payload, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic")
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    food = "spicy vegetarian food under ₹300, no peanuts, within 30 minutes"
+    order, _ = asyncio.run(intent.interpret("Order " + food))
+    assert order.action == "add"
+    assert order.budget == 299 and order.eta == 30 and "peanut" in order.exclude
+    suggestion, _ = asyncio.run(intent.interpret("Recommend " + food))
+    assert suggestion.action == "suggest"
