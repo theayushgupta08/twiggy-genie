@@ -8,11 +8,13 @@ Genie and external assistants will use the same authenticated Streamable HTTP en
 
 PostgreSQL will store user profiles, carts and orders. Checkout will consume an expiring confirmation tied to the user, cart revision and total in the same transaction that creates the order. Genie will require an affirmative response to a displayed preview and extra approval above ₹2,000.
 
-## Running foundation
+## Catalogue data flow
 
-The React client requests `GET /api/catalogue` on load. Vite forwards `/api` requests to FastAPI on port 8000 locally and to the Compose service named `api` inside Docker. The browser uses one origin in either mode. Pydantic validates the fixture response. Dish identifiers are scoped to a city. Filters operate locally on the small response.
+React requests one city at a time through Vite’s same-origin `/api` proxy. FastAPI uses SQLAlchemy Core with psycopg to query PostgreSQL. The query groups allergen links by dish and orders open restaurants first, interleaving their top-rated dishes. A closed label is displayed for the remaining restaurants. The API excludes untrusted restaurant descriptions.
 
-The web image runs Vite preview on loopback-published port 5173 for local verification. The API image runs Uvicorn. Neither service needs database or model credentials at this stage.
+Alembic maintains four tables. Each restaurant owns many menu items, and a composite primary key on `menu_item_allergens` links each item to distinct entries in `allergens`. Prices are positive whole rupees. Spice runs from 0 to 5. Jain is an additional flag on vegetarian items. The generator uses deterministic IDs and per-restaurant seeds. The city coordinates are approximate and availability is a static fixture.
+
+Pydantic validates a complete import before writes. A single transaction upserts restaurant and item rows by ID and rebuilds their allergen links. Unexpected existing IDs abort the import. Use this only on a dedicated development database because matching records are refreshed on each run. Compose runs one API instance with migrations and seeding before startup. Hosted deployments should separate migration and import from worker startup.
 
 ## Deployment checks still required
 

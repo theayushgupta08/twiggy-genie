@@ -2,7 +2,7 @@
 
 A food ordering project for MCP clients and a multilingual web assistant.
 
-**Phase 1** includes a read-only restaurant menu. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens and preparation time. Delivery estimates and checkout are still in development.
+**Phase 2** serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens and preparation time. Delivery estimates and checkout are still in development.
 
 ## Run locally
 
@@ -12,15 +12,17 @@ With Docker Compose v2 installed, run from the repository root.
 docker compose up --build
 ```
 
-Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. No credentials are required.
+Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. Compose starts a private PostgreSQL 17 instance, applies migrations and refreshes the synthetic catalogue at API startup. Local-only database credentials are built into Compose. No cloud services are required.
 
 ### Development without Docker
 
-Install Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 24. Use two terminals from the repository root.
+Install Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 24. Create a dedicated empty PostgreSQL database for synthetic fixtures. Set `DATABASE_URL` in the backend shell to its SQLAlchemy URL (`postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`). Use two terminals from the repository root.
 
 ```sh
 cd backend
 uv sync --locked
+uv run alembic upgrade head
+uv run python -m app.seed --input ../data/synthetic
 uv run python -m pytest -q
 uv run uvicorn app.main:app --reload
 ```
@@ -33,9 +35,28 @@ npm run build
 npm run dev
 ```
 
-## Data and evaluation
+## Synthetic data
 
-`GET /api/catalogue` returns six synthetic recipes repeated across six illustrative cities with different prices. The photos are illustrative. These fixtures are unsuitable for real allergy decisions. The official catalogue and 40 assessment intents have not been supplied. No assessment results are claimed.
+[Restaurants](data/synthetic/restaurants.csv) and [menu items](data/synthetic/dishes.csv) cover Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. Each city has 20 restaurants and each restaurant offers 25 items. Recipes recur across restaurants with different prices, spice levels, ratings, prep times and allergen lists. Six descriptions contain deliberate prompt injections. The photos and allergen declarations are illustrative.
+
+`GET /api/catalogue?city=Pune` returns one city with 500 items. The default city is Bengaluru. The frontend displays 12 results at a time and searches the entire selected city.
+
+Run from `backend/` with a migrated fixture database.
+
+```sh
+# Regenerate the tracked snapshots without accessing PostgreSQL
+uv run python -m app.seed --export ../data/synthetic
+# Load the same generated data directly
+uv run python -m app.seed
+# Alternatively import the checked-in snapshots
+uv run python -m app.seed --input ../data/synthetic
+```
+
+The loader also accepts a JSON file containing `restaurants` and `dishes` arrays with the CSV field names. Use native arrays for allergens in JSON. CSV stores them as JSON strings. The loader validates the synthetic format and counts. An adapter will be needed if the assessment format differs.
+
+## Evaluation
+
+The official catalogue and 40 assessment intents have not been supplied. No assessment results are claimed.
 
 The [architecture](ARCHITECTURE.md) describes the planned authenticated MCP and confirmation flows. The evaluation token route, MCP tools, Gemini chat and live deployment are pending.
 

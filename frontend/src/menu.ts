@@ -1,5 +1,9 @@
 export type Dish = {
   id: string;
+  restaurant_id: string;
+  photo: string;
+  is_open: boolean;
+  jain: boolean;
   name: string;
   restaurant: string;
   price_inr: number;
@@ -7,7 +11,12 @@ export type Dish = {
   allergens: string[];
   prep_minutes: number;
 };
-export type Catalogue = { source: "synthetic"; cities: Record<string, Dish[]> };
+export type Catalogue = {
+  source: "synthetic";
+  cities: string[];
+  city: string;
+  dishes: Dish[];
+};
 export function filterMenu(
   menu: Dish[],
   query: string,
