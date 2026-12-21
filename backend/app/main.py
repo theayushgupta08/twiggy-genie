@@ -51,3 +51,11 @@ async def invalid_request(request, exc):
             "fields": [error["loc"] for error in exc.errors()],
         },
     )
+
+
+@app.get("/api/tools")
+def tool_reference():
+    """Public schema reference. Execution still requires bearer authentication."""
+    return [
+        tool.model_dump(mode="json", exclude_none=True) for tool in mcp_server.schemas()
+    ]

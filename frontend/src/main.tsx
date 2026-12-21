@@ -1,3 +1,4 @@
+import { Developers } from "./Developers";
 import { Evaluations } from "./Lab";
 import { invite, contribute } from "./Extras";
 import { Restaurants, Details, useSaved } from "./Discovery";
@@ -387,6 +388,7 @@ function App() {
           </footer>
         </div>
         <div className="proof">
+          <a href="/developers">Connect MCP</a>
           <a href="/evaluations">Evaluation results</a>
         </div>
       </main>
@@ -394,5 +396,11 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/evaluations" ? <Evaluations /> : <App />,
+  location.pathname === "/developers" ? (
+    <Developers />
+  ) : location.pathname === "/evaluations" ? (
+    <Evaluations />
+  ) : (
+    <App />
+  ),
 );

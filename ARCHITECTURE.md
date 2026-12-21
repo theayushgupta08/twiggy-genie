@@ -16,9 +16,9 @@ Four tables hold catalogue data. Each restaurant owns many menu items, and a com
 
 Pydantic validates a complete import before writes. A single transaction upserts restaurant and item rows by ID and rebuilds their allergen links. Unexpected existing IDs abort the import. Use this only on a dedicated development database because matching records are refreshed on each run. Compose runs one API instance with migrations and seeding before startup. Hosted deployments should separate migration and import from worker startup.
 
-## Deployment checks still required
+## Hosted transport
 
-Verify Streamable HTTP initialization, tool discovery and reconnects against the hosted Python runtime before adopting it for the final deployment. Simulator timestamps in PostgreSQL allow status to survive process restarts. A browser connection can reconnect and read the latest state.
+The Python SDK smoke test checks initialization, discovery and authenticated tool execution against the deployed runtime. Simulator timestamps in PostgreSQL allow status to survive process restarts. A browser connection can reconnect and read the latest state.
 
 ## Identity and sessions
 
@@ -88,3 +88,26 @@ The link fragment carries a random one-hour invite. The database holds its diges
 ## Hosting
 
 Docker uses the Python SDK over TCP. The Vercel entry point uses HTTPX ASGI transport for Genie's internal HTTP requests to /mcp. It still runs MCP initialization, bearer checks, schema validation and the same tools. External assistants always use the public HTTP endpoint. Hosts without lifespan get a request-scoped stateless manager. The hosted process uses a small SQLAlchemy pool and disables automatic prepared statements for pooler compatibility. See [deployment steps](DEPLOYMENT.md).
+
+## What crosses each boundary
+
+```mermaid
+flowchart LR
+    Browser -->|Session cookie| API[FastAPI]
+    API -->|Chat| Genie
+    Genie -->|Optional extraction| Gemini
+    Genie -->|SDK| MCP
+    Assistant -->|Bearer| MCP
+    MCP --> Commerce
+    API --> Commerce
+    Commerce -->|Transaction| PostgreSQL
+    API -->|Login| Auth[Supabase Auth]
+```
+
+Genie can ask one clarifying question when no actionable constraint is present. Otherwise it searches, filters on hard constraints, then ranks. Opt-in preferences influence ranking. A model response cannot issue checkout consent. A timeout, provider error or invalid plan routes to the local parser and exposes only a short reason. A valid fallback result is counted as task success but cannot be credited to Gemini.
+
+Private preference and retry records use distinct stable IDs derived from the profile, in the existing conversation store. They contain no turns and are excluded from history. This avoided a production migration. A dedicated table would simplify future retention, indexing and constraints. Device favourites and ratings use browser storage. Sharing refreshes an active host cart every six seconds. A reorder rebuilds an empty cart from an owned snapshot using current prices and restrictions. It needs a fresh checkout review.
+
+The public catalogue is cached for 30 seconds in the browser and 90 seconds at the edge. Session data bypasses shared caching. An idempotency key identifies a logical cart edit. The profile lock protects the bounded replay record. A repeated key with the same payload returns current state, and a changed payload conflicts. Retrying with a new key is a new edit. Placement independently requires an unexpired, single-use review.
+
+The public schema reference is generated from the same registry as MCP discovery. The developer page uses credentialless browser requests when issuing and revoking bearer tokens to avoid changing the visitor's browser session. The evaluation page reads checked-in synthetic snapshots and does not invoke a model or access customer data.

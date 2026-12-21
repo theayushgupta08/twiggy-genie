@@ -20,7 +20,7 @@ type Turn = {
   answer: string;
   pending: boolean;
   tools: Trace[];
-  usage: { provider: string };
+  usage: { provider: string; reason?: string };
   order_id?: string;
 };
 type History = { title: string; id: string };
@@ -214,7 +214,10 @@ export function Chat({
             <div key={i}>
               <div className="mine">{t.message}</div>
               <div className="theirs">
-                <small>GENIE · {t.usage.provider}</small>
+                <small>
+                  GENIE · {t.usage.provider}
+                  {t.usage.reason && " · " + t.usage.reason}
+                </small>
                 <TraceList tools={t.tools} />
                 <p>{t.answer}</p>
                 {t.cards?.length ? (

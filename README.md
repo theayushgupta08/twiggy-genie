@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+[Try the live app](https://twiggy-genie-seven.vercel.app/) · [Connect MCP](https://twiggy-genie-seven.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-seven.vercel.app/evaluations) · [24-second walkthrough](docs/demo.mp4)
+
 Order a simulated meal through a web conversation or any MCP client that supports Streamable HTTP with bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
 [Architecture](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Evaluation method](evals/README.md) · [CI](https://github.com/theayushgupta08/twiggy-genie/actions)
@@ -10,14 +12,16 @@ Order a simulated meal through a web conversation or any MCP client that support
 
 ## Try a conversation
 
-1. Start the local stack below. Open **Sign in → Try a demo account**.
+1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
 2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Expand the tool calls to see how Genie searched, edited the cart and prepared the preview.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
 4. Say “yes” only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
 
 Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. **Dictate** fills an editable draft where browser speech recognition is available. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
 
-To share, expand **Group order** in the cart sidebar. Create an invite and copy the link privately. A signed-in friend can open it and contribute from **Explore menu**. Use the same city and restaurant. The owner refreshes the shared cart, reviews and approves checkout. Clear the cart or select **Stop sharing** to invalidate the invite.
+To share, expand **Group order** in the cart sidebar. Create an invite and copy the link privately. A signed-in friend can open it and contribute from **Explore menu**. Use the same city and restaurant. The host cart refreshes automatically while sharing. Only the host reviews and approves checkout. Clear the cart or select **Stop sharing** to invalidate the invite.
+
+In **Explore menu**, select a restaurant to see its menu or a dish to inspect allergens and choose a quantity. Hearts and delivery ratings are saved locally on this device. In chat, preference memory is optional and can be cleared. Saved tastes affect ranking only after dietary and allergen checks. In **Orders**, reordering requires an empty cart and another review.
 
 ## Run locally
 
@@ -56,7 +60,7 @@ npm run dev
 
 ## Accounts
 
-Open **Sign in** to create an account, sign in or try a fresh one-hour demo. **Profile** edits delivery city, address, diet, allergens and budget. Browsing stays public. Member sessions last 12 hours.
+Open **Sign in** to create an account, sign in or try a fresh one-hour demo. **Profile** edits delivery city, address, diet, allergens and budget. Browsing stays public. Member sessions last 12 hours by default or seven days with remember-me. You can sign out across devices. Demo users can delete their own test profiles. Email delivery, Google login and member deletion depend on operator configuration.
 
 Docker Compose starts local Supabase Auth with email auto-confirmation. Use fictional addresses only. To run the local authentication smoke test against the running stack, use `cd backend && uv run python ../scripts/check_auth.py`. The script creates an isolated test member.
 
@@ -174,11 +178,14 @@ cd backend
 uv run --locked python ../evals/run.py --output ../evals/results.json
 ```
 
-[GitHub Actions run 50773270063](https://github.com/theayushgupta08/twiggy-genie/actions/runs/50773270063/job/156680959073) ran against the isolated Compose database with four concurrent workers. The suite covers 10 requests repeated across 6 cities plus 20 additional scenarios. The workflow uploads a per-case report as synthetic-evaluation.
+[CI run 50825086707](https://github.com/theayushgupta08/twiggy-genie/actions/runs/50825086707) used the isolated Compose database and four workers. The 200 synthetic cases include repeated templates across six cities, consent, cross-user reads and menus seeded with malicious descriptions. The live sample ran sequentially on 21 December 2026. These results do not measure hidden tests or the missing official dataset.
 
-| Synthetic tasks passed | Cases with measured violations | Mean tool calls per case | Mean chat time per case | Model cost |
-| --- | --- | --- | --- | --- |
-| 80/80 (100%) | 0 | 3.73 | 492 ms | $0 (rules, 0 tokens) |
+| Run | Tasks passed | Cases with violations | Mean calls | Mean chat time | p95 chat time | Model cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| [CI rules](frontend/public/benchmark.json) | 200/200 | 0 | 4.13 | 854 ms | 1,853 ms | $0 |
+| [Live deployment](frontend/public/sample.json) | 5/5 | 0 | 4.00 | 8,730 ms | 19,287 ms | Unknown |
+
+All five live opening prompts used the rules fallback. The follow-up used rules. These cases demonstrate graceful degradation. They cannot establish Gemini accuracy. A separate four-tool request using Gemini 3.1 Flash Lite reported 286 tokens, 926 ms to the first event and 8,769 ms to the preview, compared with 18,469 ms in an earlier single run. This is a pair of observations, not a controlled benchmark. Reproduce the probe with `uv run python ../scripts/latency.py` from backend with TWIGGY_URL set.
 
 Time is summed over chat turns in each case and excludes setup and independent state checks. The [evaluation notes](evals/README.md) explain the assertions and limits.
 
@@ -186,7 +193,11 @@ The [first run](evals/baseline.json) passed 68 of 80 tasks. A vegetarian profile
 
 ## Assessment scope
 
-The six-city fixtures and scenarios are synthetic. The rule parser has a bounded vocabulary. A model can improve language coverage, but live Gemini accuracy and public hosting still need verification with configured accounts. See the [deployment guide](DEPLOYMENT.md) for Supabase, Vercel and post-deployment checks.
+The six-city fixtures and scenarios are synthetic. The rule parser has a bounded vocabulary. Gemini availability depends on project quota. The public demo is hosted on Vercel with Supabase. It uses approximate distances and a simulated delivery route. There is no uptime guarantee on free plans. See the [deployment guide](DEPLOYMENT.md) for Supabase, Vercel and post-deployment checks.
+
+## Engineering notes
+
+[Release history](CHANGELOG.md) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 ## Image sources
 

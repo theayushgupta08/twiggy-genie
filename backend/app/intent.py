@@ -260,5 +260,16 @@ async def interpret(message):
             "provider": model,
             "tokens": payload.get("usageMetadata", {}).get("totalTokenCount", 0),
         }
-    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError):
-        return local, {"provider": "rules-fallback", "tokens": 0}
+    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
+        reason = "invalid model response"
+        if isinstance(exc, httpx.HTTPStatusError):
+            reason = (
+                "provider limit"
+                if exc.response.status_code == 429
+                else "provider unavailable"
+            )
+        elif isinstance(exc, httpx.TimeoutException):
+            reason = "provider timeout"
+        elif isinstance(exc, httpx.HTTPError):
+            reason = "provider unavailable"
+        return local, {"provider": "rules-fallback", "tokens": 0, "reason": reason}

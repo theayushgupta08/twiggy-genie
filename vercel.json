@@ -15,6 +15,10 @@
   },
   "rewrites": [
     {
+      "source": "/developers",
+      "destination": "/index.html"
+    },
+    {
       "source": "/evaluations",
       "destination": "/index.html"
     },

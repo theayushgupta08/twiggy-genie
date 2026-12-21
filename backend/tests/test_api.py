@@ -77,3 +77,15 @@ def test_seeded_catalogue():
         assert sum(not d["is_open"] for d in menu) == 50
         seen.update(d["id"] for d in menu)
     assert len(seen) == 3000
+
+
+def test_public_tools_match_registry():
+    from app.mcp_server import TOOLS
+
+    response = client.get("/api/tools")
+    assert response.status_code == 200
+    tools = response.json()
+    assert {t["name"] for t in tools} == set(TOOLS)
+    for tool in tools:
+        assert tool["inputSchema"]["type"] == "object"
+        assert tool["outputSchema"]["type"] == "object"
