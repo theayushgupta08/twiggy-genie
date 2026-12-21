@@ -23,7 +23,7 @@ PROMPTS = {
     ),
     "Order placed": ("ऑर्डर हो गया", "Order ho gaya"),
     "Follow it in Orders.": ("Orders में देखें।", "Orders mein dekhein."),
-    "Ask me to add it by name.": (
+    "Choose a dish or say “add it” for the first option.": (
         "जोड़ने के लिए ‘जोड़ो’ कहें।",
         "Add karne ke liye ‘add karo’ boliye.",
     ),

@@ -206,3 +206,59 @@ aside {
     padding: 3px;
   }
 }
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  background: var(--panel);
+}
+.pick img {
+  width: 86px;
+  height: 86px;
+  border-radius: 12px;
+  position: static;
+  object-fit: cover;
+}
+.pick div {
+  min-width: 0;
+  font-size: 13px;
+}
+.pick h3 {
+  margin: 5px 0;
+}
+.pick small {
+  letter-spacing: 0.04em;
+}
+.pick details {
+  margin-top: 5px;
+}
+.pick button {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--accent);
+  height: 38px;
+}
+.theirs [role="status"] {
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .pick {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+  .pick img {
+    width: 50px;
+    height: 64px;
+  }
+  .pick button {
+    grid-column: 2;
+    margin: 0;
+    justify-content: center;
+  }
+}

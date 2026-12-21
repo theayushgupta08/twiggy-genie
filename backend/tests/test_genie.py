@@ -87,3 +87,10 @@ def test_explicit_order_gets_a_preview_instead_of_a_suggestion(monkeypatch):
     assert order.budget == 299 and order.eta == 30 and "peanut" in order.exclude
     suggestion, _ = asyncio.run(intent.interpret("Recommend " + food))
     assert suggestion.action == "suggest"
+
+
+def test_stale_card_never_mutates_cart():
+    async def forbidden(*args, **kwargs):
+        raise AssertionError("Unexpected mutation")
+
+    assert "expired" in asyncio.run(decide("Add option 3", {}, forbidden, {}))
