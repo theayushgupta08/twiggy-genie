@@ -1,0 +1,165 @@
+.modes,
+.chatTools,
+.composer,
+.ideas,
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.modes {
+  margin: 0 0 20px;
+}
+.modes button,
+.chatTools button,
+aside button,
+.consent button {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+}
+.genieGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 285px;
+  gap: 22px;
+}
+.conversation,
+aside {
+  background: white;
+  border: 1px solid #ebded3;
+  border-radius: 24px;
+  padding: 22px;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  height: clamp(510px, 72dvh, 830px);
+}
+.chatTools {
+  justify-content: space-between;
+}
+.chatTools select {
+  border: none;
+  max-width: 55%;
+  font-weight: 700;
+}
+.transcript {
+  flex: 1;
+  overflow: auto;
+  padding: 15px 4px;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.welcome {
+  text-align: center;
+  margin: 5% auto;
+}
+.welcome h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  margin-bottom: 8px;
+}
+.welcome p,
+aside p {
+  color: #715f6b;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.ideas {
+  margin: 24px auto;
+  justify-content: center;
+}
+.ideas button {
+  padding: 0 0 14px;
+  display: grid;
+  flex: 1;
+  max-width: 175px;
+  height: auto;
+  overflow: hidden;
+  font-size: 13px;
+}
+.ideas img {
+  width: 100%;
+  height: 95px;
+  object-fit: cover;
+  position: static;
+}
+.mine,
+.theirs p {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.mine {
+  width: fit-content;
+  max-width: 85%;
+  margin: 10px 0 14px auto;
+  padding: 10px 16px;
+  border-radius: 17px 17px 3px 17px;
+  background: #321c32;
+  color: white;
+}
+.theirs p {
+  margin: 6px 0 16px;
+}
+.transcript details {
+  font-size: 12px;
+  color: #715f6b;
+  line-height: 1.8;
+}
+summary {
+  cursor: pointer;
+}
+.composer {
+  border: 1px solid #cebeb6;
+  padding: 9px 9px 9px 16px;
+  border-radius: 18px;
+}
+.composer:focus-within {
+  border-color: #ef510f;
+}
+.composer button,
+.consent button:first-child {
+  background: #c74207;
+  color: white;
+  height: 40px;
+  padding: 0 10px;
+}
+aside {
+  align-self: start;
+}
+aside button {
+  width: 100%;
+  justify-content: center;
+  margin: 10px 0;
+}
+.transcript [role="alert"] {
+  color: #b23a04;
+}
+@media (max-width: 800px) {
+  .genieGrid {
+    grid-template-columns: 1fr;
+  }
+  .conversation {
+    padding: 12px;
+    height: 68dvh;
+    min-height: 450px;
+  }
+  .ideas {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ideas button {
+    display: flex;
+    max-width: none;
+    padding: 0;
+  }
+  .ideas img {
+    height: 50px;
+    width: 68px;
+  }
+  .welcome {
+    margin: 0;
+  }
+  main {
+    padding-top: 15px;
+  }
+}

@@ -286,6 +286,7 @@ export function useBasket(session: number, showOrders: () => void) {
     </dialog>
   );
   return {
+    basket,
     busy,
     refresh: () => request(),
     open,
