@@ -128,3 +128,16 @@ previews = sa.Table(
     sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
     sa.CheckConstraint("step BETWEEN 0 AND 2"),
 )
+
+orders = sa.Table(
+    "orders",
+    metadata,
+    sa.Column("id", sa.Uuid, primary_key=True),
+    sa.Column("profile_id", sa.ForeignKey("profiles.id"), nullable=False, index=True),
+    sa.Column("cart_revision", sa.BigInteger, nullable=False),
+    sa.Column("snapshot", sa.JSON, nullable=False),
+    sa.Column("address", sa.Text, nullable=False),
+    sa.Column("placed_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("cancelled_at", sa.DateTime(timezone=True)),
+    sa.UniqueConstraint("profile_id", "cart_revision"),
+)

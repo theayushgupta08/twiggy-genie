@@ -1,0 +1,59 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+
+import sqlalchemy as sa
+from fastapi.testclient import TestClient
+
+from app import db
+from app.main import app
+from app.orders import stage
+
+client = TestClient(app)
+
+
+def account():
+    profile = {"diet": "veg", "budget": 500, "city": "Bengaluru", "allergens": []}
+    token = client.post("/api/eval/token", json=profile).json()["token"]
+    return {"Authorization": "Bearer " + token}
+
+
+def test_order_lifecycle():
+    a, b = account(), account()
+    client.post(
+        "/api/cart/items", headers=a, json={"item_id": "syn-01-01-01"}
+    ).raise_for_status()
+    token = client.post("/api/checkout/preview", headers=a).json()["confirmation_id"]
+    body = {"confirmation_id": token}
+    assert client.post("/api/orders", json=body, headers=b).status_code == 409
+    assert client.post("/api/orders", json={}, headers=a).status_code == 422
+    with ThreadPoolExecutor(2) as pool:
+        results = list(
+            pool.map(
+                lambda _: client.post("/api/orders", json=body, headers=a), range(2)
+            )
+        )
+    assert sorted(r.status_code for r in results) == [200, 409]
+    order = next(r.json() for r in results if r.is_success)
+    assert order["status"] == "PLACED"
+    assert client.get("/api/cart", headers=a).json()["items"] == []
+    path = "/api/orders/" + order["order_id"]
+    assert client.get(path, headers=b).status_code == 404
+    assert client.post(path + "/cancel", headers=b).status_code == 404
+    with db.engine().begin() as conn:
+        conn.execute(
+            db.orders.update()
+            .where(db.orders.c.id == order["order_id"])
+            .values(placed_at=db.orders.c.placed_at - timedelta(seconds=130))
+        )
+    assert client.get(path, headers=a).json()["status"] == "DELIVERED"
+    assert client.post(path + "/cancel", headers=a).status_code == 409
+
+
+def test_stages():
+    assert [stage(t) for t in (0, 30, 60, 90, 120)] == [
+        "PLACED",
+        "ACCEPTED",
+        "PREPARING",
+        "OUT_FOR_DELIVERY",
+        "DELIVERED",
+    ]
