@@ -34,6 +34,11 @@ def test_order_lifecycle():
     assert sorted(r.status_code for r in results) == [200, 409]
     order = next(r.json() for r in results if r.is_success)
     assert order["status"] == "PLACED"
+    assert (
+        client.get("/api/orders", headers=a).json()["orders"][0]["order_id"]
+        == order["order_id"]
+    )
+    assert client.get("/api/orders", headers=b).json()["orders"] == []
     assert client.get("/api/cart", headers=a).json()["items"] == []
     path = "/api/orders/" + order["order_id"]
     assert client.get(path, headers=b).status_code == 404

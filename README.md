@@ -2,7 +2,7 @@
 
 A food ordering project for MCP clients and a multilingual web assistant.
 
-**Phase 6** exposes 12 authenticated MCP tools for discovery, carts, checkout and simulated orders. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. The web cart currently ends at preview. Use MCP or the commerce API to place a simulated order.
+**Phase 6** exposes 13 authenticated MCP tools for discovery, carts, checkout and simulated orders. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. The web cart, MCP and API support simulated checkout. Orders shows the latest 30 orders and refreshes every four seconds while a delivery is active.
 
 ## Run locally
 
@@ -85,6 +85,7 @@ To run the full two-user Python SDK check against the running stack, run `cd bac
 | `approve_order` | After explicit approval, send confirmation_id and approve equal to the pending step. Repeat with the replacement ID if a second approval is needed. |
 | `place_order` | After final user consent, send the latest confirmation_id. Returns order_id and status. |
 | `track_order` | Pass order_id for the current stage and original cart snapshot. |
+| `get_order_history` | Retrieve the five most recent orders for the current profile. |
 | `cancel_order` | Pass order_id before preparation starts. |
 
 The simulator advances every 30 seconds from PLACED through ACCEPTED, PREPARING and OUT_FOR_DELIVERY to DELIVERED. Cancellation is available for the first 60 seconds. No payment or real delivery occurs. The same operations use `POST /api/orders`, `GET /api/orders/{order_id}` and `POST /api/orders/{order_id}/cancel`.
@@ -133,7 +134,7 @@ POST adds to the quantity. PATCH sets it to an integer from 1 to 99. DELETE remo
 
 ## Safety and checkout review
 
-For a local demonstration, sign into a new demo, search for Copper Tandoor and add nine Jain Paneer Kadhai at ₹229 each. Select **Preview order**. The ₹2,061 total exceeds the default ₹500 budget and the ₹2,000 high-value threshold. Approve the budget exception first, then confirm the total separately. The review ends without placing an order.
+For a local demonstration, sign into a new demo, search for Copper Tandoor and add nine Jain Paneer Kadhai at ₹229 each. Select **Preview order**. The ₹2,061 total exceeds the default ₹500 budget and the ₹2,000 high-value threshold. Approve the budget exception first, then confirm the total separately. Only the final Place order button places a simulated order.
 
 - A cart add or quantity update can include `max_total_inr`. This inclusive cap applies to the entire cart. Later writes can tighten it. Omitting it or sending a higher number cannot raise it. Removing the last item resets it.
 - An authenticated `POST /api/checkout/preview` returns the cart, `confirmation_id`, `expires_at` and `required_approval`. Only one review per profile remains current.

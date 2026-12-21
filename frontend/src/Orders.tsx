@@ -1,0 +1,149 @@
+import { useEffect, useState, useRef } from "react";
+import { ReceiptText, X } from "lucide-react";
+import type { Basket } from "./Cart";
+export type Order = {
+  order_id: string;
+  status: string;
+  placed_at: string;
+  cart: Basket;
+};
+export const stages = [
+  "PLACED",
+  "ACCEPTED",
+  "PREPARING",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+];
+export function useOrders(session: number) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [rows, setRows] = useState<Order[]>([]);
+  const [active, setActive] = useState(false);
+  const [error, setError] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    setRows([]);
+    setActive(false);
+    ref.current?.close();
+  }, [session]);
+  useEffect(() => {
+    if (!active) return;
+    const c = new AbortController();
+    let timer: number;
+    async function load() {
+      try {
+        const r = await fetch("/api/orders", { signal: c.signal });
+        if (!r.ok) {
+          setRows([]);
+          setError(
+            r.status === 401
+              ? "Sign in to see your orders."
+              : "Could not load orders.",
+          );
+          return;
+        }
+        const data = await r.json();
+        if (!c.signal.aborted) {
+          setRows(data.orders);
+          if (
+            data.orders.some((o: Order) =>
+              stages.slice(0, 4).includes(o.status),
+            )
+          )
+            timer = window.setTimeout(load, 4000);
+        }
+      } catch {
+        if (!c.signal.aborted)
+          setError("Connection lost. Reopen orders to retry.");
+      }
+    }
+    void load();
+    return () => {
+      c.abort();
+      clearTimeout(timer);
+    };
+  }, [active, version]);
+  function open() {
+    setConfirm("");
+    setError("");
+    setActive(true);
+    ref.current?.showModal();
+  }
+  async function cancel(id: string) {
+    if (confirm !== id) {
+      setConfirm(id);
+      return;
+    }
+    setConfirm("");
+    try {
+      const r = await fetch("/api/orders/" + id + "/cancel", {
+        method: "POST",
+        headers: { "X-Twiggy": "web" },
+      });
+      setError(r.ok ? "" : (await r.json()).detail);
+      setVersion((v) => v + 1);
+    } catch {
+      setError("Could not cancel. Check status before retrying.");
+    }
+  }
+  return {
+    open,
+    button: (
+      <button className="ordersButton" aria-label="Orders" onClick={open}>
+        <ReceiptText size={18} />
+        <span>Orders</span>
+      </button>
+    ),
+    panel: (
+      <dialog
+        ref={ref}
+        aria-label="Order history"
+        className="history"
+        onClose={() => setActive(false)}
+      >
+        <button
+          className="close"
+          aria-label="Close orders"
+          onClick={() => ref.current?.close()}
+        >
+          <X />
+        </button>
+        <small>SIMULATED DELIVERY</small>
+        <h2>Your orders</h2>
+        {error && <p role="alert">{error}</p>}
+        {!rows.length && !error && <p>No recent orders.</p>}
+        {rows.map((o) => (
+          <div className="receipt" key={o.order_id}>
+            <p>
+              {new Date(o.placed_at).toLocaleString()} · #
+              {o.order_id.slice(0, 8)}
+            </p>
+            <h3>
+              {o.cart.items[0].dish.restaurant} · ₹{o.cart.total_inr}
+            </h3>
+            {o.cart.items.map((i) => (
+              <p key={i.dish.id}>
+                {i.quantity} × {i.dish.name}
+              </p>
+            ))}
+            <h4 aria-live="polite">{o.status.replaceAll("_", " ")}</h4>
+            {o.status !== "CANCELLED" && (
+              <progress
+                value={stages.indexOf(o.status) + 1}
+                max={5}
+                aria-label="Delivery progress"
+              />
+            )}
+            {stages.slice(0, 2).includes(o.status) && (
+              <button onClick={() => cancel(o.order_id)}>
+                {confirm === o.order_id
+                  ? "Confirm cancellation"
+                  : "Cancel order"}
+              </button>
+            )}
+          </div>
+        ))}
+      </dialog>
+    ),
+  };
+}

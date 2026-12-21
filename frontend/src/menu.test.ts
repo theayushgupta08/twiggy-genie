@@ -3,6 +3,7 @@ import { filterMenu, type Dish } from "./menu";
 const dish: Dish = {
   id: "1",
   restaurant_id: "abc",
+  city: "Delhi",
   photo: "curry",
   is_open: true,
   jain: false,

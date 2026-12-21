@@ -1,6 +1,7 @@
 export type Dish = {
   id: string;
   restaurant_id: string;
+  city: string;
   photo: string;
   is_open: boolean;
   jain: boolean;
