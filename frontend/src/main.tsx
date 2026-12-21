@@ -1,3 +1,4 @@
+import { useBasket } from "./Cart";
 import { Account } from "./Account";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -21,10 +22,16 @@ function App() {
   const [query, setQuery] = useState("");
   const [veg, setVeg] = useState(false);
   const [budget, setBudget] = useState(false);
+  const [session, setSession] = useState(0);
+  const basket = useBasket(session);
+  const [cuisine, setCuisine] = useState("");
+  const [fast, setFast] = useState(false);
+  const [rated, setRated] = useState(false);
+  const [openOnly, setOpenOnly] = useState(false);
   const [limit, setLimit] = useState(12);
   useEffect(() => {
     setLimit(12);
-  }, [city, veg, budget, query]);
+  }, [city, veg, budget, query, cuisine, fast, rated, openOnly]);
   useEffect(() => {
     const controller = new AbortController();
     setData(undefined);
@@ -43,11 +50,24 @@ function App() {
       });
     return () => controller.abort();
   }, [city]);
-  const dishes = filterMenu(data?.dishes ?? [], query, veg, budget);
+  const dishes = filterMenu(data?.dishes ?? [], query, veg, budget).filter(
+    (d) =>
+      (!cuisine || d.cuisine === cuisine) &&
+      (!fast || d.eta_minutes <= 30) &&
+      (!rated || d.restaurant_rating >= 4) &&
+      (!openOnly || d.is_open),
+  );
+  const cuisines = Array.from(
+    new Set(data?.dishes.map((d) => d.cuisine)),
+  ).sort();
   function clear() {
     setQuery("");
     setVeg(false);
     setBudget(false);
+    setFast(false);
+    setCuisine("");
+    setRated(false);
+    setOpenOnly(false);
   }
   return (
     <>
@@ -72,9 +92,17 @@ function App() {
             </select>
             <ChevronDown size={16} />
           </label>
-          <Account cities={data?.cities ?? []} selectCity={setCity} />
+          <Account
+            cities={data?.cities ?? []}
+            selectCity={(c) => {
+              setCity(c);
+              setSession((n) => n + 1);
+            }}
+          />
+          {basket.button}
         </nav>
       </header>
+      {basket.panel}
       <main>
         <small>EXPLORE / SYNTHETIC MENU</small>
         <h1>
@@ -100,6 +128,33 @@ function App() {
             Under ₹300
           </button>
         </div>
+        <div className="filterBar">
+          <select
+            aria-label="Cuisine"
+            value={cuisine}
+            onChange={(e) => setCuisine(e.target.value)}
+          >
+            <option value="">All cuisines</option>
+            {cuisines.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <button aria-pressed={fast} onClick={() => setFast(!fast)}>
+            Within 30 min
+          </button>
+          <button aria-pressed={rated} onClick={() => setRated(!rated)}>
+            ★ 4.0+
+          </button>
+          <button
+            aria-pressed={openOnly}
+            onClick={() => setOpenOnly(!openOnly)}
+          >
+            Open now
+          </button>
+          {(cuisine || fast || rated || veg || budget || query || openOnly) && (
+            <button onClick={clear}>Reset</button>
+          )}
+        </div>
         {failed ? (
           <p role="alert">
             Menu unavailable.{" "}
@@ -115,7 +170,8 @@ function App() {
           <>
             <p role="status">
               {dishes.length} dishes ·{" "}
-              {new Set(dishes.map((d) => d.restaurant_id)).size} restaurants
+              {new Set(dishes.map((d) => d.restaurant_id)).size} restaurants ·
+              ETAs to the city centre
             </p>
             <section aria-label="Menu">
               {dishes.slice(0, limit).map((d) => (
@@ -128,10 +184,18 @@ function App() {
                   </div>
                   <div className="info">
                     <div className="line">
-                      {d.restaurant}
-                      {!d.is_open && " · Closed"}
+                      <button
+                        className="restaurant"
+                        onClick={() => {
+                          clear();
+                          setQuery(d.restaurant);
+                        }}
+                      >
+                        {d.restaurant}
+                      </button>
                       <span>
-                        <Clock3 size={14} /> {d.prep_minutes} min prep
+                        <Clock3 size={14} />{" "}
+                        {d.is_open ? d.eta_minutes + " min" : "Closed"}
                       </span>
                     </div>
                     <h2>
@@ -143,6 +207,18 @@ function App() {
                         ? "Contains " + d.allergens.join(", ").toLowerCase()
                         : "No listed allergens"}
                       {d.jain && " · Jain"}
+                    </div>
+                    <div className="dishAction">
+                      <span>
+                        ★ {d.restaurant_rating.toFixed(1)} · {d.cuisine}
+                      </span>
+                      <button
+                        disabled={!d.is_open || basket.busy}
+                        aria-label={"Add " + d.name}
+                        onClick={() => basket.open(d.id)}
+                      >
+                        {d.is_open ? "Add +" : "Closed"}
+                      </button>
                     </div>
                   </div>
                 </article>

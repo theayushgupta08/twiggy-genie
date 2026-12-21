@@ -12,6 +12,9 @@ const dish: Dish = {
   diet: "Veg",
   allergens: ["Wheat"],
   prep_minutes: 8,
+  cuisine: "Indian",
+  restaurant_rating: 4,
+  eta_minutes: 20,
 };
 test("matches restaurants and dishes", () => {
   expect(filterMenu([dish], " clay ", false, false)).toEqual([dish]);
