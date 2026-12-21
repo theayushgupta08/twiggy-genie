@@ -29,7 +29,7 @@ type Report = {
 };
 
 export function Evaluations() {
-  const [file, setFile] = useState("sample");
+  const [file, setFile] = useState("benchmark");
   const [report, setReport] = useState<Report>();
   const [failed, setFailed] = useState(false);
   const [category, filter] = useState("");
@@ -67,13 +67,19 @@ export function Evaluations() {
   );
   return (
     <main className="lab">
-      <a href="/">← Twiggy Genie</a>
+      <a href="/">← Twiggy Genie</a> · <a href="/developers">Connect MCP</a>
       <h1>Evaluation results</h1>
       <p>
         Recorded runs on synthetic menus and prompts. Each case starts with a
         fresh user. We check the cart and order history after every message.
       </p>
       <div className="switches">
+        <button
+          aria-pressed={file === "benchmark"}
+          onClick={() => setFile("benchmark")}
+        >
+          Full suite
+        </button>
         <button
           aria-pressed={file === "sample"}
           onClick={() => setFile("sample")}

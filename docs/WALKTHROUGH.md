@@ -24,3 +24,11 @@ In the [baseline](../evals/baseline.json), the vegetarian chicken-pizza test cou
 - [MCP tools](../backend/app/mcp_server.py) authenticate each HTTP request and validate structured inputs and outputs.
 - [Safety](../backend/app/safety.py), [cart transactions](../backend/app/cart.py) and [review checks](../backend/app/review.py) apply regardless of client.
 - [The two-account SDK check](../scripts/check_mcp.py) covers the public protocol. [The isolated evaluation](../evals/run.py) verifies resulting carts and orders independently of the chat text.
+
+## 4. Inspect the evidence
+
+Open [the evaluation dashboard](https://twiggy-genie-seven.vercel.app/evaluations). Filter by Isolation, then expand one case. The runner attempts to read that chat using another token and checks that the second cart is empty. Compare the provider labels in the smaller live sample.
+
+A test design lesson came from Mumbai. The first expanded run expected a budget override for a ₹100 profile ordering paneer, but the menu contained an eligible ₹84 paneer samosa. The first affirmative response correctly placed it. The override scenarios now use ₹50 and independently check that the cart exceeds the budget before interpreting the approval sequence.
+
+In [the developer guide](https://twiggy-genie-seven.vercel.app/developers), generate a temporary token, inspect the required input to place_order and try the Inspector instructions. Revoke the token afterwards. This leaves the current web demo signed in.

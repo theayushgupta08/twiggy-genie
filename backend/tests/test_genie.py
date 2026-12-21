@@ -118,3 +118,23 @@ def test_cheaper_keeps_previous_search(monkeypatch):
         return {"restaurants": []}
 
     assert "No matching" in asyncio.run(decide("something cheaper", state, tools, {}))
+
+
+def test_provider_limit_exposes_only_safe_reason(monkeypatch):
+    import httpx
+    from app import intent
+
+    async def limited(self, url, **kwargs):
+        return httpx.Response(
+            429, text="private diagnostic", request=httpx.Request("POST", url)
+        )
+
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic")
+    monkeypatch.setattr(httpx.AsyncClient, "post", limited)
+    plan, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert plan.action == "add"
+    assert usage == {
+        "provider": "rules-fallback",
+        "tokens": 0,
+        "reason": "provider limit",
+    }
