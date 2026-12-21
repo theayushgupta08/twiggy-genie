@@ -1,12 +1,15 @@
 """Transactional simulated orders. Lifecycle is derived from the database clock."""
 
+import asyncio
 from datetime import datetime
 from typing import Literal
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
 from fastapi import APIRouter, HTTPException, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
 from . import db
 from .cart import Cart, locked_cart
@@ -143,3 +146,30 @@ def recent(user, limit=30) -> History:
 def history(user: User, response: Response) -> History:
     response.headers["Cache-Control"] = "no-store"
     return recent(user)
+
+
+@router.get("/{order_id}/events")
+async def events(user: User, order_id: UUID):
+    """Check ownership before sending headers. EventSource reconnects after 24s."""
+    first = await run_in_threadpool(read_order, user, order_id)
+
+    async def updates():
+        order = first
+        previous = None
+        for tick in range(12):
+            if tick:
+                await asyncio.sleep(2)
+                order = await run_in_threadpool(read_order, user, order_id)
+            if order.status != previous:
+                previous = order.status
+                yield f"data: {previous}\n\n"
+                if previous in ("DELIVERED", "CANCELLED"):
+                    return
+            elif tick % 5 == 0:
+                yield ": heartbeat\n\n"
+
+    return StreamingResponse(
+        updates(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )

@@ -42,6 +42,7 @@ def test_order_lifecycle():
     assert client.get("/api/cart", headers=a).json()["items"] == []
     path = "/api/orders/" + order["order_id"]
     assert client.get(path, headers=b).status_code == 404
+    assert client.get(path + "/events", headers=b).status_code == 404
     assert client.post(path + "/cancel", headers=b).status_code == 404
     with db.engine().begin() as conn:
         conn.execute(
@@ -50,6 +51,7 @@ def test_order_lifecycle():
             .values(placed_at=db.orders.c.placed_at - timedelta(seconds=130))
         )
     assert client.get(path, headers=a).json()["status"] == "DELIVERED"
+    assert client.get(path + "/events", headers=a).text == "data: DELIVERED\n\n"
     assert client.post(path + "/cancel", headers=a).status_code == 409
 
 

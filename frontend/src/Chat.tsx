@@ -48,6 +48,7 @@ export function Chat({
   const [id, setId] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  const [partial, setPartial] = useState("");
   const [trace, setTrace] = useState<Trace[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -89,6 +90,7 @@ export function Chat({
     setMessage(text);
     setBusy(true);
     setTrace([]);
+    setPartial("");
     try {
       const r = await fetch("/api/chat", {
         method: "POST",
@@ -117,6 +119,7 @@ export function Chat({
           if (!e.startsWith("data: ")) continue;
           const event = JSON.parse(e.slice(6));
           if (event.id) setId(event.id);
+          if (event.delta) setPartial((old) => old + event.delta);
           if (event.tool) setTrace((old) => [...old, event.tool]);
           if (event.turn) {
             complete = true;
@@ -200,9 +203,13 @@ export function Chat({
             <>
               <div className="mine">{message}</div>
               <div role="status">
-                Genie is checking… <TraceList tools={trace} />
+                {partial || "Genie is checking…"}
+                <TraceList tools={trace} />
               </div>
             </>
+          )}
+          {last?.order_id && (
+            <LiveOrder key={last.order_id} id={last.order_id} open={orders} />
           )}
           {!busy && last?.pending && (
             <div className="consent">
@@ -254,6 +261,28 @@ export function Chat({
         <button onClick={orders}>Order history</button>
         <p>Simulated deliveries only. No real charges.</p>
       </aside>
+    </div>
+  );
+}
+
+function LiveOrder({ id, open }: { id: string; open: () => void }) {
+  const [status, setStatus] = useState("Connecting…");
+  useEffect(() => {
+    const source = new EventSource("/api/orders/" + id + "/events");
+    source.onmessage = ({ data }) => {
+      setStatus(data.replaceAll("_", " ").toLowerCase());
+      if (["DELIVERED", "CANCELLED"].includes(data)) source.close();
+    };
+    source.onerror = () => {
+      if (source.readyState === EventSource.CLOSED) setStatus("Updates paused");
+    };
+    return () => source.close();
+  }, [id]);
+  return (
+    <div className="consent">
+      <button aria-live="polite" onClick={open}>
+        Order #{id.slice(0, 6)} · {status} →
+      </button>
     </div>
   );
 }

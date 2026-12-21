@@ -343,6 +343,8 @@ async def chat(body: Message, user: identity.User, request: Request):
         }
         try:
             await run_in_threadpool(save, user.id, cid, turns + [turn], state, lease)
+            for line in answer.splitlines(keepends=True):
+                await queue.put({"delta": line})
             await queue.put({"turn": turn})
         finally:
             await queue.put(None)
