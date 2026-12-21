@@ -89,3 +89,25 @@ sessions = sa.Table(
     ),
     sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False, index=True),
 )
+
+carts = sa.Table(
+    "carts",
+    metadata,
+    sa.Column(
+        "profile_id", sa.ForeignKey("profiles.id", ondelete="CASCADE"), primary_key=True
+    ),
+    sa.Column("revision", sa.BigInteger, nullable=False, server_default="0"),
+)
+
+cart_items = sa.Table(
+    "cart_items",
+    metadata,
+    sa.Column(
+        "profile_id",
+        sa.ForeignKey("carts.profile_id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("item_id", sa.ForeignKey("menu_items.id"), primary_key=True),
+    sa.Column("quantity", sa.Integer, nullable=False),
+    sa.CheckConstraint("quantity BETWEEN 1 AND 99"),
+)
