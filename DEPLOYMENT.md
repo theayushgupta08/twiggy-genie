@@ -1,0 +1,49 @@
+# Publish Twiggy Genie
+
+The target is one HTTPS origin on Vercel with Supabase Postgres and Auth. Use a fresh assessment project. Use the free plans only where eligible, check current quotas and keep spending disabled. Free services can pause or throttle. A month of continuous availability is not guaranteed.
+
+## 1. Prepare Supabase
+
+1. Create a free project. Save the database password in a secret manager. Enable email sign-in and set the Auth site URL to your production URL once assigned. Use a separate project from any real customer data.
+2. From **Connect**, select the session pooler on port 5432. Copy the connection string, percent-encode the password, use the SQLAlchemy scheme and require TLS. The value should resemble `postgresql+psycopg://postgres.PROJECT:PASSWORD@POOL_HOST:5432/postgres?sslmode=require`.
+3. Supply that value privately as `DATABASE_URL` to the migration shell. Apply the schema once from the repository root with Python 3.12 and uv installed.
+
+```sh
+cd backend
+uv sync --locked
+uv run alembic upgrade head
+uv run python -m app.seed --input ../data/synthetic
+```
+
+The importer refreshes matching synthetic items. Keep tests and migration downgrades on local databases. Do not expose the database connection or Auth service role in React. The hosted app only needs the publishable key for Auth.
+
+## 2. Import the GitHub repository
+
+Import the repo root in Vercel, choose **Other**, use Node 24, and let vercel.json supply build and output settings. Keep the production branch on main. Use a stable production hostname and restrict preview environments to separate test data.
+
+| Production variable | Value |
+| --- | --- |
+| DATABASE_URL | TLS connection from step 1 |
+| SUPABASE_AUTH_URL | https://PROJECT.supabase.co/auth/v1 |
+| SUPABASE_PUBLISHABLE_KEY | Project publishable key |
+| MCP_HOSTS | YOUR-DOMAIN,127.0.0.1:8000 |
+| MCP_ORIGINS | https://YOUR-DOMAIN |
+| GEMINI_API_KEY | Server-only Gemini key for a project with billing disabled. Omit for deterministic mode. |
+| GEMINI_MODEL | An available free-tier model with function calling, default gemini-2.5-flash |
+
+Replace YOUR-DOMAIN with the bare production hostname wherever it occurs. Leave COOKIE_SECURE at the secure default. The loopback host is used by the internal MCP transport. Keep origins and hosts explicit. Native MCP clients may omit Origin. Make the production URL accessible to evaluators without a Vercel login. Configure platform request limits for signup, demo, chat and evaluator endpoints before sharing widely. The evaluator contract intentionally creates accounts without email verification.
+
+The browser sends messages to the same origin. When Gemini is configured, raw ordering messages may go to Google. Use fictional data and check the provider's free-tier data terms. Browser speech recognition may use another external service.
+
+## 3. Verify after deployment
+
+Run from backend with the production HTTPS origin in TWIGGY_URL. This creates two isolated evaluation accounts and simulated orders.
+
+```sh
+curl -fsS "$TWIGGY_URL/api/health"
+uv run python ../scripts/check_mcp.py
+```
+
+Open the root in a fresh browser. Test demo sign-in, an email signup and login, order preview, cancellation, order status reconnect, and a shared link in a second browser. Verify the displayed provider in chat. A rules-fallback response means the model request failed. Confirm that /mcp without a bearer token returns 401. Check that an external client can initialize, list tools and place an approved order. Do not submit a preview URL protected by a Vercel login.
+
+If a release fails, restore the previous Vercel deployment, retain the database and inspect the failed migration or function logs. Never paste bearer tokens, invite links, passwords or model keys into GitHub issues. Rotate exposed keys promptly. Monitor quotas and inactivity notices during the assessment. Remove synthetic profiles and secrets when evaluation is over.
