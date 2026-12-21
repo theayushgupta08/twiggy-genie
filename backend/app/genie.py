@@ -36,7 +36,14 @@ class ToolFailure(Exception):
 @asynccontextmanager
 async def connect(token):
     url = os.getenv("MCP_URL", "http://127.0.0.1:8000/mcp")
+    transport = None
+    if os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1":
+        from .main import app
+
+        transport = httpx.ASGITransport(app=app)
+        url = "http://127.0.0.1:8000/mcp"
     async with httpx.AsyncClient(
+        transport=transport,
         headers={"Authorization": "Bearer " + token},
         timeout=30,
         trust_env=not url.startswith("http://127.0.0.1:"),

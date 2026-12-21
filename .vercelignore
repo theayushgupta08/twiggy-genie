@@ -1,0 +1,9 @@
+backend/.venv
+backend/tests
+backend/migrations
+frontend/node_modules
+frontend/dist
+data
+evals
+*.log
+.env*

@@ -56,7 +56,14 @@ links = sa.Table(
 
 @cache
 def engine():
-    return sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+    options = {}
+    if os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1":
+        options = {
+            "pool_size": 2,
+            "max_overflow": 1,
+            "connect_args": {"prepare_threshold": None},
+        }
+    return sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, **options)
 
 
 profiles = sa.Table(

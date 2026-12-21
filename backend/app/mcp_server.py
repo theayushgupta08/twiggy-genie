@@ -221,8 +221,7 @@ def allowlist(name, defaults):
     return [v.strip() for v in os.getenv(name, defaults).split(",") if v.strip()]
 
 
-@asynccontextmanager
-async def lifespan(app):
+def create_manager():
     security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=allowlist("MCP_HOSTS", "localhost:*,127.0.0.1:*,[::1]:*"),
@@ -230,16 +229,24 @@ async def lifespan(app):
             "MCP_ORIGINS", "http://localhost:*,http://127.0.0.1:*"
         ),
     )
-    manager = StreamableHTTPSessionManager(
+    return StreamableHTTPSessionManager(
         app=server,
         stateless=True,
         json_response=True,
         security_settings=security,
         max_request_body_size=65536,
     )
+
+
+@asynccontextmanager
+async def lifespan(app):
+    manager = create_manager()
     async with manager.run():
         app.state.manager = manager
-        yield
+        try:
+            yield
+        finally:
+            del app.state.manager
 
 
 class Endpoint:
@@ -253,7 +260,14 @@ class Endpoint:
             )
             return await response(scope, receive, send)
         request.state.principal = await run_in_threadpool(identity.current, request)
-        await request.app.state.manager.handle_request(scope, receive, send)
+        manager = getattr(request.app.state, "manager", None)
+        if manager is not None:
+            return await manager.handle_request(scope, receive, send)
+        # Some ASGI function hosts skip lifespan. Never share a temporary
+        # manager across requests or event loops.
+        manager = create_manager()
+        async with manager.run():
+            await manager.handle_request(scope, receive, send)
 
 
 route = Route("/mcp", Endpoint(), methods=["GET", "POST", "DELETE"])
