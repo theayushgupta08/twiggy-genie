@@ -3,7 +3,7 @@
 import hashlib
 import os
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
@@ -13,9 +13,9 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 from sqlalchemy.dialects.postgresql import insert
 
-from .db import engine, profiles, sessions
-from .synthetic import CITIES
+from .db import engine, previews, profiles, sessions
 from .safety import canonical
+from .synthetic import CITIES
 
 router = APIRouter(prefix="/api")
 COOKIE = "twiggy_session"
@@ -84,7 +84,7 @@ def issue(profile: Profile, kind: str, ttl: int, auth_id: UUID | None = None):
             sessions.insert().values(
                 digest=digest(token),
                 profile_id=uid,
-                expires_at=datetime.now(timezone.utc) + timedelta(seconds=ttl),
+                expires_at=datetime.now(UTC) + timedelta(seconds=ttl),
             )
         )
     return token
@@ -149,6 +149,7 @@ def update_profile(user: User, profile: Profile) -> Account:
             .where(profiles.c.id == user.id)
             .values(**profile.model_dump())
         )
+        conn.execute(previews.delete().where(previews.c.profile_id == user.id))
     return Account(kind=user.kind, **profile.model_dump())
 
 

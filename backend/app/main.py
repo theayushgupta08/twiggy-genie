@@ -1,15 +1,16 @@
+from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi import FastAPI
-from . import catalogue, identity, cart
 
+from . import cart, catalogue, identity, review
 
-app = FastAPI(title="Twiggy Genie", version="0.4.0")
+app = FastAPI(title="Twiggy Genie", version="0.5.0")
 app.include_router(identity.router)
 
 
 app.include_router(catalogue.router)
 app.include_router(cart.router)
+app.include_router(review.router)
 
 
 @app.get("/api/health")
