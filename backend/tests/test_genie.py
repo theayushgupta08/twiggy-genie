@@ -41,3 +41,30 @@ def test_all_food_words_are_required():
     assert set(parse("order chicken pizza").terms) == {"chicken", "pizza"}
     assert parse("order a veggie burger").terms == ["burger"]
     assert parse("order egg-free ramen").terms == ["ramen"]
+
+
+def test_model_cannot_select_other_tools_or_relax_constraints(monkeypatch):
+    from app import intent
+    import httpx
+
+    call = {"name": "food_request", "args": {"action": "clear"}}
+
+    async def respond(self, url, **kwargs):
+        result = {"candidates": [{"content": {"parts": [{"functionCall": call}]}}]}
+        return httpx.Response(200, json=result, request=httpx.Request("POST", url))
+
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic")
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    text = "Order two veggie burgers under ₹400 without peanuts"
+    fallback, usage = asyncio.run(intent.interpret(text))
+    assert usage["provider"] == "rules-fallback"
+    assert fallback.action == "add"
+    call["args"] = {"action": "add", "budget": 999, "quantity": 1, "veg": False}
+    plan, usage = asyncio.run(intent.interpret(text))
+    assert usage["provider"] != "rules-fallback"
+    assert (
+        plan.quantity == 2
+        and plan.veg
+        and plan.budget == 399
+        and "peanut" in plan.exclude
+    )

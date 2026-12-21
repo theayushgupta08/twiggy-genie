@@ -1,8 +1,23 @@
 # Twiggy Genie
 
-A food ordering project for MCP clients and a multilingual web assistant.
+Order a simulated meal through a web conversation or any MCP client that supports Streamable HTTP with bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
-**Phase 6** exposes 13 authenticated MCP tools for discovery, carts, checkout and simulated orders. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. The web cart, MCP and API support simulated checkout. Orders shows the latest 30 orders and refreshes every four seconds while a delivery is active.
+[Architecture](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Evaluation method](evals/README.md) · [CI](https://github.com/theayushgupta08/twiggy-genie/actions)
+
+[Reviewer walkthrough](docs/WALKTHROUGH.md) · [Mobile view](docs/mobile.png)
+
+![A vegetarian meal preview in Genie with tool timings, cart and explicit confirmation](docs/chat.png)
+
+## Try a conversation
+
+1. Start the local stack below. Open **Sign in → Try a demo account**.
+2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Expand the tool calls to see how Genie searched, edited the cart and prepared the preview.
+3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
+4. Say “yes” only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
+
+Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. **Dictate** fills an editable draft where browser speech recognition is available. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
+
+To share, expand **Group order** in the cart sidebar. Create an invite and copy the link privately. A signed-in friend can open it and contribute from **Explore menu**. Use the same city and restaurant. The owner refreshes the shared cart, reviews and approves checkout. Clear the cart or select **Stop sharing** to invalidate the invite.
 
 ## Run locally
 
@@ -14,6 +29,10 @@ docker compose up --build
 
 Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. Compose starts a private PostgreSQL 17 instance, applies migrations and refreshes the synthetic catalogue at API startup. Local-only database credentials are built into Compose. No cloud services are required.
 
+### Optional Gemini extraction
+
+Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. With no key, the deterministic parser works offline. The provider label in chat distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of assessment chats. Rules handle purchasing consent even with Gemini enabled.
+
 ### Development without Docker
 
 Install Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 24. Create a dedicated empty PostgreSQL database for synthetic fixtures. Set `DATABASE_URL` in the backend shell to its SQLAlchemy URL (`postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`). Use two terminals from the repository root.
@@ -24,7 +43,7 @@ uv sync --locked
 uv run alembic upgrade head
 uv run python -m app.seed --input ../data/synthetic
 uv run python -m pytest -q
-uv run uvicorn app.main:app --reload
+COOKIE_SECURE=false uv run uvicorn app.main:app --reload
 ```
 
 ```sh
@@ -79,6 +98,7 @@ To run the full two-user Python SDK check against the running stack, run `cd bac
 | `add_to_cart` | Pass item_id from a dish's id field, quantity and optional max_total_inr. |
 | `view_cart` | No arguments. Returns quantities, totals, ETA and safety warnings. |
 | `update_cart` | Pass item_id and absolute quantity. |
+| `swap_cart_item` | Pass replace_id, item_id and quantity to validate and replace one line atomically. |
 | `remove_from_cart` | Pass item_id. |
 | `clear_cart` | No arguments. Removes all lines. |
 | `preview_order` | No arguments. Show the returned cart and total to the user. |
@@ -90,7 +110,7 @@ To run the full two-user Python SDK check against the running stack, run `cd bac
 
 The simulator advances every 30 seconds from PLACED through ACCEPTED, PREPARING and OUT_FOR_DELIVERY to DELIVERED. Cancellation is available for the first 60 seconds. No payment or real delivery occurs. The same operations use `POST /api/orders`, `GET /api/orders/{order_id}` and `POST /api/orders/{order_id}/cancel`.
 
-For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The deployed runtime must support ASGI lifespan and Streamable HTTP. OAuth discovery is outside this bearer-token implementation.
+For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The runtime must support Streamable HTTP. The adapter also handles hosts that omit ASGI lifespan. OAuth discovery is outside this bearer-token implementation.
 
 ## Synthetic data
 
@@ -147,7 +167,26 @@ Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in th
 
 The official catalogue and 40 assessment intents have not been supplied. No assessment results are claimed.
 
-The [architecture](ARCHITECTURE.md) describes the authenticated MCP and confirmation flows. Gemini chat and live deployment are pending.
+Run the synthetic benchmark after Compose reports healthy. Keep the Gemini key unset to reproduce rules mode.
+
+```sh
+cd backend
+uv run --locked python ../evals/run.py --output ../evals/results.json
+```
+
+[GitHub Actions run 50773270063](https://github.com/theayushgupta08/twiggy-genie/actions/runs/50773270063/job/156680959073) ran against the isolated Compose database with four concurrent workers. The suite covers 10 requests repeated across 6 cities plus 20 additional scenarios. The workflow uploads a per-case report as synthetic-evaluation.
+
+| Synthetic tasks passed | Cases with measured violations | Mean tool calls per case | Mean chat time per case | Model cost |
+| --- | --- | --- | --- | --- |
+| 80/80 (100%) | 0 | 3.73 | 492 ms | $0 (rules, 0 tokens) |
+
+Time is summed over chat turns in each case and excludes setup and independent state checks. The [evaluation notes](evals/README.md) explain the assertions and limits.
+
+The [first run](evals/baseline.json) passed 68 of 80 tasks. A vegetarian profile asking for chicken pizza could receive a vegetarian pizza. The profile guard worked, but the parser lost “chicken”. Restaurant matches could also stand in for a requested dish. Genie now requires every recognized dish term in the dish name before ranking results. The two runs used different machines, so their latencies are not a controlled performance comparison.
+
+## Assessment scope
+
+The six-city fixtures and scenarios are synthetic. The rule parser has a bounded vocabulary. A model can improve language coverage, but live Gemini accuracy and public hosting still need verification with configured accounts. See the [deployment guide](DEPLOYMENT.md) for Supabase, Vercel and post-deployment checks.
 
 ## Image sources
 

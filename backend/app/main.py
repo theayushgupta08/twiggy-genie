@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 
 from . import cart, catalogue, genie, groups, identity, mcp_server, orders, review
 
-app = FastAPI(title="Twiggy Genie", version="0.8.0", lifespan=mcp_server.lifespan)
+app = FastAPI(title="Twiggy Genie", version="1.0.0", lifespan=mcp_server.lifespan)
 app.include_router(identity.router)
 
 

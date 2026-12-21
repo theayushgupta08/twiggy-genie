@@ -211,8 +211,15 @@ async def interpret(message):
                 json=body,
             )
             payload = r.raise_for_status().json()
-        args = payload["candidates"][0]["content"]["parts"][0]["functionCall"]["args"]
-        data = Intent.model_validate(args)
+        parts = payload["candidates"][0]["content"]["parts"]
+        calls = [part["functionCall"] for part in parts if "functionCall" in part]
+        if len(calls) != 1 or calls[0]["name"] != "food_request":
+            raise ValueError("Expected exactly one food request")
+        data = Intent.model_validate(calls[0]["args"])
+        if data.action not in {"ask", "suggest", "add"}:
+            raise ValueError("Model action outside the extraction contract")
+        if local.quantity != 1:
+            data.quantity = local.quantity
         for field in (
             "veg",
             "jain",
@@ -223,7 +230,7 @@ async def interpret(message):
             "query",
             "cuisine",
         ):
-            if getattr(local, field):
+            if getattr(local, field) or (field == "budget" and local.budget == 0):
                 setattr(data, field, getattr(local, field))
         data.terms = local.terms
         data.exclude += local.exclude
