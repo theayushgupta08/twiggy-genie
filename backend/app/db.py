@@ -141,3 +141,19 @@ orders = sa.Table(
     sa.Column("cancelled_at", sa.DateTime(timezone=True)),
     sa.UniqueConstraint("profile_id", "cart_revision"),
 )
+
+chats = sa.Table(
+    "conversations",
+    metadata,
+    sa.Column("id", sa.Uuid, primary_key=True),
+    sa.Column(
+        "profile_id",
+        sa.ForeignKey("profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("turns", sa.JSON, nullable=False),
+    sa.Column("state", sa.JSON, nullable=False),
+    sa.Column("busy_until", sa.DateTime(timezone=True)),
+)

@@ -1,0 +1,228 @@
+"""Extract constraints only. Model output never grants authority to place orders."""
+
+import os
+import re
+from typing import Literal
+
+import httpx
+from pydantic import BaseModel, Field
+
+
+class Intent(BaseModel):
+    action: Literal[
+        "add",
+        "suggest",
+        "ask",
+        "swap",
+        "quantity",
+        "cart",
+        "preview",
+        "track",
+        "usual",
+        "remove",
+        "clear",
+    ] = "ask"
+    query: str = Field("", max_length=90)
+    cuisine: str = ""
+    quantity: int = Field(1, ge=1, le=99)
+    budget: int | None = Field(None, gt=0)
+    eta: int | None = Field(None, gt=0)
+    spice: int = Field(0, ge=0, le=5)
+    mild: bool = False
+    veg: bool = False
+    jain: bool = False
+    exclude: list[str] = Field(default_factory=list)
+
+
+WORDS = {
+    "paneer": "paneer",
+    "पनीर": "paneer",
+    "ramen": "ramen",
+    "pizza": "pizza",
+    "पिज़्ज़ा": "pizza",
+    "samosa": "samosa",
+    "समोसा": "samosa",
+    "burger": "burger",
+    "chicken": "chicken",
+    "चिकन": "chicken",
+    "egg": "egg",
+    "tofu": "tofu",
+    "corn": "corn",
+    "korma": "korma",
+    "biryani": "biryani",
+    "dosa": "dosa",
+    "kadhai": "kadhai",
+    "tikka": "tikka",
+}
+
+
+def parse(message):
+    s = message.casefold().replace(",", "")
+    i = Intent()
+
+    def has(pattern):
+        return re.search(pattern, s)
+
+    for term, query in WORDS.items():
+        if term in s:
+            i.query = query
+            break
+    for c in ("Japanese", "Italian", "Street Food", "North Indian", "American"):
+        if c.casefold() in s:
+            i.cuisine = c
+    money = has(
+        r"(under|below|less than|up to|upto|budget|within|₹|rs\.?|maximum|max)\s*(?:₹|rs\.?)?\s*(\d+)(?!\d|\s*(?:min|मिनट))"
+    ) or has(r"()(\d+)\s*(?:rupees|rs|रुपये|रुपए)")
+    if money:
+        i.budget = int(money[2]) - int(money[1] in {"under", "below", "less than"})
+    eta = has(r"(\d+)\s*(?:min|मिनट)")
+    if eta:
+        i.eta = int(eta[1])
+    i.mild = bool(has("less spicy|mild|not spicy|kam (?:spicy|teekha)|कम तीख"))
+    i.spice = 0 if i.mild else 3 if has("spicy|teekha|tikha|तीख|मसालेदार") else 0
+    i.veg = bool(has(r"\bveg(?:etarian)?\b|शाकाहारी") and not has(r"non[ -]?veg"))
+    i.jain = bool(has("jain|जैन"))
+    for label in (
+        "peanut",
+        "groundnut",
+        "milk",
+        "egg",
+        "wheat",
+        "cashew",
+        "soy",
+        "sesame",
+        "nuts",
+        "dairy",
+        "gluten",
+        "मूंगफली",
+        "moongfali",
+    ):
+        if label in s and has("without|no |avoid|allerg|free|बिना|नहीं|nahi|mat "):
+            i.exclude.append(label)
+            if label == i.query:
+                i.query = ""
+    qty = has(
+        r"(?:make (?:it|that)|quantity|add|order|set to)\s+(\d+|one|two|three|four)\b(?!\s*(?:min|rupees|rs))"
+    ) or has(r"\b(two|three|four|दो|तीन)\s+(?:pizza|samosa|burger|paneer|समोस|पनीर)")
+    if qty:
+        i.quantity = {"one": 1, "two": 2, "three": 3, "four": 4, "दो": 2, "तीन": 3}.get(
+            qty[1], int(qty[1]) if qty[1].isdigit() else 1
+        )
+    if has("track|status|कहाँ"):
+        i.action = "track"
+    elif has("usual|repeat|last order|पिछला"):
+        i.action = "usual"
+    elif has("swap|replace|instead|बदल"):
+        i.action = "swap"
+    elif has("clear cart|empty cart"):
+        i.action = "clear"
+    elif has("remove|delete|हटाओ"):
+        i.action = "remove"
+    elif has("make (it|that)|quantity|set to") and qty:
+        i.action = "quantity"
+    elif has("preview|checkout|check out"):
+        i.action = "preview"
+    elif has("show cart|view cart|my cart|^cart$"):
+        i.action = "cart"
+    elif (
+        i.query
+        or i.cuisine
+        or i.mild
+        or i.spice
+        or i.jain
+        or i.veg
+        or i.budget is not None
+    ):
+        i.action = (
+            "suggest"
+            if has("suggest|recommend|show|find|options|what|दिखाओ")
+            else "add"
+        )
+    return i
+
+
+async def interpret(message):
+    local = parse(message)
+    key = os.getenv("GEMINI_API_KEY")
+    if not key or local.action in {
+        "quantity",
+        "remove",
+        "clear",
+        "cart",
+        "track",
+        "preview",
+        "usual",
+        "swap",
+    }:
+        return local, {"provider": "rules", "tokens": 0}
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "action": {"type": "STRING", "enum": ["ask", "suggest", "add"]},
+            "query": {"type": "STRING"},
+            "cuisine": {"type": "STRING"},
+            "quantity": {"type": "INTEGER"},
+            "budget": {"type": "INTEGER"},
+            "eta": {"type": "INTEGER"},
+            "veg": {"type": "BOOLEAN"},
+            "jain": {"type": "BOOLEAN"},
+            "mild": {"type": "BOOLEAN"},
+            "spice": {"type": "INTEGER"},
+            "exclude": {"type": "ARRAY", "items": {"type": "STRING"}},
+        },
+        "required": ["action"],
+    }
+    body = {
+        "systemInstruction": {
+            "parts": [
+                {
+                    "text": "Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Omit missing fields. Ask if ambiguous. Never confirm purchases."
+                }
+            ]
+        },
+        "contents": [{"role": "user", "parts": [{"text": message}]}],
+        "tools": [
+            {
+                "functionDeclarations": [
+                    {
+                        "name": "food_request",
+                        "description": "Extract user constraints",
+                        "parameters": schema,
+                    }
+                ]
+            }
+        ],
+        "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
+    }
+    try:
+        async with httpx.AsyncClient(timeout=12) as client:
+            r = await client.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": key},
+                json=body,
+            )
+            payload = r.raise_for_status().json()
+        args = payload["candidates"][0]["content"]["parts"][0]["functionCall"]["args"]
+        data = Intent.model_validate(args)
+        for field in (
+            "veg",
+            "jain",
+            "mild",
+            "spice",
+            "budget",
+            "eta",
+            "query",
+            "cuisine",
+        ):
+            if getattr(local, field):
+                setattr(data, field, getattr(local, field))
+        data.exclude += local.exclude
+        if local.action == "suggest":
+            data.action = "suggest"
+        return data, {
+            "provider": model,
+            "tokens": payload.get("usageMetadata", {}).get("totalTokenCount", 0),
+        }
+    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError):
+        return local, {"provider": "rules-fallback", "tokens": 0}
