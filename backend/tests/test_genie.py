@@ -35,3 +35,9 @@ def test_language():
     assert parse("मुझे दो समोसे चाहिए").quantity == 2
     assert detect("pizza chahiye") == "mixed"
     assert "हाँ" in localize("Reply yes or no.", detect("पनीर"))
+
+
+def test_all_food_words_are_required():
+    assert set(parse("order chicken pizza").terms) == {"chicken", "pizza"}
+    assert parse("order a veggie burger").terms == ["burger"]
+    assert parse("order egg-free ramen").terms == ["ramen"]

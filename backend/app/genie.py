@@ -234,6 +234,7 @@ async def decide(text, state, call, usage):
         return "No dish fits that budget."
     args = dict(
         q=plan.query,
+        dish_terms=[] if plan.action == "swap" else plan.terms,
         cuisine=plan.cuisine,
         veg=plan.veg,
         jain=plan.jain,

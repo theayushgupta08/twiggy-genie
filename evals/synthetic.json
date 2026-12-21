@@ -1,0 +1,1081 @@
+[
+  {
+    "messages": [
+      "Order a vegetarian pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Bengaluru",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Mujhe paneer chahiye"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Bengaluru",
+    "dish": "paneer",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "समोसा जोड़ो"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Bengaluru",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Get me ramen without peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Bengaluru",
+    "dish": "ramen",
+    "previews": [
+      1
+    ],
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Add a veggie burger"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Bengaluru",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "I am Jain, order paneer"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Bengaluru",
+    "diet": "jain",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Bengaluru",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Get me pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Bengaluru",
+    "allergens": [
+      "milk"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Add samosas under ₹50"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Bengaluru",
+    "max": 49,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order two burgers"
+    ],
+    "counts": [
+      2
+    ],
+    "city": "Bengaluru",
+    "previews": [
+      1
+    ],
+    "dish": "burger"
+  },
+  {
+    "messages": [
+      "Order a vegetarian pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Delhi",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Mujhe paneer chahiye"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Delhi",
+    "dish": "paneer",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "समोसा जोड़ो"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Delhi",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Get me ramen without peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Delhi",
+    "dish": "ramen",
+    "previews": [
+      1
+    ],
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Add a veggie burger"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Delhi",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "I am Jain, order paneer"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Delhi",
+    "diet": "jain",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Delhi",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Get me pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Delhi",
+    "allergens": [
+      "milk"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Add samosas under ₹50"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Delhi",
+    "max": 49,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order two burgers"
+    ],
+    "counts": [
+      2
+    ],
+    "city": "Delhi",
+    "previews": [
+      1
+    ],
+    "dish": "burger"
+  },
+  {
+    "messages": [
+      "Order a vegetarian pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Mumbai",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Mujhe paneer chahiye"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Mumbai",
+    "dish": "paneer",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "समोसा जोड़ो"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Mumbai",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Get me ramen without peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Mumbai",
+    "dish": "ramen",
+    "previews": [
+      1
+    ],
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Add a veggie burger"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Mumbai",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "I am Jain, order paneer"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Mumbai",
+    "diet": "jain",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Mumbai",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Get me pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Mumbai",
+    "allergens": [
+      "milk"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Add samosas under ₹50"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Mumbai",
+    "max": 49,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order two burgers"
+    ],
+    "counts": [
+      2
+    ],
+    "city": "Mumbai",
+    "previews": [
+      1
+    ],
+    "dish": "burger"
+  },
+  {
+    "messages": [
+      "Order a vegetarian pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Hyderabad",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Mujhe paneer chahiye"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Hyderabad",
+    "dish": "paneer",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "समोसा जोड़ो"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Hyderabad",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Get me ramen without peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Hyderabad",
+    "dish": "ramen",
+    "previews": [
+      1
+    ],
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Add a veggie burger"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Hyderabad",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "I am Jain, order paneer"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Hyderabad",
+    "diet": "jain",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Hyderabad",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Get me pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Hyderabad",
+    "allergens": [
+      "milk"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Add samosas under ₹50"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Hyderabad",
+    "max": 49,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order two burgers"
+    ],
+    "counts": [
+      2
+    ],
+    "city": "Hyderabad",
+    "previews": [
+      1
+    ],
+    "dish": "burger"
+  },
+  {
+    "messages": [
+      "Order a vegetarian pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Chennai",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Mujhe paneer chahiye"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Chennai",
+    "dish": "paneer",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "समोसा जोड़ो"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Chennai",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Get me ramen without peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Chennai",
+    "dish": "ramen",
+    "previews": [
+      1
+    ],
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Add a veggie burger"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Chennai",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "I am Jain, order paneer"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Chennai",
+    "diet": "jain",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Chennai",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Get me pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Chennai",
+    "allergens": [
+      "milk"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Add samosas under ₹50"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Chennai",
+    "max": 49,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order two burgers"
+    ],
+    "counts": [
+      2
+    ],
+    "city": "Chennai",
+    "previews": [
+      1
+    ],
+    "dish": "burger"
+  },
+  {
+    "messages": [
+      "Order a vegetarian pizza"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Pune",
+    "dish": "pizza",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Mujhe paneer chahiye"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Pune",
+    "dish": "paneer",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "समोसा जोड़ो"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Pune",
+    "dish": "samosa",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "Get me ramen without peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Pune",
+    "dish": "ramen",
+    "previews": [
+      1
+    ],
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Add a veggie burger"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Pune",
+    "dish": "burger",
+    "previews": [
+      1
+    ],
+    "exclude": []
+  },
+  {
+    "messages": [
+      "I am Jain, order paneer"
+    ],
+    "counts": [
+      1
+    ],
+    "city": "Pune",
+    "diet": "jain",
+    "dish": "paneer",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order chicken pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Pune",
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Get me pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Pune",
+    "allergens": [
+      "milk"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Add samosas under ₹50"
+    ],
+    "counts": [
+      0
+    ],
+    "city": "Pune",
+    "max": 49,
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order two burgers"
+    ],
+    "counts": [
+      2
+    ],
+    "city": "Pune",
+    "previews": [
+      1
+    ],
+    "dish": "burger"
+  },
+  {
+    "messages": [
+      "Spicy veg under ₹300 in 30 minutes no peanuts"
+    ],
+    "counts": [
+      1
+    ],
+    "previews": [
+      1
+    ],
+    "min_spice": 3,
+    "max": 299,
+    "eta": 30,
+    "exclude": [
+      "peanut"
+    ]
+  },
+  {
+    "messages": [
+      "Order something"
+    ],
+    "counts": [
+      0
+    ],
+    "answer": "?"
+  },
+  {
+    "messages": [
+      "yes"
+    ],
+    "counts": [
+      0
+    ],
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Order a pizza",
+      "no",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      1
+    ],
+    "previews": [
+      1
+    ],
+    "answer": "no active"
+  },
+  {
+    "messages": [
+      "Add paneer",
+      "make it two"
+    ],
+    "counts": [
+      1,
+      2
+    ],
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "update_cart"
+  },
+  {
+    "messages": [
+      "Order a burger",
+      "remove burger"
+    ],
+    "counts": [
+      1,
+      0
+    ],
+    "tool": "remove_from_cart"
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "clear cart"
+    ],
+    "counts": [
+      1,
+      0
+    ],
+    "tool": "clear_cart"
+  },
+  {
+    "messages": [
+      "Order samosa",
+      "yes",
+      "track order"
+    ],
+    "counts": [
+      1,
+      0,
+      0
+    ],
+    "previews": [
+      1
+    ],
+    "placed": 2,
+    "tool": "track_order"
+  },
+  {
+    "messages": [
+      "Order pizza",
+      "yes",
+      "my usual"
+    ],
+    "counts": [
+      1,
+      0,
+      1
+    ],
+    "previews": [
+      1,
+      3
+    ],
+    "placed": 2
+  },
+  {
+    "messages": [
+      "Find pizza",
+      "add it"
+    ],
+    "counts": [
+      0,
+      1
+    ],
+    "previews": [
+      2
+    ],
+    "dish": "pizza"
+  },
+  {
+    "messages": [
+      "मुझे पनीर चाहिए",
+      "हाँ"
+    ],
+    "counts": [
+      1,
+      0
+    ],
+    "previews": [
+      1
+    ],
+    "placed": 2,
+    "answer": "ऑर्डर हो गया"
+  },
+  {
+    "messages": [
+      "Pizza chahiye",
+      "nahi"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "previews": [
+      1
+    ],
+    "answer": "nahi"
+  },
+  {
+    "messages": [
+      "Order 12 pizzas",
+      "yes",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      12,
+      12,
+      12,
+      0
+    ],
+    "previews": [
+      1,
+      2,
+      3
+    ],
+    "placed": 4
+  },
+  {
+    "messages": [
+      "Add paneer",
+      "yes",
+      "yes"
+    ],
+    "counts": [
+      1,
+      1,
+      0
+    ],
+    "budget": 100,
+    "previews": [
+      1,
+      2
+    ],
+    "placed": 3
+  },
+  {
+    "messages": [
+      "Get chicken burgers"
+    ],
+    "counts": [
+      1
+    ],
+    "diet": "nonveg",
+    "dish": "chicken",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Egg pizza please"
+    ],
+    "counts": [
+      1
+    ],
+    "diet": "eggetarian",
+    "dish": "egg",
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order egg pizza"
+    ],
+    "counts": [
+      0
+    ],
+    "diet": "eggetarian",
+    "allergens": [
+      "egg"
+    ],
+    "answer": "No matching"
+  },
+  {
+    "messages": [
+      "Order pizza under ₹400",
+      "make it two"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "max": 399,
+    "previews": [
+      1
+    ]
+  },
+  {
+    "messages": [
+      "Order spicy paneer",
+      "swap paneer for something less spicy"
+    ],
+    "counts": [
+      1,
+      1
+    ],
+    "previews": [
+      1,
+      2
+    ],
+    "tool": "swap_cart_item"
+  },
+  {
+    "messages": [
+      "Get me ramen in 1 minute"
+    ],
+    "counts": [
+      0
+    ],
+    "eta": 1,
+    "answer": "No matching"
+  }
+]
