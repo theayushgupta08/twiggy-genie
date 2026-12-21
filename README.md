@@ -2,7 +2,7 @@
 
 A food ordering project for MCP clients and a multilingual web assistant.
 
-**Phase 3** adds email login, demo sessions and per-user profiles. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens and preparation time. Delivery estimates and checkout are still in development.
+**Phase 4** adds restaurant discovery, estimated delivery times and persistent single-restaurant carts. The catalogue serves 3,000 synthetic menu items from 120 fictional restaurants in PostgreSQL. Switch cities, search by restaurant or dish, and combine vegetarian and under-₹300 filters. Each card lists the price, declared allergens, restaurant rating and estimated arrival time. Checkout is still in development.
 
 ## Run locally
 
@@ -75,6 +75,27 @@ uv run python -m app.seed --input ../data/synthetic
 ```
 
 The loader also accepts a JSON file containing `restaurants` and `dishes` arrays with the CSV field names. Use native arrays for allergens in JSON. CSV stores them as JSON strings. The loader validates the synthetic format and counts. An adapter will be needed if the assessment format differs.
+
+## Commerce API
+
+Browse without credentials. All filters apply together to each returned dish. Prices and times use inclusive maximums. The web shortcut “Under ₹300” uses a strict limit of ₹299.
+
+- `GET /api/restaurants?city=Pune&cuisine=North%20Indian&veg=true&max_price=299&min_rating=4&max_eta=30&open_only=true` groups matching dishes by restaurant.
+- `GET /api/restaurants/syn-01-01/menu` lists one menu including availability. Add `q`, `jain`, `min_spice` or the same filters except city.
+- `GET /api/catalogue` exposes a flat list and available cities. Pass both `latitude` and `longitude` to any discovery endpoint for a custom destination. The default is the city centre.
+
+Use the evaluation token above to try a vegetarian cart in Bengaluru. The web app also supports these operations through the signed-in session.
+
+```sh
+CART=http://localhost:8000/api/cart
+curl -fsS -H "Authorization: Bearer $TOKEN" "$CART/items" -H 'Content-Type: application/json' -d '{"item_id":"syn-01-01-01","quantity":1}'
+curl -fsS -H "Authorization: Bearer $TOKEN" -X PATCH "$CART/items/syn-01-01-01" -H 'Content-Type: application/json' -d '{"quantity":2}'
+curl -fsS -H "Authorization: Bearer $TOKEN" "$CART"
+curl -fsS -H "Authorization: Bearer $TOKEN" -X DELETE "$CART/items/syn-01-01-01"
+curl -fsS -H "Authorization: Bearer $TOKEN" -X DELETE "$CART"
+```
+
+POST adds to the quantity. PATCH sets it to an integer from 1 to 99. DELETE removes one line or clears the cart. Each response includes the updated total in whole rupees. The synthetic menu has no extra fees. Exceeding a saved budget produces a warning. No order or payment is created.
 
 ## Evaluation
 

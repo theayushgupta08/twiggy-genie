@@ -331,3 +331,106 @@ button:disabled {
     padding-right: 3px;
   }
 }
+.basketButton {
+  height: 40px;
+  margin-left: 10px;
+  padding: 0 12px;
+  background: #321c32;
+  color: white;
+}
+.filterBar,
+.dishAction,
+.cartLine div,
+.cartLine h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.filterBar {
+  flex-wrap: wrap;
+  margin: -10px 0 20px;
+}
+.filterBar button,
+.filterBar select {
+  height: 37px;
+  font-size: 13px;
+  border: 1px solid #e6dcd5;
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.restaurant {
+  border: 0;
+  padding: 0;
+  height: auto;
+  text-align: left;
+  color: #655568;
+  font-size: 13px;
+}
+.restaurant:hover {
+  text-decoration: underline;
+}
+.line span {
+  white-space: nowrap;
+}
+.dishAction {
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.dishAction button {
+  height: 36px;
+  color: #af3600;
+  background: #fff6ee;
+  border: 1px solid #f6b891;
+  border-radius: 11px;
+}
+.basket .primary {
+  width: 100%;
+  margin-top: 15px;
+}
+.cartLine {
+  border-bottom: 1px solid #ebded3;
+  padding-bottom: 12px;
+}
+.cartLine h4 {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.cartLine button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+}
+.cartLine button:last-child {
+  margin-left: auto;
+}
+@media (max-width: 540px) {
+  .basketButton {
+    order: 1;
+    margin-left: auto;
+  }
+  .location {
+    order: 3;
+  }
+  .account {
+    margin-left: auto;
+  }
+  .filterBar {
+    gap: 6px;
+  }
+  .filterBar button,
+  .filterBar select {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 355px) {
+  .account svg {
+    display: none;
+  }
+  .account,
+  .basketButton {
+    padding: 0 7px;
+  }
+}

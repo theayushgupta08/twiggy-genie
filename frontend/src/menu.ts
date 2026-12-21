@@ -10,6 +10,9 @@ export type Dish = {
   diet: "Veg" | "Egg" | "Non-veg";
   allergens: string[];
   prep_minutes: number;
+  cuisine: string;
+  restaurant_rating: number;
+  eta_minutes: number;
 };
 export type Catalogue = {
   source: "synthetic";

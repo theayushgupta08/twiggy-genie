@@ -29,3 +29,11 @@ The backend generates a random 256-bit Twiggy token and stores its SHA-256 diges
 The authenticated profile ID comes from the session join. No profile ID is accepted from the client. Row level security is enabled on both private tables with no browser policies. The trusted API database owner performs scoped queries. A demo or evaluation request creates its own profile without a Supabase identity. Expiry blocks access but leaves rows until cleanup. Before public deployment, set retention and rate limits for these endpoints.
 
 The current profile stores one editable address and an array of normalized allergen labels. Saved preferences do not yet filter the browsing catalogue. Cart and checkout enforcement belong to later phases.
+
+## Discovery and carts
+
+Discovery and cart pricing share one menu query. Rating filters use the restaurant rating. Prep time, vegetarian and Jain flags, price, spice and allergens belong to individual dishes. ETA equals prep time plus travel minutes rounded up, using Haversine distance at an assumed 20 km/h. Cart ETA uses the longest prep time with parallel preparation and one delivery. Carts use the saved city centre because address text has no geocoded coordinates.
+
+A profile row lock serializes changes even when the cart does not exist yet. Cart reads take a shared profile lock. Mutations derive ownership from the session and update a revision within the same transaction as the quantity changes. Add and set re-read availability, prices, diet, allergens and delivery city. Mixing restaurants returns a conflict. If a profile or restaurant changes, cart reads report conflicts and removal stays available.
+
+The profile budget is advisory during cart editing. Future checkout must revalidate the cart and obtain approval for excess spend. The current allergen comparison uses fixture labels and selected aliases. It does not certify real-world ingredient safety.
