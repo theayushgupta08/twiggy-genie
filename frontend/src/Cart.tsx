@@ -2,7 +2,7 @@ import { ShoppingBag, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Dish } from "./menu";
 
-type Basket = {
+export type Basket = {
   items: { dish: Dish; quantity: number; subtotal_inr: number }[];
   total_inr: number;
   budget_inr: number;
@@ -19,7 +19,7 @@ type Review = {
   required_approval: "above_budget" | "high_value" | null;
 };
 
-export function useBasket(session: number) {
+export function useBasket(session: number, showOrders: () => void) {
   const [basket, setBasket] = useState<Basket>();
   const [review, setReview] = useState<Review>();
   useEffect(() => {
@@ -115,6 +115,30 @@ export function useBasket(session: number) {
       }
     } finally {
       if (!controller.signal.aborted) setBusy(false);
+    }
+  }
+  async function place() {
+    if (!review || review.required_approval || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "X-Twiggy": "web", "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmation_id: review.confirmation_id }),
+      });
+      if (!r.ok) {
+        setError((await r.json()).detail);
+        return;
+      }
+      setBasket(undefined);
+      dialog.current?.close();
+      showOrders();
+    } catch {
+      setError("Check Orders before retrying. We lost the connection.");
+    } finally {
+      setReview(undefined);
+      setBusy(false);
     }
   }
   function open(item?: string) {
@@ -229,12 +253,18 @@ export function useBasket(session: number) {
                     </>
                   )}
                   {!review.required_approval && (
-                    <p role="status">
-                      Review complete. No order has been placed.
-                    </p>
+                    <>
+                      <p>
+                        Simulated delivery to {basket.items[0].dish.city}. No
+                        payment will be taken.
+                      </p>
+                      <button disabled={busy} onClick={place}>
+                        Place order · ₹{basket.total_inr}
+                      </button>
+                    </>
                   )}
                   <p>
-                    Preview only · Expires at{" "}
+                    Review expires at{" "}
                     {new Date(review.expires_at).toLocaleTimeString()}
                   </p>
                 </>
@@ -257,6 +287,7 @@ export function useBasket(session: number) {
   );
   return {
     busy,
+    refresh: () => request(),
     open,
     panel,
     button: (

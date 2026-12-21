@@ -453,3 +453,56 @@ button:disabled {
 .reviewBox p {
   line-height: 1.5;
 }
+.ordersButton {
+  margin-left: 8px;
+  height: 40px;
+  padding: 0 10px;
+  order: 1;
+}
+.history {
+  width: min(500px, 94vw);
+}
+.receipt {
+  border-top: 1px solid #ebded3;
+  padding: 18px 0;
+}
+.receipt h3,
+.receipt h4 {
+  margin: 8px 0;
+}
+.receipt h4 {
+  font-size: 12px;
+  color: #994018;
+  letter-spacing: 1px;
+}
+.receipt progress {
+  width: 100%;
+  accent-color: #ed550e;
+}
+.receipt button {
+  font-size: 13px;
+  margin-top: 12px;
+  height: 35px;
+}
+@media (max-width: 700px) {
+  .ordersButton span {
+    display: none;
+  }
+  .ordersButton {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 390px) {
+  .account svg {
+    display: none;
+  }
+  .account,
+  .ordersButton,
+  .basketButton {
+    padding: 0 6px;
+    margin-left: 4px;
+  }
+  nav strong {
+    font-size: 16px;
+  }
+}

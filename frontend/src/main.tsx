@@ -1,3 +1,4 @@
+import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
 import { Account } from "./Account";
 import { useEffect, useState } from "react";
@@ -23,7 +24,8 @@ function App() {
   const [veg, setVeg] = useState(false);
   const [budget, setBudget] = useState(false);
   const [session, setSession] = useState(0);
-  const basket = useBasket(session);
+  const orders = useOrders(session);
+  const basket = useBasket(session, orders.open);
   const [cuisine, setCuisine] = useState("");
   const [fast, setFast] = useState(false);
   const [rated, setRated] = useState(false);
@@ -99,9 +101,11 @@ function App() {
               setSession((n) => n + 1);
             }}
           />
+          {orders.button}
           {basket.button}
         </nav>
       </header>
+      {orders.panel}
       {basket.panel}
       <main>
         <small>EXPLORE / SYNTHETIC MENU</small>
@@ -235,8 +239,7 @@ function App() {
           </>
         )}
         <footer>
-          Sample dishes and illustrative photos · Ordering is unavailable in
-          this preview.
+          Sample dishes and illustrative photos · Orders are simulated.
         </footer>
       </main>
     </>
