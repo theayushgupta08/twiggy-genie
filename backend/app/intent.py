@@ -1,5 +1,6 @@
 """Extract constraints only. Model output never grants authority to place orders."""
 
+import asyncio
 import os
 import re
 from typing import Literal
@@ -149,9 +150,61 @@ def parse(message):
     return i
 
 
+def provider_reason(response: httpx.Response) -> str:
+    """Only return fixed labels. Provider text may contain private inputs."""
+    status = response.status_code
+    if status == 429:
+        return "provider limit"
+    if status in (400, 401, 403):
+        text = response.text.lower()
+        if "leaked" in text:
+            return "provider key reported leaked"
+        if "api_key_invalid" in text or "api key not valid" in text:
+            return "invalid provider key"
+        if "api key expired" in text:
+            return "expired provider key"
+        if "user location" in text:
+            return "provider region unsupported"
+        if "service_disabled" in text:
+            return "provider API disabled"
+        if "api_key_" in text or "requests from" in text:
+            return "provider key restricted"
+        if "billing" in text or "free tier" in text:
+            return "provider plan restriction"
+        return (
+            "provider access denied" if status != 400 else "provider rejected request"
+        )
+    if status == 404:
+        return "model not found"
+    return f"provider HTTP {status}"
+
+
+async def extract(model, key, body):
+    # Retry only extraction. Never replay commerce operations or quota failures.
+    async with httpx.AsyncClient(timeout=12) as client:
+        for attempt in range(2):
+            try:
+                response = await client.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": key},
+                    json=body,
+                )
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                if attempt:
+                    raise
+            else:
+                if (
+                    attempt
+                    or response.status_code not in {500, 502, 503, 504}
+                    or "retry-after" in response.headers
+                ):
+                    return response.raise_for_status().json()
+            await asyncio.sleep(0.5)
+
+
 async def interpret(message):
     local = parse(message)
-    key = os.getenv("GEMINI_API_KEY")
+    key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key or local.action in {
         "quantity",
         "remove",
@@ -163,7 +216,9 @@ async def interpret(message):
         "swap",
     }:
         return local, {"provider": "rules", "tokens": 0}
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = (
+        os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip().removeprefix("models/")
+    )
     schema = {
         "type": "OBJECT",
         "properties": {
@@ -204,13 +259,7 @@ async def interpret(message):
         "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
     }
     try:
-        async with httpx.AsyncClient(timeout=12) as client:
-            r = await client.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                headers={"x-goog-api-key": key},
-                json=body,
-            )
-            payload = r.raise_for_status().json()
+        payload = await extract(model, key, body)
         parts = payload["candidates"][0]["content"]["parts"]
         calls = [part["functionCall"] for part in parts if "functionCall" in part]
         if len(calls) != 1 or calls[0]["name"] != "food_request":
@@ -252,7 +301,7 @@ async def interpret(message):
         elif (
             local.action == "add"
             and data.action == "suggest"
-            and re.match(r"^\s*(?:please\s+)?(?:order|add)\s+", message, re.I)
+            and re.match(r"^\s*(?:please\s+)?(?:order|add)\s+", message, re.IGNORECASE)
         ):
             # An explicit order requests a cart preview. Placement still needs consent.
             data.action = "add"
@@ -260,16 +309,23 @@ async def interpret(message):
             "provider": model,
             "tokens": payload.get("usageMetadata", {}).get("totalTokenCount", 0),
         }
-    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as exc:
+    except (
+        httpx.HTTPError,
+        httpx.InvalidURL,
+        KeyError,
+        IndexError,
+        ValueError,
+        TypeError,
+    ) as exc:
         reason = "invalid model response"
         if isinstance(exc, httpx.HTTPStatusError):
-            reason = (
-                "provider limit"
-                if exc.response.status_code == 429
-                else "provider unavailable"
-            )
+            reason = provider_reason(exc.response)
+        elif isinstance(exc, httpx.ConnectError):
+            reason = "provider connection failed"
+        elif isinstance(exc, httpx.InvalidURL):
+            reason = "invalid provider configuration"
         elif isinstance(exc, httpx.TimeoutException):
             reason = "provider timeout"
         elif isinstance(exc, httpx.HTTPError):
-            reason = "provider unavailable"
+            reason = "provider transport error"
         return local, {"provider": "rules-fallback", "tokens": 0, "reason": reason}

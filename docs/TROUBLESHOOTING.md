@@ -12,3 +12,9 @@
 | Live updates stopped | Reopen Orders to fetch current status. Browser sleep or a network interruption can pause the event stream. |
 
 For API errors keep the X-Request-ID and UTC timestamp. Share neither session credentials nor the full request body.
+
+## Confirm Gemini is answering
+
+From backend, run `TWIGGY_URL=https://twiggy-genie-seven.vercel.app uv run python ../scripts/latency.py --require-gemini`. This uses one isolated cart preview and exits unsuccessfully on fallback or missing token usage. It does not place an order. Keep billing disabled.
+
+A temporary connection failure or 500, 502, 503 or 504 response allows a single retry unless the server specifies a wait. Quota errors and permanent failures go directly to rules. If the reason indicates access, key or model configuration, verify the production variables against the free project in AI Studio and redeploy. Never copy the API key into chat or issue reports.
