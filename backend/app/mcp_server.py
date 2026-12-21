@@ -96,7 +96,13 @@ TOOLS = {
         Swap,
         cart.Cart,
         lambda u, p: cart.cart_state(
-            u, "add", p.item_id, p.quantity, p.max_total_inr, p.replace_id
+            u,
+            "add",
+            p.item_id,
+            p.quantity,
+            p.max_total_inr,
+            p.replace_id,
+            p.idempotency_key,
         ),
     ),
     "get_order_history": Tool(

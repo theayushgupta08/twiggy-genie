@@ -61,7 +61,7 @@ def claim(uid, cid):
                 sa.func.clock_timestamp(), preferences.query(uid).scalar_subquery()
             )
         ).one()
-        if cid == preferences.key(uid):
+        if cid is not None and cid.version != 4:
             raise HTTPException(404, "Conversation not found")
         until = now + timedelta(seconds=90)
         if cid is None:
@@ -118,7 +118,7 @@ def history(user: identity.User, response: Response):
                 sa.select(table.c.id, table.c.turns)
                 .where(
                     table.c.profile_id == user.id,
-                    table.c.id != preferences.key(user.id),
+                    sa.func.json_array_length(table.c.turns) > 0,
                 )
                 .order_by(table.c.updated_at.desc())
                 .limit(25)
