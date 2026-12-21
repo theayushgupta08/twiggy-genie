@@ -57,7 +57,7 @@ export function useBasket(session: number, showOrders: () => void) {
         headers: { "X-Twiggy": "web", "Content-Type": "application/json" },
         body:
           method === "POST"
-            ? JSON.stringify({ item_id: item })
+            ? JSON.stringify({ item_id: item, quantity: quantity ?? 1 })
             : method === "PATCH"
               ? JSON.stringify({ quantity })
               : undefined,
@@ -141,9 +141,9 @@ export function useBasket(session: number, showOrders: () => void) {
       setBusy(false);
     }
   }
-  function open(item?: string) {
+  function open(item?: string, quantity = 1) {
     dialog.current?.showModal();
-    void request(item ? "POST" : "GET", item);
+    void request(item ? "POST" : "GET", item, quantity);
   }
   const count = basket?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
   const panel = (
