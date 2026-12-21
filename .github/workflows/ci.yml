@@ -48,6 +48,15 @@ jobs:
       - name: Exercise all MCP tools over Streamable HTTP
         run: uv run --locked python ../scripts/check_mcp.py
         working-directory: backend
+      - name: Run synthetic conversations against the isolated stack
+        working-directory: backend
+        run: uv run --locked python ../evals/run.py --output ../eval-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-evaluation
+          path: eval-report.json
+          if-no-files-found: ignore
       - if: failure()
         run: docker compose logs
       - if: always()
