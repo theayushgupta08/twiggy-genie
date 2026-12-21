@@ -1,0 +1,59 @@
+import os
+from functools import cache
+
+import sqlalchemy as sa
+
+metadata = sa.MetaData()
+restaurants = sa.Table(
+    "restaurants",
+    metadata,
+    sa.Column("id", sa.String(64), primary_key=True),
+    sa.Column("city", sa.Text, nullable=False, index=True),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("cuisine", sa.Text, nullable=False),
+    sa.Column("description", sa.Text, nullable=False),
+    sa.Column("is_open", sa.Boolean, nullable=False),
+    sa.Column("latitude", sa.Float, nullable=False),
+    sa.Column("longitude", sa.Float, nullable=False),
+    sa.Column("rating", sa.Float, nullable=False),
+    sa.CheckConstraint("rating BETWEEN 0 AND 5"),
+    sa.CheckConstraint(
+        "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180"
+    ),
+)
+items = sa.Table(
+    "menu_items",
+    metadata,
+    sa.Column("id", sa.String(64), primary_key=True),
+    sa.Column(
+        "restaurant_id", sa.ForeignKey("restaurants.id"), nullable=False, index=True
+    ),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("diet", sa.Text, nullable=False),
+    sa.Column("jain", sa.Boolean, nullable=False),
+    sa.Column("spice", sa.Integer, nullable=False),
+    sa.Column("price_inr", sa.Integer, nullable=False),
+    sa.Column("prep_minutes", sa.Integer, nullable=False),
+    sa.Column("rating", sa.Float, nullable=False),
+    sa.Column("photo", sa.Text, nullable=False),
+    sa.CheckConstraint("diet IN ('Veg','Egg','Non-veg')"),
+    sa.CheckConstraint("NOT jain OR diet = 'Veg'"),
+    sa.CheckConstraint("price_inr > 0 AND prep_minutes > 0"),
+    sa.CheckConstraint("spice BETWEEN 0 AND 5 AND rating BETWEEN 0 AND 5"),
+)
+allergens = sa.Table(
+    "allergens", metadata, sa.Column("name", sa.Text, primary_key=True)
+)
+links = sa.Table(
+    "menu_item_allergens",
+    metadata,
+    sa.Column(
+        "item_id", sa.ForeignKey("menu_items.id", ondelete="CASCADE"), primary_key=True
+    ),
+    sa.Column("allergen", sa.ForeignKey("allergens.name"), primary_key=True),
+)
+
+
+@cache
+def engine():
+    return sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
