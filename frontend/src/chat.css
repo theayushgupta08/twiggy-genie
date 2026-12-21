@@ -262,3 +262,17 @@ aside {
     justify-content: center;
   }
 }
+.memory label {
+  display: grid;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 6px;
+  margin: 12px 0;
+}
+.memory input,
+.memory select {
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: 12px;
+  width: 100%;
+}

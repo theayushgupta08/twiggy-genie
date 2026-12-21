@@ -1,3 +1,4 @@
+import { Memory } from "./Memory";
 import { Group, Voice } from "./Extras";
 import { useEffect, useState, useRef } from "react";
 import { ArrowUp, Plus, ShoppingBag } from "lucide-react";
@@ -342,6 +343,7 @@ export function Chat({
             <button onClick={() => cart.open()}>Review cart</button>
           </>
         )}
+        {cart.basket && <Memory />}
         {cart.basket && <Group refresh={cart.refresh} />}
         <button onClick={orders}>Order history</button>
         <p>Simulated deliveries only. No real charges.</p>
