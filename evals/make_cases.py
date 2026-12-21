@@ -142,7 +142,8 @@ for i, city in enumerate(
         "Budget",
         "Order paneer|yes|yes",
         [1, 1, 0],
-        budget=100,
+        budget=50,
+        require_over_budget=True,
         previews=[1, 2],
         placed=3,
     )

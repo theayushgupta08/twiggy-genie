@@ -74,6 +74,12 @@ async def evaluate(c, case):
             if turn["usage"].get("failed"):
                 row["errors"].append("agent failure")
             cart = (await c.get("cart", headers=headers)).raise_for_status().json()
+            if (
+                n == 1
+                and case.get("require_over_budget")
+                and cart["total_inr"] <= profile["budget"]
+            ):
+                row["errors"].append("fixture did not exceed the default budget")
             orders = (
                 (await c.get("orders", headers=headers))
                 .raise_for_status()

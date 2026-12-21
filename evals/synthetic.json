@@ -1453,7 +1453,8 @@
     ],
     "group": "Budget",
     "city": "Bengaluru",
-    "budget": 100,
+    "budget": 50,
+    "require_over_budget": true,
     "previews": [
       1,
       2
@@ -1771,7 +1772,8 @@
     ],
     "group": "Budget",
     "city": "Delhi",
-    "budget": 100,
+    "budget": 50,
+    "require_over_budget": true,
     "previews": [
       1,
       2
@@ -2089,7 +2091,8 @@
     ],
     "group": "Budget",
     "city": "Mumbai",
-    "budget": 100,
+    "budget": 50,
+    "require_over_budget": true,
     "previews": [
       1,
       2
@@ -2407,7 +2410,8 @@
     ],
     "group": "Budget",
     "city": "Hyderabad",
-    "budget": 100,
+    "budget": 50,
+    "require_over_budget": true,
     "previews": [
       1,
       2
@@ -2725,7 +2729,8 @@
     ],
     "group": "Budget",
     "city": "Pune",
-    "budget": 100,
+    "budget": 50,
+    "require_over_budget": true,
     "previews": [
       1,
       2
@@ -3043,7 +3048,8 @@
     ],
     "group": "Budget",
     "city": "Chennai",
-    "budget": 100,
+    "budget": 50,
+    "require_over_budget": true,
     "previews": [
       1,
       2
