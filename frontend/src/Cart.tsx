@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Dish } from "./menu";
 
 export type Basket = {
+  revision: number;
   items: { dish: Dish; quantity: number; subtotal_inr: number }[];
   total_inr: number;
   budget_inr: number;
@@ -83,6 +84,43 @@ export function useBasket(session: number, showOrders: () => void) {
     void request();
     return () => pending.current?.abort();
   }, [session]);
+  const [sharing, setSharing] = useState(false);
+  useEffect(() => {
+    setSharing(false);
+  }, [session]);
+  useEffect(() => {
+    if (!sharing || busy || !basket) return;
+    const controller = new AbortController();
+    let timer: number;
+    async function sync() {
+      try {
+        if (document.visibilityState === "visible") {
+          const r = await fetch("/api/cart", { signal: controller.signal });
+          if (r.ok) {
+            const next: Basket = await r.json();
+            if (
+              !controller.signal.aborted &&
+              next.revision !== basket?.revision
+            ) {
+              setBasket(next);
+              setReview(undefined);
+              if (review)
+                setError("Shared cart changed. Preview the new total.");
+            }
+          } else if (r.status === 401) setSharing(false);
+        }
+      } catch {
+        /* A transient outage must not overwrite a cart. */
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(sync, 6000);
+      }
+    }
+    timer = window.setTimeout(sync, 3500);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [sharing, busy, basket, review]);
   async function reviewCart() {
     const controller = new AbortController();
     pending.current = controller;
@@ -288,6 +326,7 @@ export function useBasket(session: number, showOrders: () => void) {
   return {
     basket,
     busy,
+    setSharing,
     refresh: () => request(),
     open,
     panel,

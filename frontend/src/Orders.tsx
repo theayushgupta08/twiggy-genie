@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { Delivery, Feedback } from "./Delivery";
 import { ReceiptText, X } from "lucide-react";
 import type { Basket } from "./Cart";
 export type Order = {
@@ -14,7 +15,7 @@ export const stages = [
   "OUT_FOR_DELIVERY",
   "DELIVERED",
 ];
-export function useOrders(session: number) {
+export function useOrders(session: number, showCart: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
   const [rows, setRows] = useState<Order[]>([]);
   const [active, setActive] = useState(false);
@@ -68,6 +69,28 @@ export function useOrders(session: number) {
     setError("");
     setActive(true);
     ref.current?.showModal();
+  }
+  const [rebuilding, setRebuilding] = useState(false);
+  async function reorder(id: string) {
+    setRebuilding(true);
+    setError("");
+    try {
+      const r = await fetch("/api/orders/" + id + "/reorder", {
+        method: "POST",
+        headers: { "X-Twiggy": "web" },
+      });
+      if (!r.ok) {
+        setError((await r.json()).detail);
+        ref.current?.scrollTo(0, 0);
+        return;
+      }
+      ref.current?.close();
+      showCart();
+    } catch {
+      setError("Check the cart before retrying.");
+    } finally {
+      setRebuilding(false);
+    }
   }
   async function cancel(id: string) {
     if (confirm !== id) {
@@ -134,6 +157,31 @@ export function useOrders(session: number) {
                 aria-label="Delivery progress"
               />
             )}
+            {stages.slice(0, 4).includes(o.status) && active && (
+              <>
+                <ol className="timeline">
+                  {[
+                    "Placed",
+                    "Accepted",
+                    "Preparing",
+                    "On the way",
+                    "Delivered",
+                  ].map((name, i) => (
+                    <li
+                      aria-current={stages[i] === o.status ? "step" : undefined}
+                      key={name}
+                    >
+                      {name}
+                    </li>
+                  ))}
+                </ol>
+                <Delivery order={o} />
+              </>
+            )}
+            {o.status === "DELIVERED" && <Feedback id={o.order_id} />}
+            <button disabled={rebuilding} onClick={() => reorder(o.order_id)}>
+              Reorder to cart
+            </button>
             {stages.slice(0, 2).includes(o.status) && (
               <button onClick={() => cancel(o.order_id)}>
                 {confirm === o.order_id

@@ -65,7 +65,9 @@ function App() {
   const [veg, setVeg] = useState(false);
   const [budget, setBudget] = useState(false);
   const [session, setSession] = useState(0);
-  const orders = useOrders(session);
+  const orders: ReturnType<typeof useOrders> = useOrders(session, () =>
+    basket.open(),
+  );
   const basket = useBasket(session, orders.open);
   const [cuisine, setCuisine] = useState("");
   const [fast, setFast] = useState(false);

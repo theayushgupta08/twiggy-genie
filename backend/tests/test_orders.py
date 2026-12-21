@@ -76,3 +76,18 @@ def test_group_access():
     client.delete("/api/groups", headers=guest)
     client.delete("/api/groups", headers=host)
     assert client.post(path, json=body, headers=guest).status_code == 404
+
+
+def test_reorder_uses_owned_order_and_fresh_cart():
+    a, b = account(), account()
+    client.post(
+        "/api/cart/items", headers=a, json={"item_id": "syn-01-01-01"}
+    ).raise_for_status()
+    token = client.post("/api/checkout/preview", headers=a).json()["confirmation_id"]
+    body = {"confirmation_id": token}
+    order = client.post("/api/orders", headers=a, json=body).raise_for_status().json()
+    path = "/api/orders/" + order["order_id"] + "/reorder"
+    assert client.post(path, headers=b).status_code == 404
+    assert client.post(path, headers=a).json()["total_inr"] == 229
+    assert client.post(path, headers=a).status_code == 409
+    assert client.post("/api/orders", headers=a, json=body).status_code == 409

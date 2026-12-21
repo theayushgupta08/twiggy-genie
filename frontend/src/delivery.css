@@ -1,0 +1,41 @@
+.delivery svg {
+  width: 100%;
+  display: block;
+}
+.delivery p,
+.receipt h4 {
+  color: var(--accent);
+}
+.courier {
+  offset-path: path("M34 71H110V41H257V71H323");
+  transition: offset-distance 0.95s linear;
+}
+.rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 12px;
+}
+.rating button {
+  padding: 0;
+  justify-content: center;
+  width: 32px;
+  font-size: 18px;
+}
+.receipt .timeline {
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.timeline li {
+  opacity: 0.7;
+}
+.timeline li[aria-current="step"] {
+  opacity: 1;
+  color: var(--accent);
+  font-weight: 800;
+}
