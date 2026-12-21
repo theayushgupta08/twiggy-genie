@@ -2,9 +2,27 @@ import { useEffect, useState, useRef } from "react";
 import { Mic, Volume2 } from "lucide-react";
 
 const headers = { "X-Twiggy": "web", "Content-Type": "application/json" };
-export function Group({ refresh }: { refresh: () => void }) {
+export function Group({
+  refresh,
+  setSharing,
+}: {
+  refresh: () => void;
+  setSharing: (v: boolean) => void;
+}) {
   const [link, setLink] = useState(""),
     [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!link) return;
+    setSharing(true);
+    const timer = setTimeout(() => {
+      setLink("");
+      setNotice("Invite expired.");
+    }, 3600000);
+    return () => {
+      clearTimeout(timer);
+      setSharing(false);
+    };
+  }, [link, setSharing]);
   async function change(method: string) {
     try {
       const res = await fetch("/api/groups", { method, headers });
@@ -16,7 +34,7 @@ export function Group({ refresh }: { refresh: () => void }) {
       );
       setNotice(
         method === "POST"
-          ? "Copy this one-hour link. Anyone signed in with it can add dishes."
+          ? "Copy this one-hour link. Signed-in friends can add dishes. This cart refreshes automatically."
           : "Sharing stopped.",
       );
     } catch {
@@ -36,6 +54,20 @@ export function Group({ refresh }: { refresh: () => void }) {
           onFocus={(e) => e.target.select()}
           style={{ width: "100%" }}
         />
+      )}
+      {link && (
+        <button
+          onClick={() =>
+            navigator.clipboard
+              .writeText(link)
+              .then(() =>
+                setNotice("Link copied. Keep this tab open for live updates."),
+              )
+              .catch(() => setNotice("Select and copy the link above."))
+          }
+        >
+          Copy invite
+        </button>
       )}
       <button onClick={refresh}>Refresh shared cart</button>
       <button onClick={() => change("DELETE")}>Stop sharing</button>

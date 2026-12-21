@@ -173,3 +173,23 @@ async def events(user: User, order_id: UUID):
         media_type="text/event-stream",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )
+
+
+@router.post("/{order_id}/reorder", dependencies=browser)
+def reorder(user: User, order_id: UUID) -> Cart:
+    """Rebuild an empty cart at current prices. Never reuse a confirmation."""
+    order = read_order(user, order_id)
+    with db.engine().begin() as conn:
+        cart = locked_cart(conn, user.id)
+        if cart.items:
+            raise HTTPException(409, "Clear your current cart before reordering.")
+        for item in order.cart.items:
+            cart = locked_cart(
+                conn,
+                user.id,
+                "add",
+                item.dish.id,
+                item.quantity,
+                order.cart.max_total_inr,
+            )
+        return cart

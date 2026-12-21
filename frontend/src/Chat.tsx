@@ -344,7 +344,9 @@ export function Chat({
           </>
         )}
         {cart.basket && <Memory />}
-        {cart.basket && <Group refresh={cart.refresh} />}
+        {cart.basket && (
+          <Group setSharing={cart.setSharing} refresh={cart.refresh} />
+        )}
         <button onClick={orders}>Order history</button>
         <p>Simulated deliveries only. No real charges.</p>
       </aside>
