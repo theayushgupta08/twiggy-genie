@@ -41,13 +41,15 @@ class Cart(BaseModel):
     issues: list[str]
 
 
-def cart_state(user, action="view", item_id=None, quantity=None, limit=None) -> Cart:
+def cart_state(
+    user, action="view", item_id=None, quantity=None, limit=None, replace_id=None
+) -> Cart:
     with db.engine().begin() as conn:
-        return locked_cart(conn, user.id, action, item_id, quantity, limit)
+        return locked_cart(conn, user.id, action, item_id, quantity, limit, replace_id)
 
 
 def locked_cart(
-    conn, uid, action="review", item_id=None, quantity=None, limit=None
+    conn, uid, action="review", item_id=None, quantity=None, limit=None, replace_id=None
 ) -> Cart:
     p, c, lines = db.profiles, db.carts, db.cart_items
     profile = conn.execute(
@@ -62,6 +64,10 @@ def locked_cart(
     amounts = dict(
         conn.execute(sa.select(lines.c.item_id, lines.c.quantity).where(owned)).all()
     )
+    if replace_id:
+        if replace_id not in amounts or replace_id == item_id:
+            raise HTTPException(409, "The item to replace has changed.")
+        amounts.pop(replace_id)
     if action == "clear":
         amounts.clear()
     elif action == "add":
@@ -102,6 +108,8 @@ def locked_cart(
                 set_={"revision": c.c.revision + 1, "max_total_inr": cap},
             ).returning(c.c.revision)
         )
+        if replace_id:
+            conn.execute(lines.delete().where(owned, lines.c.item_id == replace_id))
         if action == "clear":
             conn.execute(lines.delete().where(owned))
         elif action == "remove":

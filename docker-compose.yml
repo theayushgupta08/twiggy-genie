@@ -37,6 +37,8 @@ services:
   api:
     environment:
       SUPABASE_AUTH_URL: http://auth:9999
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       COOKIE_SECURE: "false"
       DATABASE_URL: postgresql+psycopg://postgres:localonly@db:5432/twiggy
     depends_on:
