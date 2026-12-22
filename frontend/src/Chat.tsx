@@ -1,3 +1,4 @@
+import { Notice, friendly } from "./feedback";
 import { Memory } from "./Memory";
 import { Group, Voice } from "./Extras";
 import { useEffect, useState, useRef } from "react";
@@ -41,17 +42,42 @@ const ideas = [
       : ["samosa", "Evening snack", "Find samosas under ₹200"],
   ["pizza", "Pizza picks", "Recommend vegetarian pizzas"],
 ];
-function TraceList({ tools }: { tools: Trace[] }) {
+const actions: Record<string, string> = {
+  view_cart: "Checked your cart",
+  search_restaurants: "Found matching dishes",
+  get_menu: "Checked the menu",
+  add_to_cart: "Added to your cart",
+  update_cart: "Updated portions",
+  remove_from_cart: "Removed an item",
+  swap_cart_item: "Swapped a dish",
+  clear_cart: "Cleared your cart",
+  preview_order: "Prepared a review",
+  approve_order: "Checked your budget",
+  place_order: "Placed your order",
+  track_order: "Checked your delivery",
+  get_order_history: "Checked past orders",
+  cancel_order: "Cancelled an order",
+};
+function TraceList({ tools, provider }: { tools: Trace[]; provider?: string }) {
   return tools.length ? (
     <details>
-      <summary>
-        {tools.length} tool calls · {tools.reduce((n, t) => n + t.ms, 0)} ms
-      </summary>
+      <summary>How Genie helped</summary>
       {tools.map((t, i) => (
         <div key={i}>
-          {t.ok ? "✓" : "×"} {t.name.replaceAll("_", " ")} · {t.ms} ms
+          {t.ok
+            ? "✓ " + (actions[t.name] || "Checked your request")
+            : "Couldn’t complete this step"}
         </div>
       ))}
+      <details>
+        <summary>Developer details</summary>
+        {provider && <p>{provider}</p>}
+        {tools.map((t, i) => (
+          <div key={i}>
+            {t.name} · {t.ms} ms
+          </div>
+        ))}
+      </details>
     </details>
   ) : null;
 }
@@ -119,7 +145,7 @@ export function Chat({
       });
       if (!r.ok || !r.body) {
         setDraft(text);
-        throw Error(
+        throw new Notice(
           r.status === 401
             ? "Sign in or try the demo to chat."
             : "Unable to send. Please try again.",
@@ -147,11 +173,20 @@ export function Chat({
         }
       }
       if (!complete)
-        throw Error("Connection lost. Check your orders before retrying.");
+        throw new Notice("Connection lost. Check your orders before retrying.");
       void load().catch(() => {});
     } catch (err) {
+      if (
+        !ctrl.signal.aborted &&
+        last?.pending &&
+        !last.approval &&
+        text === "yes"
+      )
+        orders();
       if (!ctrl.signal.aborted)
-        setError(err instanceof Error ? err.message : "Network unavailable.");
+        setError(
+          friendly(err, "Check your cart and orders before trying again."),
+        );
     } finally {
       setBusy(false);
       setMessage("");
@@ -216,11 +251,8 @@ export function Chat({
             <div key={i}>
               <div className="mine">{t.message}</div>
               <div className="theirs">
-                <small>
-                  GENIE · {t.usage.provider}
-                  {t.usage.reason && " · " + t.usage.reason}
-                </small>
-                <TraceList tools={t.tools} />
+                <small>GENIE</small>
+                <TraceList tools={t.tools} provider={t.usage.provider} />
                 <p>{t.answer}</p>
                 {t.cards?.length ? (
                   <div className="picks">
@@ -279,16 +311,9 @@ export function Chat({
                   (trace.length
                     ? trace.map((t, i) => (
                         <div key={i}>
-                          {t.ok ? "✓" : "×"}{" "}
-                          {(
-                            {
-                              view_cart: "Checked cart",
-                              search_restaurants: "Searched eligible dishes",
-                              get_menu: "Checked menu",
-                              add_to_cart: "Cart update",
-                              preview_order: "Cart preview",
-                            } as Record<string, string>
-                          )[t.name] || t.name.replaceAll("_", " ")}
+                          {t.ok
+                            ? actions[t.name] || "Checking…"
+                            : "Checking your request…"}
                         </div>
                       ))
                     : "Genie is checking…")}
@@ -368,7 +393,6 @@ export function Chat({
           <Group setSharing={cart.setSharing} refresh={cart.refresh} />
         )}
         <button onClick={orders}>Order history</button>
-        <p>Simulated deliveries only. No real charges.</p>
       </aside>
     </div>
   );

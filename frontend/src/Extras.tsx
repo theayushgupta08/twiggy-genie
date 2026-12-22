@@ -1,3 +1,4 @@
+import { explain } from "./feedback";
 import { useEffect, useState, useRef } from "react";
 import { Mic, Volume2 } from "lucide-react";
 
@@ -85,7 +86,11 @@ export async function contribute(item_id: string) {
     });
     if (res.ok) return "Added to the host’s cart.";
     if (res.status === 401) return "Sign in or use a demo account first.";
-    return (await res.json()).detail || "Unable to add dish.";
+    return explain(
+      res.status,
+      (await res.json()).detail,
+      "Check your invite, preferences and restaurant before trying again.",
+    );
   } catch {
     return "Connection lost. Check with your host before trying again.";
   }

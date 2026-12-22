@@ -1,3 +1,4 @@
+import { Notice, explain, friendly } from "./feedback";
 import { ShoppingBag, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Dish } from "./menu";
@@ -55,7 +56,13 @@ export function useBasket(session: number, showOrders: () => void) {
       const res = await fetch("/api/cart" + path, {
         method,
         signal: controller.signal,
-        headers: { "X-Twiggy": "web", "Content-Type": "application/json",...(method==="GET"?{}:{"Idempotency-Key":crypto.randomUUID()}) },
+        headers: {
+          "X-Twiggy": "web",
+          "Content-Type": "application/json",
+          ...(method === "GET"
+            ? {}
+            : { "Idempotency-Key": crypto.randomUUID() }),
+        },
         body:
           method === "POST"
             ? JSON.stringify({ item_id: item, quantity: quantity ?? 1 })
@@ -70,7 +77,9 @@ export function useBasket(session: number, showOrders: () => void) {
         if (method !== "GET")
           setError("Sign in or try a demo account to add dishes.");
       } else if (!res.ok)
-        setError(data.detail || "Could not update your cart.");
+        setError(
+          explain(res.status, data.detail, "Could not update your cart."),
+        );
       else setBasket(data);
     } catch {
       if (!controller.signal.aborted)
@@ -143,13 +152,16 @@ export function useBasket(session: number, showOrders: () => void) {
       );
       const data = await res.json();
       if (controller.signal.aborted) return;
-      if (!res.ok) throw Error(data.detail || "Review unavailable.");
+      if (!res.ok)
+        throw new Notice(
+          explain(res.status, data.detail, "Please check your cart again."),
+        );
       setReview(data);
       setBasket(data.cart);
     } catch (err) {
       if (!controller.signal.aborted) {
         setReview(undefined);
-        setError(err instanceof Error ? err.message : "Review unavailable.");
+        setError(friendly(err, "Please review your cart again."));
       }
     } finally {
       if (!controller.signal.aborted) setBusy(false);
@@ -166,13 +178,17 @@ export function useBasket(session: number, showOrders: () => void) {
         body: JSON.stringify({ confirmation_id: review.confirmation_id }),
       });
       if (!r.ok) {
-        setError((await r.json()).detail);
+        if (r.status >= 500) throw new Error();
+        setError(explain(r.status, null, "Please review your cart again."));
         return;
       }
       setBasket(undefined);
       dialog.current?.close();
       showOrders();
     } catch {
+      dialog.current?.close();
+      void request();
+      showOrders();
       setError("Check Orders before retrying. We lost the connection.");
     } finally {
       setReview(undefined);
@@ -241,8 +257,15 @@ export function useBasket(session: number, showOrders: () => void) {
             </div>
           ))}
           {basket.issues.map((issue) => (
-            <p role="alert" key={issue}>
-              {issue}
+            <p
+              role="alert"
+              key={explain(
+                409,
+                issue,
+                "Check your cart and delivery preferences.",
+              )}
+            >
+              {explain(409, issue, "Check your cart and delivery preferences.")}
             </p>
           ))}
           <h2>
@@ -293,8 +316,8 @@ export function useBasket(session: number, showOrders: () => void) {
                   {!review.required_approval && (
                     <>
                       <p>
-                        Simulated delivery to {basket.items[0].dish.city}. No
-                        payment will be taken.
+                        Demo in {basket.items[0].dish.city}. No payment or real
+                        delivery.
                       </p>
                       <button disabled={busy} onClick={place}>
                         Place order · ₹{basket.total_inr}

@@ -19,7 +19,7 @@ export function Delivery({ order }: { order: Order }) {
       <svg
         viewBox="0 0 360 104"
         role="img"
-        aria-label="Illustrative delivery route, simulated"
+        aria-label="Illustrated route to your door"
       >
         <rect width="360" height="104" fill="#eee8db" rx="16" />
         <path
@@ -59,7 +59,7 @@ export function Delivery({ order }: { order: Order }) {
       </svg>
       <p>
         {riding ? "On the way" : "Rider at kitchen"} ·{" "}
-        {remaining ? remaining + "s to simulated delivery" : "Refreshing…"}
+        {remaining ? remaining + "s to arrival" : "Refreshing…"}
       </p>
     </div>
   );

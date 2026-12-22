@@ -1,3 +1,4 @@
+import { explain } from "./feedback";
 import { useEffect, useState, useRef } from "react";
 import { Delivery, Feedback } from "./Delivery";
 import { ReceiptText, X } from "lucide-react";
@@ -80,7 +81,13 @@ export function useOrders(session: number, showCart: () => void) {
         headers: { "X-Twiggy": "web" },
       });
       if (!r.ok) {
-        setError((await r.json()).detail);
+        setError(
+          explain(
+            r.status,
+            null,
+            "Check that your cart is empty and the dishes are available.",
+          ),
+        );
         ref.current?.scrollTo(0, 0);
         return;
       }
@@ -103,7 +110,15 @@ export function useOrders(session: number, showCart: () => void) {
         method: "POST",
         headers: { "X-Twiggy": "web" },
       });
-      setError(r.ok ? "" : (await r.json()).detail);
+      setError(
+        r.ok
+          ? ""
+          : explain(
+              r.status,
+              null,
+              "We couldn’t cancel this order. Check its latest status.",
+            ),
+      );
       setVersion((v) => v + 1);
     } catch {
       setError("Could not cancel. Check status before retrying.");
@@ -131,7 +146,7 @@ export function useOrders(session: number, showCart: () => void) {
         >
           <X />
         </button>
-        <small>SIMULATED DELIVERY</small>
+        <small>TWIGGY GENIE</small>
         <h2>Your orders</h2>
         {error && <p role="alert">{error}</p>}
         {!rows.length && !error && <p>No recent orders.</p>}
