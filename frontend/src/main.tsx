@@ -1,3 +1,4 @@
+import { Landing } from "./Landing";
 import { Developers } from "./Developers";
 import { Evaluations } from "./Lab";
 import { invite, contribute } from "./Extras";
@@ -34,6 +35,7 @@ function App() {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     localStorage.setItem("twiggy-theme", dark ? "dark" : "light");
   }, [dark]);
+  const [signed, setSigned] = useState(false);
   const [chat, setChat] = useState(!invite);
   const [result, setResult] = useState("");
   const [data, setData] = useState<Catalogue>();
@@ -125,268 +127,291 @@ function App() {
   }
   return (
     <>
-      <header>
+      <header className={signed ? "" : "guest"}>
         <nav>
-          <strong>
-            <span>
-              <Sparkles size={22} />
-            </span>
+          <a href="/" className="wordmark" aria-label="Twiggy Genie">
+            <img alt="" src="/genie.svg" />
             Twiggy <b>Genie</b>
-          </strong>
-          <label className="location">
-            <MapPin size={18} />
-            <select
-              aria-label="City"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            >
-              {(data?.cities ?? [city]).map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            <ChevronDown size={16} />
-          </label>
+          </a>
+          {signed && (
+            <label className="location">
+              <MapPin size={18} />
+              <select
+                aria-label="City"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              >
+                {(data?.cities ?? [city]).map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <ChevronDown size={16} />
+            </label>
+          )}
           <Account
             cities={data?.cities ?? []}
-            selectCity={(c) => {
+            selectCity={(c, user) => {
+              setSigned(user);
               setCity(c);
               setSession((n) => n + 1);
             }}
           />
-          {orders.button}
-          {basket.button}
+          {signed && orders.button}
+          {signed && basket.button}
         </nav>
       </header>
       {orders.panel}
       {basket.panel}
       <main>
-        {invite && (
-          <p role="status" className="invite">
-            Group order · Sign in, then add from Explore menu. {result}{" "}
-            <a href="/">Leave group</a>
-          </p>
-        )}
-        <div className="modes">
-          <button aria-pressed={chat} onClick={() => setChat(true)}>
-            <Sparkles size={17} /> Ask Genie
-          </button>
-          <button aria-pressed={!chat} onClick={() => setChat(false)}>
-            <Utensils size={16} /> Explore menu
-          </button>
-          <button
-            className="theme"
-            aria-label={dark ? "Light mode" : "Dark mode"}
-            onClick={() => setDark(!dark)}
-          >
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
-        </div>
-        <div hidden={!chat}>
-          <Chat key={session} cart={basket} orders={orders.open} />
-        </div>
-        <div hidden={chat}>
-          {detail && (
-            <Details
-              dish={detail}
-              close={() => setDetail(undefined)}
-              group={!!invite}
-              add={(q) => add(detail, q)}
-            />
-          )}
-          {venue ? (
-            <div className="cover">
-              <button onClick={() => choose()}>← All restaurants</button>
-              <h1>{venue.restaurant}</h1>
-              <p>
-                {venue.city} · {venue.cuisine} · ★ {venue.restaurant_rating} ·{" "}
-                {venue.is_open ? "Open" : "Closed"}
+        {!signed ? (
+          <Landing
+            start={(menu) => {
+              setChat(!menu);
+              document.querySelector<HTMLButtonElement>(".account")?.click();
+            }}
+          />
+        ) : (
+          <>
+            {invite && (
+              <p role="status" className="invite">
+                Group order · Sign in, then add from Explore menu. {result}{" "}
+                <a href="/">Leave group</a>
               </p>
-              <img alt="" src={"/food/" + venue.photo + ".jpg"} />
+            )}
+            <div className="modes">
+              <button aria-pressed={chat} onClick={() => setChat(true)}>
+                <Sparkles size={17} /> Ask Genie
+              </button>
+              <button aria-pressed={!chat} onClick={() => setChat(false)}>
+                <Utensils size={16} /> Explore menu
+              </button>
+              <button
+                className="theme"
+                aria-label={dark ? "Light mode" : "Dark mode"}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
             </div>
-          ) : (
-            <>
-              <small>DISCOVER · {city.toUpperCase()}</small>
-              <h1>
-                Popular in <em>{city}</em>
-              </h1>
-              <Restaurants
-                items={data?.dishes ?? []}
-                choose={choose}
-                saved={saved}
-              />
-            </>
-          )}
-          <div className="tools">
-            <label className="search">
-              <Search size={20} />
-              <input
-                type="search"
-                placeholder="Search dishes or restaurants"
-                aria-label="Search dishes or restaurants"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            <button aria-pressed={veg} onClick={() => setVeg(!veg)}>
-              <Leaf size={17} />
-              Veg only
-            </button>
-            <button aria-pressed={budget} onClick={() => setBudget(!budget)}>
-              <IndianRupee size={16} />
-              Under ₹300
-            </button>
-          </div>
-          <div className="filterBar">
-            <select
-              aria-label="Cuisine"
-              value={cuisine}
-              onChange={(e) => setCuisine(e.target.value)}
-            >
-              <option value="">All cuisines</option>
-              {cuisines.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            <button aria-pressed={fast} onClick={() => setFast(!fast)}>
-              Within 30 min
-            </button>
-            <button aria-pressed={rated} onClick={() => setRated(!rated)}>
-              ★ 4.0+
-            </button>
-            <button
-              aria-pressed={openOnly}
-              onClick={() => setOpenOnly(!openOnly)}
-            >
-              Open now
-            </button>
-            <button
-              aria-pressed={onlySaved}
-              onClick={() => setOnlySaved(!onlySaved)}
-            >
-              Saved on device
-            </button>
-            {(onlySaved ||
-              cuisine ||
-              fast ||
-              rated ||
-              veg ||
-              budget ||
-              query ||
-              openOnly) && <button onClick={clear}>Reset</button>}
-          </div>
-          {venue && (
-            <div className="categories">
-              {["", "Veg", "Jain", "Egg", "Non-veg"].map((c) => (
-                <button
-                  key={c}
-                  aria-pressed={category === c}
-                  onClick={() => setCategory(c)}
-                >
-                  {c || "All dishes"}
-                </button>
-              ))}
+            <div hidden={!chat}>
+              <Chat key={session} cart={basket} orders={orders.open} />
             </div>
-          )}
-          {failed ? (
-            <p role="alert">
-              Menu unavailable.{" "}
-              <button onClick={() => location.reload()}>Retry</button>
-            </p>
-          ) : !data ? (
-            <div role="status" className="skeleton" aria-label="Loading menu">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} />
-              ))}
-            </div>
-          ) : !dishes.length ? (
-            <p role="status">
-              No dishes match. <button onClick={clear}>Clear filters</button>
-            </p>
-          ) : (
-            <>
-              <p role="status">
-                {dishes.length} dishes ·{" "}
-                {new Set(dishes.map((d) => d.restaurant_id)).size} restaurants ·
-                ETAs to the city centre
-              </p>
-              <section aria-label="Menu">
-                {dishes.slice(0, limit).map((d) => (
-                  <article key={city + d.id}>
-                    <div className="photo">
-                      {saved.heart(d.id, d.name)}
-                      <img
-                        loading="lazy"
-                        src={"/food/" + d.photo + ".jpg"}
-                        alt=""
-                      />
-                      <span className={d.diet === "Veg" ? "green" : "brown"}>
-                        ● {d.diet}
-                      </span>
-                    </div>
-                    <div className="info">
-                      <div className="line">
-                        <button
-                          className="restaurant"
-                          onClick={() => {
-                            choose(d);
-                          }}
-                        >
-                          {d.restaurant}
-                        </button>
-                        <span>
-                          <Clock3 size={14} />{" "}
-                          {d.is_open ? d.eta_minutes + " min" : "Closed"}
-                        </span>
-                      </div>
-                      <h2>
-                        <button
-                          className="nameButton"
-                          onClick={() => setDetail(d)}
-                        >
-                          {d.name}
-                        </button>
-                        <span>₹{d.price_inr}</span>
-                      </h2>
-                      <div className="allergens">
-                        {d.allergens.length
-                          ? "Contains " + d.allergens.join(", ").toLowerCase()
-                          : "No listed allergens"}
-                        {d.jain && " · Jain"}
-                      </div>
-                      <div className="dishAction">
-                        <span>
-                          ★ {d.restaurant_rating.toFixed(1)} · {d.cuisine}
-                        </span>
-                        <button
-                          disabled={!d.is_open || basket.busy}
-                          aria-label={"Add " + d.name}
-                          onClick={() => add(d)}
-                        >
-                          {d.is_open
-                            ? invite
-                              ? "Add to group"
-                              : "Add +"
-                            : "Closed"}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </section>
-              {limit < dishes.length && (
-                <button
-                  style={{ margin: "24px auto" }}
-                  onClick={() => setLimit(limit + 12)}
-                >
-                  Show more dishes
-                </button>
+            <div hidden={chat}>
+              {detail && (
+                <Details
+                  dish={detail}
+                  close={() => setDetail(undefined)}
+                  group={!!invite}
+                  add={(q) => add(detail, q)}
+                />
               )}
-            </>
-          )}
-          <footer>
-            Sample dishes and illustrative photos · Orders are simulated.
-          </footer>
-        </div>
+              {venue ? (
+                <div className="cover">
+                  <button onClick={() => choose()}>← All restaurants</button>
+                  <h1>{venue.restaurant}</h1>
+                  <p>
+                    {venue.city} · {venue.cuisine} · ★ {venue.restaurant_rating}{" "}
+                    · {venue.is_open ? "Open" : "Closed"}
+                  </p>
+                  <img alt="" src={"/food/" + venue.photo + ".jpg"} />
+                </div>
+              ) : (
+                <>
+                  <small>DISCOVER · {city.toUpperCase()}</small>
+                  <h1>
+                    Popular in <em>{city}</em>
+                  </h1>
+                  <Restaurants
+                    items={data?.dishes ?? []}
+                    choose={choose}
+                    saved={saved}
+                  />
+                </>
+              )}
+              <div className="tools">
+                <label className="search">
+                  <Search size={20} />
+                  <input
+                    type="search"
+                    placeholder="Search dishes or restaurants"
+                    aria-label="Search dishes or restaurants"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </label>
+                <button aria-pressed={veg} onClick={() => setVeg(!veg)}>
+                  <Leaf size={17} />
+                  Veg only
+                </button>
+                <button
+                  aria-pressed={budget}
+                  onClick={() => setBudget(!budget)}
+                >
+                  <IndianRupee size={16} />
+                  Under ₹300
+                </button>
+              </div>
+              <div className="filterBar">
+                <select
+                  aria-label="Cuisine"
+                  value={cuisine}
+                  onChange={(e) => setCuisine(e.target.value)}
+                >
+                  <option value="">All cuisines</option>
+                  {cuisines.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <button aria-pressed={fast} onClick={() => setFast(!fast)}>
+                  Within 30 min
+                </button>
+                <button aria-pressed={rated} onClick={() => setRated(!rated)}>
+                  ★ 4.0+
+                </button>
+                <button
+                  aria-pressed={openOnly}
+                  onClick={() => setOpenOnly(!openOnly)}
+                >
+                  Open now
+                </button>
+                <button
+                  aria-pressed={onlySaved}
+                  onClick={() => setOnlySaved(!onlySaved)}
+                >
+                  Saved on device
+                </button>
+                {(onlySaved ||
+                  cuisine ||
+                  fast ||
+                  rated ||
+                  veg ||
+                  budget ||
+                  query ||
+                  openOnly) && <button onClick={clear}>Reset</button>}
+              </div>
+              {venue && (
+                <div className="categories">
+                  {["", "Veg", "Jain", "Egg", "Non-veg"].map((c) => (
+                    <button
+                      key={c}
+                      aria-pressed={category === c}
+                      onClick={() => setCategory(c)}
+                    >
+                      {c || "All dishes"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {failed ? (
+                <p role="alert">
+                  Menu unavailable.{" "}
+                  <button onClick={() => location.reload()}>Retry</button>
+                </p>
+              ) : !data ? (
+                <div
+                  role="status"
+                  className="skeleton"
+                  aria-label="Loading menu"
+                >
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} />
+                  ))}
+                </div>
+              ) : !dishes.length ? (
+                <p role="status">
+                  No dishes match.{" "}
+                  <button onClick={clear}>Clear filters</button>
+                </p>
+              ) : (
+                <>
+                  <p role="status">
+                    {dishes.length} dishes ·{" "}
+                    {new Set(dishes.map((d) => d.restaurant_id)).size}{" "}
+                    restaurants · ETAs to the city centre
+                  </p>
+                  <section aria-label="Menu">
+                    {dishes.slice(0, limit).map((d) => (
+                      <article key={city + d.id}>
+                        <div className="photo">
+                          {saved.heart(d.id, d.name)}
+                          <img
+                            loading="lazy"
+                            src={"/food/" + d.photo + ".jpg"}
+                            alt=""
+                          />
+                          <span
+                            className={d.diet === "Veg" ? "green" : "brown"}
+                          >
+                            ● {d.diet}
+                          </span>
+                        </div>
+                        <div className="info">
+                          <div className="line">
+                            <button
+                              className="restaurant"
+                              onClick={() => {
+                                choose(d);
+                              }}
+                            >
+                              {d.restaurant}
+                            </button>
+                            <span>
+                              <Clock3 size={14} />{" "}
+                              {d.is_open ? d.eta_minutes + " min" : "Closed"}
+                            </span>
+                          </div>
+                          <h2>
+                            <button
+                              className="nameButton"
+                              onClick={() => setDetail(d)}
+                            >
+                              {d.name}
+                            </button>
+                            <span>₹{d.price_inr}</span>
+                          </h2>
+                          <div className="allergens">
+                            {d.allergens.length
+                              ? "Contains " +
+                                d.allergens.join(", ").toLowerCase()
+                              : "No listed allergens"}
+                            {d.jain && " · Jain"}
+                          </div>
+                          <div className="dishAction">
+                            <span>
+                              ★ {d.restaurant_rating.toFixed(1)} · {d.cuisine}
+                            </span>
+                            <button
+                              disabled={!d.is_open || basket.busy}
+                              aria-label={"Add " + d.name}
+                              onClick={() => add(d)}
+                            >
+                              {d.is_open
+                                ? invite
+                                  ? "Add to group"
+                                  : "Add +"
+                                : "Closed"}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </section>
+                  {limit < dishes.length && (
+                    <button
+                      style={{ margin: "24px auto" }}
+                      onClick={() => setLimit(limit + 12)}
+                    >
+                      Show more dishes
+                    </button>
+                  )}
+                </>
+              )}
+              <footer>
+                Sample dishes and illustrative photos · Orders are simulated.
+              </footer>
+            </div>
+          </>
+        )}
         <div className="proof">
           <a href="/developers">Connect MCP</a>
           <a href="/evaluations">Evaluation results</a>
