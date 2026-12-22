@@ -96,6 +96,8 @@ with sync_playwright() as runtime:
     expect(button("Profile")).to_be_visible()
     print("Token lifecycle preserved browser session")
     page.goto(base + "/evaluations")
+    expect(button("Assessment · 40")).to_have_count(1)
+    expect(page.get_by_text("40 matching cases")).to_be_visible()
     button("Live site sample").click()
     expect(page.get_by_text("5 matching cases")).to_be_visible()
     button("Failures only").click()

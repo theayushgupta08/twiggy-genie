@@ -77,6 +77,12 @@ def distance(origin, destination):
     return round(12742 * asin(sqrt(min(1, a))), 3)
 
 
+def official(conn):
+    return bool(
+        conn.scalar(sa.select(sa.exists().where(db.restaurants.c.id == "R001")))
+    )
+
+
 def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids=None):
     r, m, a = db.restaurants, db.items, db.links
     position = sa.func.row_number().over(
@@ -100,6 +106,9 @@ def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids
         .group_by(m.c.id, r.c.id)
         .order_by(r.c.is_open.desc(), position, r.c.id)
     )
+    use_v1 = official(conn)
+    if use_v1 and item_ids is None:
+        query = query.where(r.c.id.startswith("R"))
     if city is not None:
         query = query.where(r.c.city == city)
     if restaurant_id is not None:
@@ -131,6 +140,8 @@ def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids
     dishes = []
     for row in conn.execute(query).mappings():
         values = dict(row)
+        if use_v1 and row.id.startswith("syn-"):
+            values["is_open"] = False
         destination = (values.pop("latitude"), values.pop("longitude"))
         origin = (
             CITIES[row.city]
@@ -172,7 +183,10 @@ def catalogue(filters: Annotated[Search, Query()]) -> Catalogue:
         if not city:
             raise HTTPException(404, "Unknown city")
         return Catalogue(
-            cities=cities, city=city, dishes=menu_rows(conn, filters, city=city)
+            source="twiggy_v1" if official(conn) else "synthetic",
+            cities=cities,
+            city=city,
+            dishes=menu_rows(conn, filters, city=city),
         )
 
 

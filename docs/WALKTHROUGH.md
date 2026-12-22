@@ -12,7 +12,7 @@ Review the item, price and ETA, then type “yes” or click **Place order**. Op
 
 A model can misunderstand the user or repeat a request. The checkout service controls one expiring review for the profile and cart revision. A price change, cart change, new preview or profile edit invalidates the old authorization. A budget exception and a high-value approval each rotate the ID. Final consumption, order insertion and cart clearing share one transaction. Two concurrent placement attempts produce one order. The external MCP client must still obtain real human consent.
 
-Demonstrate it with “Order 12 pizzas” on an empty ₹500 profile. Review the total, answer the budget question, approve the high-value amount separately, and then decide whether to place. A “no” ends the prompt without placing.
+Demonstrate it with “Order 30 dosas” on an empty ₹500 profile. Review the total, answer the budget question, approve the high-value amount separately, and then decide whether to place. A “no” ends the prompt without placing.
 
 ## 3. Show a measured failure
 

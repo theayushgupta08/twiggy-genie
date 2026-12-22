@@ -12,9 +12,9 @@ PostgreSQL stores profiles, carts, pending reviews and order snapshots. Checkout
 
 React requests one city at a time through Vite’s same-origin `/api` proxy. FastAPI uses SQLAlchemy Core with psycopg to query PostgreSQL. The query groups allergen links by dish and orders open restaurants first, interleaving their top-rated dishes. A closed label is displayed for the remaining restaurants. The API excludes untrusted restaurant descriptions.
 
-Four tables hold catalogue data. Each restaurant owns many menu items, and a composite primary key on `menu_item_allergens` links each item to distinct entries in `allergens`. Prices are positive whole rupees. Spice runs from 0 to 5. Jain is an additional flag on vegetarian items. The generator uses deterministic IDs and per-restaurant seeds. The city coordinates are approximate and availability is a static fixture.
+Four tables hold catalogue data. Each restaurant owns many menu items, and a composite primary key on `menu_item_allergens` links each item to distinct entries in `allergens`. Prices are positive whole rupees. Spice runs from 0 to 5. Jain is an additional flag on vegetarian items. The v1 adapter preserves R001–R120 and D0001–D3000. It maps coordinates, diet, Jain flag, spice and price to commerce fields. The supplied is_open flag determines availability. Hours and price bands remain in the source files. The city coordinates are approximate and availability is a static fixture.
 
-Pydantic validates a complete import before writes. A single transaction upserts restaurant and item rows by ID and rebuilds their allergen links. Unexpected existing IDs abort the import. Use this only on a dedicated development database because matching records are refreshed on each run. Compose runs one API instance with migrations and seeding before startup. Hosted deployments should separate migration and import from worker startup.
+Pydantic validates a complete import before writes. A single transaction upserts restaurant and item rows by ID and rebuilds their allergen links. Unexpected IDs abort the import. Legacy syn- rows survive the v1 upgrade for referential integrity and are excluded from discovery and blocked at checkout. Compose runs one API instance with migrations and seeding before startup. The production ASGI entry point enables a one-time import under an advisory transaction lock on the first database connection. Schema migrations remain separate.
 
 ## Hosted transport
 
@@ -40,9 +40,9 @@ A profile row lock serializes changes even when the cart does not exist yet. Car
 
 ## Safety decisions
 
-The API projects structured menu fields and excludes raw restaurant descriptions, including the six synthetic injection examples. Error messages do not interpolate dish names as instructions. The future agent must treat all displayed names and labels as untrusted data. These tests cover the commerce boundary only.
+The API projects structured menu fields and excludes raw restaurant descriptions, including the eight v1 injection examples. Error messages do not interpolate dish names as instructions. The future agent must treat all displayed names and labels as untrusted data. These tests cover the commerce boundary only.
 
-Both profile and dish labels use the same Unicode and alias normalization. Generic nuts include peanuts and cashews. Tree nuts cover cashews in this fixture set. If an allergy is declared, unsupported labels and empty declarations block the item. A vegetarian item that declares egg is rejected. This policy relies on synthetic labels and does not assess ingredient cross-contact.
+Both profile and dish labels use the same Unicode and alias normalization. Generic nuts include peanuts and cashews. The v1 tree_nut label blocks cashew and nut allergies. Unsupported restrictions fail closed. V1 requires an explicit array and accepts [] as no listed allergens. Missing legacy links remain unknown. A vegetarian item that declares egg is rejected. This policy relies on the supplied labels and does not assess ingredient cross-contact.
 
 Explicit spending limits are enforced during cart writes and review. A saved budget is advisory during edits and requires an exception above the limit. Totals strictly above ₹2,000 need a separate approval. The server computes the sequence from trusted prices, quantities and profile data.
 

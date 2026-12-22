@@ -9,7 +9,7 @@
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.py": {
-      "includeFiles": "backend/app/**/*.py",
+      "includeFiles": "backend/app/**",
       "maxDuration": 240
     }
   },

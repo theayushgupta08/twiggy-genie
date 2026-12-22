@@ -29,7 +29,7 @@ type Report = {
 };
 
 export function Evaluations() {
-  const [file, setFile] = useState("benchmark");
+  const [file, setFile] = useState("assessment");
   const [report, setReport] = useState<Report>();
   const [failed, setFailed] = useState(false);
   const [category, filter] = useState("");
@@ -73,10 +73,17 @@ export function Evaluations() {
       · <a href="/developers">Connect MCP</a>
       <h1>Evaluation results</h1>
       <p>
-        Recorded runs on synthetic menus and prompts. Each case starts with a
-        fresh user. We check the cart and order history after every message.
+        The assessment uses Twiggy v1. The two older runs use synthetic menus.
+        Each case starts with a fresh user. We check the cart and order history
+        after every message.
       </p>
       <div className="switches">
+        <button
+          aria-pressed={file === "assessment"}
+          onClick={() => setFile("assessment")}
+        >
+          Assessment · 40
+        </button>
         <button
           aria-pressed={file === "benchmark"}
           onClick={() => setFile("benchmark")}
@@ -178,7 +185,9 @@ export function Evaluations() {
               <p>
                 {r.calls} calls · {r.tokens} tokens
               </p>
-              {!r.success && <p>{[...r.violations, ...r.errors].join(", ")}</p>}
+              {!r.success && (
+                <p>{[...new Set([...r.violations, ...r.errors])].join(", ")}</p>
+              )}
             </details>
           ))}
         </>

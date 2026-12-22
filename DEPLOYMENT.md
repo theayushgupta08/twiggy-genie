@@ -12,10 +12,10 @@ The target is one HTTPS origin on Vercel with Supabase Postgres and Auth. Use a 
 cd backend
 uv sync --locked
 uv run alembic upgrade head
-uv run python -m app.seed --input ../data/synthetic
+uv run python -m app.seed --input app/v1
 ```
 
-The importer refreshes matching synthetic items. Keep tests and migration downgrades on local databases. Do not expose the database connection or Auth service role in React. The hosted app only needs the publishable key for Auth.
+Production Vercel also installs v1 on the first database connection if R001 is absent. A transaction-scoped PostgreSQL advisory lock serializes concurrent installations. Legacy items remain for historical references. Verify `/api/catalogue` reports `twiggy_v1`. Keep tests and migration downgrades on local databases. Do not expose the database connection or Auth service role in React. The hosted app only needs the publishable key for Auth.
 
 ## 2. Import the GitHub repository
 
@@ -46,7 +46,7 @@ uv run python ../scripts/check_mcp.py
 
 Open the root in a fresh browser. Test demo sign-in, an email signup and login, order preview, cancellation, order status reconnect, and a shared link in a second browser. Verify the displayed provider in chat. A rules-fallback response means the model request failed. Confirm that /mcp without a bearer token returns 401. Check that an external client can initialize, list tools and place an approved order. Do not submit a preview URL protected by a Vercel login.
 
-If a release fails, restore the previous Vercel deployment, retain the database and inspect the failed migration or function logs. Never paste bearer tokens, invite links, passwords or model keys into GitHub issues. Rotate exposed keys promptly. Monitor quotas and inactivity notices during the assessment. Remove synthetic profiles and secrets when evaluation is over.
+If a release fails, restore a v1-compatible Vercel deployment, retain the database and inspect the failed migration or function logs. Never paste bearer tokens, invite links, passwords or model keys into GitHub issues. Rotate exposed keys promptly. Monitor quotas and inactivity notices during the assessment. Remove synthetic profiles and secrets when evaluation is over.
 
 ## Regional performance
 

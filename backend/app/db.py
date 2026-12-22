@@ -63,7 +63,16 @@ def engine():
             "max_overflow": 1,
             "connect_args": {"prepare_threshold": None},
         }
-    return sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, **options)
+    pool = sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, **options)
+    if os.environ.get("TWIGGY_INSTALL_V1") == "1":
+        from .seed import ensure_v1
+
+        try:
+            ensure_v1(pool)
+        except Exception:
+            pool.dispose()
+            raise
+    return pool
 
 
 profiles = sa.Table(
