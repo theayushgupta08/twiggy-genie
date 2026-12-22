@@ -111,3 +111,21 @@ Private preference and retry records use distinct stable IDs derived from the pr
 The public catalogue is cached for 30 seconds in the browser and 90 seconds at the edge. Session data bypasses shared caching. An idempotency key identifies a logical cart edit. The profile lock protects the bounded replay record. A repeated key with the same payload returns current state, and a changed payload conflicts. Retrying with a new key is a new edit. Placement independently requires an unexpired, single-use review.
 
 The public schema reference is generated from the same registry as MCP discovery. The developer page uses credentialless browser requests when issuing and revoking bearer tokens to avoid changing the visitor's browser session. The evaluation page reads checked-in synthetic snapshots and does not invoke a model or access customer data.
+
+## Shopping and explicit consent
+
+The conversation distinguishes a shopping question from checkout. After each addition, replacement or quantity change the server removes any pending checkout and stores a shopping flag. “Yes” here asks what else to add. A request for review, or “no” to the shopping question, asks the checkout service for a fresh preview. Only a subsequent affirmative can use that preview. The web cart, embedded chat and external MCP tools use the same validation and locking. Speech handling maps specific commands to these transitions. At checkout, “yes” from speech alone is insufficient. The user must say “approve amount” or “place order” at the appropriate step with a confidence of at least 0.8, or use a button.
+
+Mood shortcuts use read-only plans with structured filters. Surprise rotates up to five qualifying options within the remaining budget. Group readiness is advisory. An invite-scoped pseudonym and contribution total are saved under the same transaction as the cart change. Removing a line later does not rewrite the history of guest contributions. Only the host sees the list of aliases. The guest gets their own count, total and readiness. The fragment keeps invite credentials out of HTTP request URLs.
+
+## Delivery updates
+
+The database clock determines the order stage. The five illustrated scenes render the stage returned by commerce. Only the route progress between stages uses the device clock. A visible order dialog polls every four seconds while active orders exist. Elsewhere the app checks active orders every 8.5 seconds. Chat also supports server-sent events for tracking.
+
+For a device that opted in, a profile-scoped private document holds the VAPID credentials, push subscriptions and a bounded set of recent job IDs. Subscription entries are tied to live sessions. A visibility heartbeat suppresses notifications while Orders is visible and expires after 17 seconds. Turning off alerts removes that session's subscription. The backend checks the gateway allowlist and disables redirects. The encrypted payload contains the order identifier and stage. The worker displays generic text and opens the protected Orders route.
+
+REST and embedded chat use FastAPI post-response tasks. A remote MCP request follows its own order after sending the RPC response. In-process MCP delegates to the outer chat response to avoid blocking the stream. Cancellation uses a separate event. No open database transaction is held between checks. This short-lived approach fits the two-minute demo lifecycle. Function retirement, OS delivery policies and offline clients can interrupt notifications. For longer real deliveries use durable events from the courier service with retries, deduplication and a queue.
+
+## Reuse and privacy
+
+The web component in [the integration guide](docs/WIDGET.md) uses the same chat protocol. A first-party proxy is required for inline integrations outside Twiggy. It must authenticate and isolate host users. The service worker caches the static offline screen only. Chat, address, order and token responses are private and excluded from that cache. The browser displays authored recovery messages for failures. A request ID connects server diagnostics to a failed request without showing exception details to the customer.

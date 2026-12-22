@@ -101,7 +101,7 @@ export function Evaluations() {
         <>
           <p>
             {file === "sample"
-              ? "Vercel · Rules fallback on five opening prompts · Sequential requests · 21 Dec 2026"
+              ? "Vercel · Two concurrent workers · 22 Dec 2026"
               : "Isolated PostgreSQL · Four concurrent workers · Rules only"}{" "}
             ·{" "}
             <a href={"/" + file + ".json"} download>

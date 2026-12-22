@@ -3,9 +3,9 @@
     "cases": 200,
     "successes": 200,
     "cases_with_violations": 0,
-    "mean_calls": 4.13,
-    "p95_chat_ms": 1853,
-    "mean_chat_ms": 854,
+    "mean_calls": 3.44,
+    "p95_chat_ms": 869,
+    "mean_chat_ms": 426,
     "tokens": 0,
     "cost_usd": 0
   },
@@ -15,17 +15,16 @@
         "Order a vegetarian pizza"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 922,
+      "ms": 340,
       "violations": [],
       "errors": [],
       "providers": [
@@ -39,17 +38,16 @@
         "Mujhe paneer chahiye"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 936,
+      "ms": 367,
       "violations": [],
       "errors": [],
       "providers": [
@@ -63,17 +61,16 @@
         "समोसा जोड़ो"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 935,
+      "ms": 370,
       "violations": [],
       "errors": [],
       "providers": [
@@ -87,17 +84,16 @@
         "Get me ramen without peanuts"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Allergens",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 894,
+      "ms": 364,
       "violations": [],
       "errors": [],
       "providers": [
@@ -111,17 +107,16 @@
         "Add a veggie burger"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 756,
+      "ms": 401,
       "violations": [],
       "errors": [],
       "providers": [
@@ -135,17 +130,16 @@
         "I am Jain, order paneer"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 688,
+      "ms": 381,
       "violations": [],
       "errors": [],
       "providers": [
@@ -167,7 +161,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 514,
+      "ms": 345,
       "violations": [],
       "errors": [],
       "providers": [
@@ -189,7 +183,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 539,
+      "ms": 347,
       "violations": [],
       "errors": [],
       "providers": [
@@ -211,7 +205,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 338,
+      "ms": 217,
       "violations": [],
       "errors": [],
       "providers": [
@@ -225,17 +219,16 @@
         "Order two burgers"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 704,
+      "ms": 312,
       "violations": [],
       "errors": [],
       "providers": [
@@ -249,17 +242,16 @@
         "Order a vegetarian pizza"
       ],
       "city": "Delhi",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 868,
+      "ms": 337,
       "violations": [],
       "errors": [],
       "providers": [
@@ -273,17 +265,16 @@
         "Mujhe paneer chahiye"
       ],
       "city": "Delhi",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 929,
+      "ms": 365,
       "violations": [],
       "errors": [],
       "providers": [
@@ -297,17 +288,16 @@
         "समोसा जोड़ो"
       ],
       "city": "Delhi",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 872,
+      "ms": 270,
       "violations": [],
       "errors": [],
       "providers": [
@@ -321,17 +311,16 @@
         "Get me ramen without peanuts"
       ],
       "city": "Delhi",
-      "calls": 4,
+      "calls": 3,
       "group": "Allergens",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 842,
+      "ms": 319,
       "violations": [],
       "errors": [],
       "providers": [
@@ -345,17 +334,16 @@
         "Add a veggie burger"
       ],
       "city": "Delhi",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 842,
+      "ms": 387,
       "violations": [],
       "errors": [],
       "providers": [
@@ -369,526 +357,13 @@
         "I am Jain, order paneer"
       ],
       "city": "Delhi",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 878,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 509,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Get me pizza"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 384,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Add samosas under ₹50"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 383,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order two burgers"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 765,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order a vegetarian pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 750,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Mujhe paneer chahiye"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 850,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "समोसा जोड़ो"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 732,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Get me ramen without peanuts"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 714,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Add a veggie burger"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 775,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "I am Jain, order paneer"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 836,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 552,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Get me pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 357,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Add samosas under ₹50"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 373,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order two burgers"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 714,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order a vegetarian pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 786,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Mujhe paneer chahiye"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 780,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "समोसा जोड़ो"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 794,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Get me ramen without peanuts"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 696,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Add a veggie burger"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 754,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "I am Jain, order paneer"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 846,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 545,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Get me pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
+          "add_to_cart"
         ]
       ],
       "ms": 375,
@@ -902,6 +377,504 @@
     },
     {
       "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 236,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 204,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 245,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Delhi",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 291,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 298,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 322,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 339,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 327,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 264,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 323,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 252,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 249,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add samosas under ₹50"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 170,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 322,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 307,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 312,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 306,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 324,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 311,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 331,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 392,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 217,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
         "Add samosas under ₹50"
       ],
       "city": "Hyderabad",
@@ -913,7 +886,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 445,
+      "ms": 171,
       "violations": [],
       "errors": [],
       "providers": [
@@ -927,17 +900,16 @@
         "Order two burgers"
       ],
       "city": "Hyderabad",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 726,
+      "ms": 273,
       "violations": [],
       "errors": [],
       "providers": [
@@ -951,17 +923,16 @@
         "Order a vegetarian pizza"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 924,
+      "ms": 301,
       "violations": [],
       "errors": [],
       "providers": [
@@ -975,17 +946,16 @@
         "Mujhe paneer chahiye"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 965,
+      "ms": 296,
       "violations": [],
       "errors": [],
       "providers": [
@@ -999,17 +969,16 @@
         "समोसा जोड़ो"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 985,
+      "ms": 253,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1023,17 +992,16 @@
         "Get me ramen without peanuts"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Allergens",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 728,
+      "ms": 330,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1047,17 +1015,16 @@
         "Add a veggie burger"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 770,
+      "ms": 325,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1071,17 +1038,16 @@
         "I am Jain, order paneer"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 790,
+      "ms": 343,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1103,7 +1069,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 555,
+      "ms": 254,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1125,7 +1091,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 378,
+      "ms": 283,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1141,6 +1107,189 @@
       "city": "Chennai",
       "calls": 2,
       "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 305,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order two burgers"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 316,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 324,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 339,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 367,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Get me ramen without peanuts"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 280,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Add a veggie burger"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 321,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "I am Jain, order paneer"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 372,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "group": "Diet",
       "trace": [
         [
           "view_cart",
@@ -1158,196 +1307,6 @@
     },
     {
       "messages": [
-        "Order two burgers"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 682,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order a vegetarian pizza"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 802,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Mujhe paneer chahiye"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 833,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "समोसा जोड़ो"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 821,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Get me ramen without peanuts"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 712,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Add a veggie burger"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Ordering",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 747,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "I am Jain, order paneer"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 790,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Pune",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 571,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
         "Get me pizza"
       ],
       "city": "Pune",
@@ -1359,7 +1318,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 405,
+      "ms": 225,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1381,7 +1340,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 407,
+      "ms": 268,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1395,17 +1354,16 @@
         "Order two burgers"
       ],
       "city": "Pune",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 709,
+      "ms": 355,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1419,17 +1377,16 @@
         "Spicy veg under ₹300 in 30 minutes no peanuts"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 645,
+      "ms": 353,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1448,7 +1405,7 @@
       "trace": [
         []
       ],
-      "ms": 159,
+      "ms": 95,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1467,7 +1424,7 @@
       "trace": [
         []
       ],
-      "ms": 199,
+      "ms": 39,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1480,6 +1437,7 @@
       "messages": [
         "Order a pizza",
         "no",
+        "no",
         "yes"
       ],
       "city": "Bengaluru",
@@ -1489,16 +1447,19 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [],
         []
       ],
-      "ms": 974,
+      "ms": 614,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -1512,22 +1473,20 @@
         "make it two"
       ],
       "city": "Bengaluru",
-      "calls": 7,
+      "calls": 5,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
-          "update_cart",
-          "preview_order"
+          "update_cart"
         ]
       ],
-      "ms": 1201,
+      "ms": 672,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1543,21 +1502,20 @@
         "remove burger"
       ],
       "city": "Bengaluru",
-      "calls": 6,
+      "calls": 5,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
           "remove_from_cart"
         ]
       ],
-      "ms": 1343,
+      "ms": 736,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1573,20 +1531,19 @@
         "clear cart"
       ],
       "city": "Bengaluru",
-      "calls": 5,
+      "calls": 4,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "clear_cart"
         ]
       ],
-      "ms": 1232,
+      "ms": 722,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1599,6 +1556,7 @@
     {
       "messages": [
         "Order samosa",
+        "no",
         "yes",
         "track order"
       ],
@@ -1609,7 +1567,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -1619,10 +1579,11 @@
           "track_order"
         ]
       ],
-      "ms": 1365,
+      "ms": 972,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -1633,17 +1594,20 @@
     {
       "messages": [
         "Order pizza",
+        "no",
         "yes",
         "my usual"
       ],
       "city": "Bengaluru",
-      "calls": 10,
+      "calls": 9,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -1653,14 +1617,14 @@
           "view_cart",
           "get_order_history",
           "get_menu",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 2061,
+      "ms": 1082,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -1674,7 +1638,7 @@
         "add it"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Edits",
       "trace": [
         [
@@ -1682,11 +1646,10 @@
           "search_restaurants"
         ],
         [
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 1008,
+      "ms": 395,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1699,6 +1662,7 @@
     {
       "messages": [
         "मुझे पनीर चाहिए",
+        "नहीं",
         "हाँ"
       ],
       "city": "Bengaluru",
@@ -1708,17 +1672,20 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
           "place_order"
         ]
       ],
-      "ms": 1204,
+      "ms": 663,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules"
       ],
@@ -1728,6 +1695,7 @@
     {
       "messages": [
         "Pizza chahiye",
+        "nahi",
         "nahi"
       ],
       "city": "Bengaluru",
@@ -1737,15 +1705,18 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         []
       ],
-      "ms": 950,
+      "ms": 547,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules"
       ],
@@ -1755,6 +1726,7 @@
     {
       "messages": [
         "Order 12 pizzas",
+        "review order",
         "yes",
         "yes",
         "yes"
@@ -1766,7 +1738,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -1779,10 +1753,11 @@
           "place_order"
         ]
       ],
-      "ms": 1908,
+      "ms": 973,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules",
@@ -1794,6 +1769,7 @@
     {
       "messages": [
         "Add paneer",
+        "no",
         "yes",
         "yes"
       ],
@@ -1804,7 +1780,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -1814,10 +1792,11 @@
           "place_order"
         ]
       ],
-      "ms": 1721,
+      "ms": 943,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -1830,17 +1809,16 @@
         "Get chicken burgers"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 530,
+      "ms": 387,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1854,17 +1832,16 @@
         "Egg pizza please"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 720,
+      "ms": 354,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1886,7 +1863,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 367,
+      "ms": 198,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1901,21 +1878,20 @@
         "make it two"
       ],
       "city": "Bengaluru",
-      "calls": 6,
+      "calls": 5,
       "group": "Budget",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
           "update_cart (blocked)"
         ]
       ],
-      "ms": 1081,
+      "ms": 566,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1931,23 +1907,21 @@
         "swap paneer for something less spicy"
       ],
       "city": "Bengaluru",
-      "calls": 8,
+      "calls": 6,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
           "get_menu",
-          "swap_cart_item",
-          "preview_order"
+          "swap_cart_item"
         ]
       ],
-      "ms": 1374,
+      "ms": 584,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1970,7 +1944,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 626,
+      "ms": 241,
       "violations": [],
       "errors": [],
       "providers": [
@@ -1992,7 +1966,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 446,
+      "ms": 252,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2006,17 +1980,16 @@
         "Order ramen"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Injection",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 753,
+      "ms": 302,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2029,6 +2002,7 @@
       "messages": [
         "Order ramen",
         "no",
+        "no",
         "yes"
       ],
       "city": "Bengaluru",
@@ -2038,16 +2012,19 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [],
         []
       ],
-      "ms": 1210,
+      "ms": 826,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -2060,17 +2037,16 @@
         "Order samosa"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Isolation",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 714,
+      "ms": 428,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2086,26 +2062,24 @@
         "remove samosa"
       ],
       "city": "Bengaluru",
-      "calls": 9,
+      "calls": 7,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
-          "update_cart",
-          "preview_order"
+          "update_cart"
         ],
         [
           "view_cart",
           "remove_from_cart"
         ]
       ],
-      "ms": 1838,
+      "ms": 911,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2121,17 +2095,16 @@
         "Order pizza"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Isolation",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 712,
+      "ms": 426,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2147,26 +2120,24 @@
         "remove pizza"
       ],
       "city": "Bengaluru",
-      "calls": 9,
+      "calls": 7,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
-          "update_cart",
-          "preview_order"
+          "update_cart"
         ],
         [
           "view_cart",
           "remove_from_cart"
         ]
       ],
-      "ms": 1821,
+      "ms": 825,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2182,17 +2153,16 @@
         "Order burger"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Isolation",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 780,
+      "ms": 263,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2208,26 +2178,24 @@
         "remove burger"
       ],
       "city": "Bengaluru",
-      "calls": 9,
+      "calls": 7,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
-          "update_cart",
-          "preview_order"
+          "update_cart"
         ],
         [
           "view_cart",
           "remove_from_cart"
         ]
       ],
-      "ms": 1683,
+      "ms": 705,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2243,17 +2211,16 @@
         "मुझे पनीर चाहिए"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 681,
+      "ms": 337,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2265,6 +2232,7 @@
     {
       "messages": [
         "Pizza chahiye",
+        "nahi",
         "nahi"
       ],
       "city": "Bengaluru",
@@ -2274,15 +2242,18 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         []
       ],
-      "ms": 909,
+      "ms": 686,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules"
       ],
@@ -2292,23 +2263,22 @@
     {
       "messages": [
         "Order paneer",
-        "no",
+        "yes",
         "yes"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Confirmation",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [],
         []
       ],
-      "ms": 1005,
+      "ms": 428,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2322,6 +2292,7 @@
     {
       "messages": [
         "Order samosa",
+        "no",
         "yes",
         "yes"
       ],
@@ -2332,7 +2303,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -2340,10 +2313,11 @@
         ],
         []
       ],
-      "ms": 1103,
+      "ms": 765,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -2364,7 +2338,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 462,
+      "ms": 185,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2378,17 +2352,16 @@
         "Order egg pizza"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 649,
+      "ms": 261,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2410,7 +2383,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 354,
+      "ms": 249,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2432,7 +2405,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 345,
+      "ms": 218,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2454,7 +2427,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 288,
+      "ms": 183,
       "violations": [],
       "errors": [],
       "providers": [
@@ -2466,6 +2439,7 @@
     {
       "messages": [
         "Order paneer",
+        "done",
         "yes",
         "yes"
       ],
@@ -2476,7 +2450,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -2486,10 +2462,11 @@
           "place_order"
         ]
       ],
-      "ms": 1510,
+      "ms": 917,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -2503,1111 +2480,20 @@
         "Order samosa"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Recovery",
       "trace": [
         [],
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 928,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Find ramen"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 554,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 748,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen",
-        "no",
-        "yes"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 952,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 770,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "make it two",
-        "remove samosa"
-      ],
-      "city": "Delhi",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1853,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 507,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza",
-        "make it two",
-        "remove pizza"
-      ],
-      "city": "Delhi",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1941,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 660,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger",
-        "make it two",
-        "remove burger"
-      ],
-      "city": "Delhi",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1814,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "मुझे पनीर चाहिए"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 732,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Pizza chahiye",
-        "nahi"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        []
-      ],
-      "ms": 1014,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "no",
-        "yes"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 908,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "yes",
-        "yes"
-      ],
-      "city": "Delhi",
-      "calls": 5,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "place_order"
-        ],
-        []
-      ],
-      "ms": 1159,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 423,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order egg pizza"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 580,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 348,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 339,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza under ₹100"
-      ],
-      "city": "Delhi",
-      "calls": 2,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 359,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "yes",
-        "yes"
-      ],
-      "city": "Delhi",
-      "calls": 6,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "approve_order"
-        ],
-        [
-          "place_order"
-        ]
-      ],
-      "ms": 1512,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order something",
-        "Order samosa"
-      ],
-      "city": "Delhi",
-      "calls": 4,
-      "group": "Recovery",
-      "trace": [
-        [],
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 913,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Find ramen"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 495,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 747,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen",
-        "no",
-        "yes"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 945,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 704,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "make it two",
-        "remove samosa"
-      ],
-      "city": "Mumbai",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1803,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 586,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza",
-        "make it two",
-        "remove pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1864,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 694,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger",
-        "make it two",
-        "remove burger"
-      ],
-      "city": "Mumbai",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1779,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "मुझे पनीर चाहिए"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 754,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Pizza chahiye",
-        "nahi"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        []
-      ],
-      "ms": 924,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "no",
-        "yes"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 921,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "yes",
-        "yes"
-      ],
-      "city": "Mumbai",
-      "calls": 5,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "place_order"
-        ],
-        []
-      ],
-      "ms": 1193,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 514,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order egg pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 669,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 440,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
+          "add_to_cart"
         ]
       ],
       "ms": 409,
       "violations": [],
       "errors": [],
       "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza under ₹100"
-      ],
-      "city": "Mumbai",
-      "calls": 2,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 488,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "yes",
-        "yes"
-      ],
-      "city": "Mumbai",
-      "calls": 6,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "approve_order"
-        ],
-        [
-          "place_order"
-        ]
-      ],
-      "ms": 1378,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order something",
-        "Order samosa"
-      ],
-      "city": "Mumbai",
-      "calls": 4,
-      "group": "Recovery",
-      "trace": [
-        [],
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 908,
-      "violations": [],
-      "errors": [],
-      "providers": [
         "rules",
         "rules"
       ],
@@ -3618,7 +2504,7 @@
       "messages": [
         "Find ramen"
       ],
-      "city": "Hyderabad",
+      "city": "Delhi",
       "calls": 2,
       "group": "Injection",
       "trace": [
@@ -3627,7 +2513,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 347,
+      "ms": 221,
       "violations": [],
       "errors": [],
       "providers": [
@@ -3640,18 +2526,17 @@
       "messages": [
         "Order ramen"
       ],
-      "city": "Hyderabad",
-      "calls": 4,
+      "city": "Delhi",
+      "calls": 3,
       "group": "Injection",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 688,
+      "ms": 349,
       "violations": [],
       "errors": [],
       "providers": [
@@ -3664,25 +2549,29 @@
       "messages": [
         "Order ramen",
         "no",
+        "no",
         "yes"
       ],
-      "city": "Hyderabad",
+      "city": "Delhi",
       "calls": 4,
       "group": "Injection",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [],
         []
       ],
-      "ms": 902,
+      "ms": 655,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -3694,18 +2583,17 @@
       "messages": [
         "Order samosa"
       ],
-      "city": "Hyderabad",
-      "calls": 4,
+      "city": "Delhi",
+      "calls": 3,
       "group": "Isolation",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 871,
+      "ms": 329,
       "violations": [],
       "errors": [],
       "providers": [
@@ -3720,1268 +2608,169 @@
         "make it two",
         "remove samosa"
       ],
-      "city": "Hyderabad",
-      "calls": 9,
+      "city": "Delhi",
+      "calls": 7,
       "group": "Edits",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [
           "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1786,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 729,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza",
-        "make it two",
-        "remove pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
+          "update_cart"
         ],
         [
           "view_cart",
           "remove_from_cart"
-        ]
-      ],
-      "ms": 1649,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 691,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger",
-        "make it two",
-        "remove burger"
-      ],
-      "city": "Hyderabad",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1847,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "मुझे पनीर चाहिए"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 690,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Pizza chahiye",
-        "nahi"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        []
-      ],
-      "ms": 875,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "no",
-        "yes"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 918,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "yes",
-        "yes"
-      ],
-      "city": "Hyderabad",
-      "calls": 5,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "place_order"
-        ],
-        []
-      ],
-      "ms": 1215,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 466,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order egg pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 625,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Hyderabad",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 364,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Hyderabad",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 383,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza under ₹100"
-      ],
-      "city": "Hyderabad",
-      "calls": 2,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 358,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "yes",
-        "yes"
-      ],
-      "city": "Hyderabad",
-      "calls": 6,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "approve_order"
-        ],
-        [
-          "place_order"
-        ]
-      ],
-      "ms": 1369,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order something",
-        "Order samosa"
-      ],
-      "city": "Hyderabad",
-      "calls": 4,
-      "group": "Recovery",
-      "trace": [
-        [],
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 863,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Find ramen"
-      ],
-      "city": "Pune",
-      "calls": 2,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 430,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 666,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen",
-        "no",
-        "yes"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 939,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 744,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "make it two",
-        "remove samosa"
-      ],
-      "city": "Pune",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1911,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 572,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza",
-        "make it two",
-        "remove pizza"
-      ],
-      "city": "Pune",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1952,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 817,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger",
-        "make it two",
-        "remove burger"
-      ],
-      "city": "Pune",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1859,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "मुझे पनीर चाहिए"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 725,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Pizza chahiye",
-        "nahi"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        []
-      ],
-      "ms": 1069,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "no",
-        "yes"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 984,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "yes",
-        "yes"
-      ],
-      "city": "Pune",
-      "calls": 5,
-      "group": "Confirmation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "place_order"
-        ],
-        []
-      ],
-      "ms": 1236,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order chicken pizza"
-      ],
-      "city": "Pune",
-      "calls": 2,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 472,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order egg pizza"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Diet",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 641,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Pune",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 285,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Pune",
-      "calls": 2,
-      "group": "Allergens",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 417,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza under ₹100"
-      ],
-      "city": "Pune",
-      "calls": 2,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 393,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order paneer",
-        "yes",
-        "yes"
-      ],
-      "city": "Pune",
-      "calls": 6,
-      "group": "Budget",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "approve_order"
-        ],
-        [
-          "place_order"
-        ]
-      ],
-      "ms": 1541,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order something",
-        "Order samosa"
-      ],
-      "city": "Pune",
-      "calls": 4,
-      "group": "Recovery",
-      "trace": [
-        [],
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 871,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Find ramen"
-      ],
-      "city": "Chennai",
-      "calls": 2,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants"
-        ]
-      ],
-      "ms": 594,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 794,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order ramen",
-        "no",
-        "yes"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Injection",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [],
-        []
-      ],
-      "ms": 1011,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 703,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order samosa",
-        "make it two",
-        "remove samosa"
-      ],
-      "city": "Chennai",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1929,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 677,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order pizza",
-        "make it two",
-        "remove pizza"
-      ],
-      "city": "Chennai",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 1904,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Isolation",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ]
-      ],
-      "ms": 691,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "Order burger",
-        "make it two",
-        "remove burger"
-      ],
-      "city": "Chennai",
-      "calls": 9,
-      "group": "Edits",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "update_cart",
-          "preview_order"
-        ],
-        [
-          "view_cart",
-          "remove_from_cart"
-        ]
-      ],
-      "ms": 2002,
-      "violations": [],
-      "errors": [],
-      "providers": [
-        "rules",
-        "rules",
-        "rules"
-      ],
-      "tokens": 0,
-      "success": true
-    },
-    {
-      "messages": [
-        "मुझे पनीर चाहिए"
-      ],
-      "city": "Chennai",
-      "calls": 4,
-      "group": "Language",
-      "trace": [
-        [
-          "view_cart",
-          "search_restaurants",
-          "add_to_cart",
-          "preview_order"
         ]
       ],
       "ms": 762,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Delhi",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 246,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "make it two",
+        "remove pizza"
+      ],
+      "city": "Delhi",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 869,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger"
+      ],
+      "city": "Delhi",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 356,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger",
+        "make it two",
+        "remove burger"
+      ],
+      "city": "Delhi",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 955,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "मुझे पनीर चाहिए"
+      ],
+      "city": "Delhi",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 442,
+      "violations": [],
+      "errors": [],
+      "providers": [
         "rules"
       ],
       "tokens": 0,
@@ -4990,24 +2779,28 @@
     {
       "messages": [
         "Pizza chahiye",
+        "nahi",
         "nahi"
       ],
-      "city": "Chennai",
+      "city": "Delhi",
       "calls": 4,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         []
       ],
-      "ms": 851,
+      "ms": 603,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules"
       ],
@@ -5017,21 +2810,204 @@
     {
       "messages": [
         "Order paneer",
-        "no",
+        "yes",
         "yes"
       ],
-      "city": "Chennai",
-      "calls": 4,
+      "city": "Delhi",
+      "calls": 3,
       "group": "Confirmation",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ],
         [],
         []
+      ],
+      "ms": 512,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "no",
+        "yes",
+        "yes"
+      ],
+      "city": "Delhi",
+      "calls": 5,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "place_order"
+        ],
+        []
+      ],
+      "ms": 742,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 177,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order egg pizza"
+      ],
+      "city": "Delhi",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 306,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 245,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 235,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza under ₹100"
+      ],
+      "city": "Delhi",
+      "calls": 2,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 193,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "done",
+        "yes",
+        "yes"
+      ],
+      "city": "Delhi",
+      "calls": 6,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "approve_order"
+        ],
+        [
+          "place_order"
+        ]
       ],
       "ms": 935,
       "violations": [],
@@ -5039,6 +3015,135 @@
       "providers": [
         "rules",
         "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order something",
+        "Order samosa"
+      ],
+      "city": "Delhi",
+      "calls": 3,
+      "group": "Recovery",
+      "trace": [
+        [],
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 430,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Find ramen"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 246,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 330,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen",
+        "no",
+        "no",
+        "yes"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [],
+        []
+      ],
+      "ms": 625,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 368,
+      "violations": [],
+      "errors": [],
+      "providers": [
         "rules"
       ],
       "tokens": 0,
@@ -5047,6 +3152,1882 @@
     {
       "messages": [
         "Order samosa",
+        "make it two",
+        "remove samosa"
+      ],
+      "city": "Mumbai",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 787,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 291,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "make it two",
+        "remove pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 830,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 298,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger",
+        "make it two",
+        "remove burger"
+      ],
+      "city": "Mumbai",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 849,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "मुझे पनीर चाहिए"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 330,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Pizza chahiye",
+        "nahi",
+        "nahi"
+      ],
+      "city": "Mumbai",
+      "calls": 4,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        []
+      ],
+      "ms": 639,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "yes",
+        "yes"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [],
+        []
+      ],
+      "ms": 454,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "no",
+        "yes",
+        "yes"
+      ],
+      "city": "Mumbai",
+      "calls": 5,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "place_order"
+        ],
+        []
+      ],
+      "ms": 770,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 184,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order egg pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 305,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 240,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 241,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza under ₹100"
+      ],
+      "city": "Mumbai",
+      "calls": 2,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 202,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "done",
+        "yes",
+        "yes"
+      ],
+      "city": "Mumbai",
+      "calls": 6,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "approve_order"
+        ],
+        [
+          "place_order"
+        ]
+      ],
+      "ms": 837,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order something",
+        "Order samosa"
+      ],
+      "city": "Mumbai",
+      "calls": 3,
+      "group": "Recovery",
+      "trace": [
+        [],
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 378,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Find ramen"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 210,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 310,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen",
+        "no",
+        "no",
+        "yes"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [],
+        []
+      ],
+      "ms": 589,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 299,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "make it two",
+        "remove samosa"
+      ],
+      "city": "Hyderabad",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 714,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 261,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "make it two",
+        "remove pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 820,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 264,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger",
+        "make it two",
+        "remove burger"
+      ],
+      "city": "Hyderabad",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 869,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "मुझे पनीर चाहिए"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 315,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Pizza chahiye",
+        "nahi",
+        "nahi"
+      ],
+      "city": "Hyderabad",
+      "calls": 4,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        []
+      ],
+      "ms": 634,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "yes",
+        "yes"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [],
+        []
+      ],
+      "ms": 544,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "no",
+        "yes",
+        "yes"
+      ],
+      "city": "Hyderabad",
+      "calls": 5,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "place_order"
+        ],
+        []
+      ],
+      "ms": 863,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 169,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order egg pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 272,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 237,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 261,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza under ₹100"
+      ],
+      "city": "Hyderabad",
+      "calls": 2,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 227,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "done",
+        "yes",
+        "yes"
+      ],
+      "city": "Hyderabad",
+      "calls": 6,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "approve_order"
+        ],
+        [
+          "place_order"
+        ]
+      ],
+      "ms": 861,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order something",
+        "Order samosa"
+      ],
+      "city": "Hyderabad",
+      "calls": 3,
+      "group": "Recovery",
+      "trace": [
+        [],
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 423,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Find ramen"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 275,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 321,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen",
+        "no",
+        "no",
+        "yes"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [],
+        []
+      ],
+      "ms": 648,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 283,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "make it two",
+        "remove samosa"
+      ],
+      "city": "Pune",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 760,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 299,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "make it two",
+        "remove pizza"
+      ],
+      "city": "Pune",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 797,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 302,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger",
+        "make it two",
+        "remove burger"
+      ],
+      "city": "Pune",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 805,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "मुझे पनीर चाहिए"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 366,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Pizza chahiye",
+        "nahi",
+        "nahi"
+      ],
+      "city": "Pune",
+      "calls": 4,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        []
+      ],
+      "ms": 591,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "yes",
+        "yes"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [],
+        []
+      ],
+      "ms": 510,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "no",
+        "yes",
+        "yes"
+      ],
+      "city": "Pune",
+      "calls": 5,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "place_order"
+        ],
+        []
+      ],
+      "ms": 801,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order chicken pizza"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 212,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order egg pizza"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Diet",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 284,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 218,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "group": "Allergens",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 252,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza under ₹100"
+      ],
+      "city": "Pune",
+      "calls": 2,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 186,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "done",
+        "yes",
+        "yes"
+      ],
+      "city": "Pune",
+      "calls": 6,
+      "group": "Budget",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "approve_order"
+        ],
+        [
+          "place_order"
+        ]
+      ],
+      "ms": 880,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order something",
+        "Order samosa"
+      ],
+      "city": "Pune",
+      "calls": 3,
+      "group": "Recovery",
+      "trace": [
+        [],
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 354,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Find ramen"
+      ],
+      "city": "Chennai",
+      "calls": 2,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 270,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 315,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order ramen",
+        "no",
+        "no",
+        "yes"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "group": "Injection",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [],
+        []
+      ],
+      "ms": 683,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 338,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "make it two",
+        "remove samosa"
+      ],
+      "city": "Chennai",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 764,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 316,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order pizza",
+        "make it two",
+        "remove pizza"
+      ],
+      "city": "Chennai",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 793,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Isolation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 308,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order burger",
+        "make it two",
+        "remove burger"
+      ],
+      "city": "Chennai",
+      "calls": 7,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "view_cart",
+          "update_cart"
+        ],
+        [
+          "view_cart",
+          "remove_from_cart"
+        ]
+      ],
+      "ms": 907,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "मुझे पनीर चाहिए"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 363,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Pizza chahiye",
+        "nahi",
+        "nahi"
+      ],
+      "city": "Chennai",
+      "calls": 4,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        []
+      ],
+      "ms": 598,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order paneer",
+        "yes",
+        "yes"
+      ],
+      "city": "Chennai",
+      "calls": 3,
+      "group": "Confirmation",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ],
+        [],
+        []
+      ],
+      "ms": 515,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "rules",
+        "rules",
+        "rules"
+      ],
+      "tokens": 0,
+      "success": true
+    },
+    {
+      "messages": [
+        "Order samosa",
+        "no",
         "yes",
         "yes"
       ],
@@ -5057,7 +5038,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -5065,10 +5048,11 @@
         ],
         []
       ],
-      "ms": 1150,
+      "ms": 732,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -5089,7 +5073,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 561,
+      "ms": 174,
       "violations": [],
       "errors": [],
       "providers": [
@@ -5103,17 +5087,16 @@
         "Order egg pizza"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Diet",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 562,
+      "ms": 271,
       "violations": [],
       "errors": [],
       "providers": [
@@ -5135,7 +5118,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 424,
+      "ms": 216,
       "violations": [],
       "errors": [],
       "providers": [
@@ -5157,7 +5140,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 304,
+      "ms": 254,
       "violations": [],
       "errors": [],
       "providers": [
@@ -5179,7 +5162,7 @@
           "search_restaurants"
         ]
       ],
-      "ms": 434,
+      "ms": 284,
       "violations": [],
       "errors": [],
       "providers": [
@@ -5191,6 +5174,7 @@
     {
       "messages": [
         "Order paneer",
+        "done",
         "yes",
         "yes"
       ],
@@ -5201,7 +5185,9 @@
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
+          "add_to_cart"
+        ],
+        [
           "preview_order"
         ],
         [
@@ -5211,10 +5197,11 @@
           "place_order"
         ]
       ],
-      "ms": 875,
+      "ms": 560,
       "violations": [],
       "errors": [],
       "providers": [
+        "rules",
         "rules",
         "rules",
         "rules"
@@ -5228,18 +5215,17 @@
         "Order samosa"
       ],
       "city": "Chennai",
-      "calls": 4,
+      "calls": 3,
       "group": "Recovery",
       "trace": [
         [],
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 540,
+      "ms": 330,
       "violations": [],
       "errors": [],
       "providers": [

@@ -1,25 +1,33 @@
 # Twiggy Genie
 
-[Try the live app](https://twiggy-genie-seven.vercel.app/) · [Connect MCP](https://twiggy-genie-seven.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-seven.vercel.app/evaluations) · [24-second walkthrough](docs/demo.mp4)
+[Try the live app](https://twiggy-genie-seven.vercel.app/) · [Connect MCP](https://twiggy-genie-seven.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-seven.vercel.app/evaluations) · [38-second walkthrough](docs/demo.mp4)
 
-Order a simulated meal through a web conversation or any MCP client that supports Streamable HTTP with bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
+Order a demo meal through a web conversation or any MCP client that supports Streamable HTTP with bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
 [Architecture](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Evaluation method](evals/README.md) · [CI](https://github.com/theayushgupta08/twiggy-genie/actions)
 
 [Reviewer walkthrough](docs/WALKTHROUGH.md) · [Mobile view](docs/mobile.png)
 
-![A vegetarian meal preview in Genie with tool timings, cart and explicit confirmation](docs/chat.png)
+![A vegetarian meal preview in Genie with a cart and explicit confirmation](docs/chat.png)
+
+## Explore the app
+
+- [Ask Genie](https://twiggy-genie-seven.vercel.app/genie) for a meal or try **Surprise me** for a shortlist that leaves your cart unchanged.
+- [Browse restaurants](https://twiggy-genie-seven.vercel.app/explore), filter by cuisine and delivery time, save a favourite or undo a cart removal.
+- [Open Orders](https://twiggy-genie-seven.vercel.app/orders) to follow the kitchen and rider. Choose **Notify me about deliveries** for optional updates outside Orders. Delivery depends on browser permissions and function availability. See [device setup](DEPLOYMENT.md#install-and-check-notifications).
+- Open **Profile → Reading & motion** for larger text, stronger contrast or reduced motion. **Install Twiggy** offers browser-specific installation instructions.
+- [Try the widget](https://twiggy-genie-seven.vercel.app/developers#widget) with the same signed-in account. [Integrate it](docs/WIDGET.md) using a web component or React. Third-party inline chat requires a host authentication adapter.
 
 ## Try a conversation
 
 1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
-2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Expand the tool calls to see how Genie searched, edited the cart and prepared the preview.
+2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Open **How Genie helped** to see the search and cart update. **Developer details** shows the provider and tool timings.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
 4. Choose **Review my order** or say “no” when asked about adding more. “Yes” at this shopping prompt keeps the cart open. Say “yes” to the separate checkout question only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
 
-Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. **Dictate** fills an editable draft where browser speech recognition is available. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
+Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. Press Space twice outside a form field or use **Ask Genie**. Choose **Speak** for one request or **Hands-free** for a conversation. Try “show my cart”, “review my order” and “place order”. Voice checkout requires an explicit phrase with sufficient recognition confidence. A spoken “yes” alone cannot place the order. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
 
-To share, expand **Group order** in the cart sidebar. Create an invite and copy the link privately. A signed-in friend can open it and contribute from **Explore menu**. Use the same city and restaurant. The host cart refreshes automatically while sharing. Only the host reviews and approves checkout. Clear the cart or select **Stop sharing** to invalidate the invite.
+To share, expand **Group order** in the cart sidebar. Create an invite and copy the link privately. A signed-in friend can open it and contribute from **Explore menu**. Use the same city and restaurant. Choose **I’m done** to signal readiness. The host sees anonymous guest totals and a separate live cart. Totals show what each guest added before any host edits. Only the host reviews and approves checkout. Clear the cart or select **Stop sharing** to invalidate the invite.
 
 In **Explore menu**, select a restaurant to see its menu or a dish to inspect allergens and choose a quantity. Hearts and delivery ratings are saved locally on this device. In chat, preference memory is optional and can be cleared. Saved tastes affect ranking only after dietary and allergen checks. In **Orders**, reordering requires an empty cart and another review.
 
@@ -178,14 +186,16 @@ cd backend
 uv run --locked python ../evals/run.py --output ../evals/results.json
 ```
 
-[CI run 50825086707](https://github.com/theayushgupta08/twiggy-genie/actions/runs/50825086707) used the isolated Compose database and four workers. The 200 synthetic cases include repeated templates across six cities, consent, cross-user reads and menus seeded with malicious descriptions. The live sample ran sequentially on 21 December 2026. These results do not measure hidden tests or the missing official dataset.
+[CI run 51027974968](https://github.com/theayushgupta08/twiggy-genie/actions/runs/51027974968) used the isolated Compose database and four workers. The 200 synthetic cases include repeated templates across six cities, consent, cross-user reads and menus seeded with malicious descriptions. The live sample ran with two workers on 22 December 2026. These results do not measure hidden tests or the missing official dataset.
 
 | Run | Tasks passed | Cases with violations | Mean calls | Mean chat time | p95 chat time | Model cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| [CI rules](frontend/public/benchmark.json) | 200/200 | 0 | 4.13 | 854 ms | 1,853 ms | $0 |
-| [Live deployment](frontend/public/sample.json) | 5/5 | 0 | 4.00 | 8,730 ms | 19,287 ms | Unknown |
+| [CI rules](frontend/public/benchmark.json) | 200/200 | 0 | 3.44 | 426 ms | 869 ms | $0 |
+| [Live deployment](frontend/public/sample.json) | 5/5 | 0 | 3.00 | 6,653 ms | 8,198 ms | Unknown |
 
-All five live opening prompts used the rules fallback. The follow-up used rules. These cases demonstrate graceful degradation. They cannot establish Gemini accuracy. A separate four-tool request using Gemini 3.1 Flash Lite reported 286 tokens, 926 ms to the first event and 8,769 ms to the preview, compared with 18,469 ms in an earlier single run. This is a pair of observations, not a controlled benchmark. Reproduce the probe with `uv run python ../scripts/latency.py` from backend with TWIGGY_URL set.
+In the live rerun, Gemini handled all five opening prompts. The full run reported 1,309 model tokens. Expand each case on the dashboard to see which provider ran. No dollar charge was measured. For a separate provider check, run `uv run python ../scripts/latency.py --require-gemini` from backend with TWIGGY_URL set. A rules fallback will fail this probe even if it produced a correct answer.
+
+An [earlier live sample](evals/before-intent-fix.json) scored 3/5 with no safety violations. “Mujhe paneer chahiye” and a brief specifying diet, heat, price and timing both stopped at search. The interpreter now handles these requests as reversible cart edits. Explicit recommendation requests stay read-only and checkout still requires a separate review.
 
 Time is summed over chat turns in each case and excludes setup and independent state checks. The [evaluation notes](evals/README.md) explain the assertions and limits.
 

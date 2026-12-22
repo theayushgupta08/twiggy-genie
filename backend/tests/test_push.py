@@ -53,3 +53,74 @@ def test_active_view_suppresses_push(monkeypatch):
     for deadline in [push.time.time() + 10, 0]:
         push.send("user", "device", {"watching": deadline}, pem, "test", "ACCEPTED")
     assert len(delivered) == 1 and "ACCEPTED" in delivered[0]
+
+
+def test_notification_is_encrypted_before_network(monkeypatch):
+    import base64
+    import secrets
+    import requests
+    from uuid import uuid4
+    from cryptography.hazmat.primitives import serialization
+
+    def encode(data):
+        return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+    recipient = push.Vapid()
+    recipient.generate_keys()
+    server = push.Vapid()
+    server.generate_keys()
+    key = recipient.public_key.public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+    )
+    subscription = {
+        "endpoint": "https://fcm.googleapis.com/fcm/send/test",
+        "keys": {"p256dh": encode(key), "auth": encode(secrets.token_bytes(16))},
+    }
+    requests_sent = []
+
+    def send(self, *args, **kwargs):
+        requests_sent.append(kwargs)
+        response = requests.Response()
+        response.status_code = 201
+        return response
+
+    monkeypatch.setattr(requests.Session, "post", send)
+    oid = uuid4()
+    push.send(
+        "demo", "digest", subscription, server.private_pem().decode(), oid, "PREPARING"
+    )
+    assert len(requests_sent) == 1
+    request = requests_sent[0]
+    assert request["allow_redirects"] is False
+    assert (
+        request["data"]
+        and b"PREPARING" not in request["data"]
+        and str(oid).encode() not in request["data"]
+    )
+    assert "authorization" in {k.lower() for k in request["headers"]}
+
+
+def test_background_transitions(monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from app import orders
+
+    user = SimpleNamespace(id=uuid4())
+    states = iter(
+        ["PLACED", "PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
+    )
+    sent = []
+
+    async def immediately(seconds):
+        pass
+
+    monkeypatch.setattr(push.asyncio, "sleep", immediately)
+    monkeypatch.setattr(push, "begin", lambda *args: True)
+    monkeypatch.setattr(push, "recipients", lambda uid: ("key", {"one": {}}))
+    monkeypatch.setattr(push, "send", lambda *args: sent.append(args[-1]))
+    monkeypatch.setattr(
+        orders, "read_order", lambda *args: SimpleNamespace(status=next(states))
+    )
+    asyncio.run(push.follow(user, uuid4()))
+    assert sent == list(orders.STAGES[1:])

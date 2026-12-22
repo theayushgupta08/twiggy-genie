@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Route
 
-from . import cart, catalogue, identity, orders, review, safety
+from . import cart, catalogue, identity, orders, push, review, safety
 
 
 class Empty(BaseModel):
@@ -219,6 +219,9 @@ async def call_tool(name, arguments):
     try:
         params = tool.inputs.model_validate(arguments)
         result = await run_in_threadpool(tool.run, user, params)
+        if name in {"place_order", "cancel_order"}:
+            state = server.request_context.request.state
+            state.delivery = (result.order_id, name == "cancel_order")
         return tool.output.model_validate(result).model_dump(mode="json")
     except HTTPException as exc:
         raise ValueError(exc.detail) from None
@@ -279,12 +282,18 @@ class Endpoint:
         request.state.principal = await run_in_threadpool(identity.current, request)
         manager = getattr(request.app.state, "manager", None)
         if manager is not None:
-            return await manager.handle_request(scope, receive, send)
-        # Some ASGI function hosts skip lifespan. Never share a temporary
-        # manager across requests or event loops.
-        manager = create_manager()
-        async with manager.run():
             await manager.handle_request(scope, receive, send)
+        else:
+            # Some ASGI function hosts skip lifespan. Never share a temporary
+            # manager across requests or event loops.
+            manager = create_manager()
+            async with manager.run():
+                await manager.handle_request(scope, receive, send)
+        # An in-process call has no network response boundary. The outer
+        # chat stream owns its background work after the final event.
+        delivery = getattr(request.state, "delivery", None)
+        if delivery and not scope.get("twiggy.embedded"):
+            await push.follow(request.state.principal, *delivery)
 
 
 route = Route("/mcp", Endpoint(), methods=["GET", "POST", "DELETE"])

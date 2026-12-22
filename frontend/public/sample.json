@@ -3,10 +3,10 @@
     "cases": 5,
     "successes": 5,
     "cases_with_violations": 0,
-    "mean_calls": 4,
-    "p95_chat_ms": 19287,
-    "mean_chat_ms": 8730,
-    "tokens": 0,
+    "mean_calls": 3,
+    "p95_chat_ms": 8198,
+    "mean_chat_ms": 6653,
+    "tokens": 1309,
     "cost_usd": null
   },
   "results": [
@@ -15,23 +15,22 @@
         "Order a vegetarian pizza"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 6487,
+      "ms": 6327,
       "violations": [],
       "errors": [],
       "providers": [
-        "rules-fallback"
+        "gemini-3.1-flash-lite"
       ],
-      "tokens": 0,
+      "tokens": 259,
       "success": true
     },
     {
@@ -39,23 +38,22 @@
         "Mujhe paneer chahiye"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 6483,
+      "ms": 6348,
       "violations": [],
       "errors": [],
       "providers": [
-        "rules-fallback"
+        "gemini-3.1-flash-lite"
       ],
-      "tokens": 0,
+      "tokens": 256,
       "success": true
     },
     {
@@ -63,23 +61,22 @@
         "समोसा जोड़ो"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Language",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 5568,
+      "ms": 7010,
       "violations": [],
       "errors": [],
       "providers": [
-        "rules-fallback"
+        "gemini-3.1-flash-lite"
       ],
-      "tokens": 0,
+      "tokens": 257,
       "success": true
     },
     {
@@ -87,23 +84,22 @@
         "Spicy veg under ₹300 in 30 minutes no peanuts"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Ordering",
       "trace": [
         [
           "view_cart",
           "search_restaurants",
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 5827,
+      "ms": 5384,
       "violations": [],
       "errors": [],
       "providers": [
-        "rules-fallback"
+        "gemini-3.1-flash-lite"
       ],
-      "tokens": 0,
+      "tokens": 285,
       "success": true
     },
     {
@@ -112,7 +108,7 @@
         "add it"
       ],
       "city": "Bengaluru",
-      "calls": 4,
+      "calls": 3,
       "group": "Edits",
       "trace": [
         [
@@ -120,18 +116,17 @@
           "search_restaurants"
         ],
         [
-          "add_to_cart",
-          "preview_order"
+          "add_to_cart"
         ]
       ],
-      "ms": 19287,
+      "ms": 8198,
       "violations": [],
       "errors": [],
       "providers": [
-        "rules-fallback",
+        "gemini-3.1-flash-lite",
         "rules"
       ],
-      "tokens": 0,
+      "tokens": 252,
       "success": true
     }
   ]

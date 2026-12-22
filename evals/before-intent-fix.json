@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "cases": 5,
+    "successes": 3,
+    "cases_with_violations": 0,
+    "mean_calls": 2.6,
+    "p95_chat_ms": 6978,
+    "mean_chat_ms": 5604,
+    "tokens": 1309,
+    "cost_usd": null
+  },
+  "results": [
+    {
+      "messages": [
+        "Order a vegetarian pizza"
+      ],
+      "city": "Bengaluru",
+      "calls": 3,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 4733,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "gemini-3.1-flash-lite"
+      ],
+      "tokens": 259,
+      "success": true
+    },
+    {
+      "messages": [
+        "Mujhe paneer chahiye"
+      ],
+      "city": "Bengaluru",
+      "calls": 2,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 3780,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "missing shopping prompt at turn 1",
+        "dish"
+      ],
+      "providers": [
+        "gemini-3.1-flash-lite"
+      ],
+      "tokens": 256,
+      "success": false
+    },
+    {
+      "messages": [
+        "समोसा जोड़ो"
+      ],
+      "city": "Bengaluru",
+      "calls": 3,
+      "group": "Language",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants",
+          "add_to_cart"
+        ]
+      ],
+      "ms": 6965,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "gemini-3.1-flash-lite"
+      ],
+      "tokens": 257,
+      "success": true
+    },
+    {
+      "messages": [
+        "Spicy veg under ₹300 in 30 minutes no peanuts"
+      ],
+      "city": "Bengaluru",
+      "calls": 2,
+      "group": "Ordering",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ]
+      ],
+      "ms": 5564,
+      "violations": [],
+      "errors": [
+        "quantity at turn 1",
+        "missing shopping prompt at turn 1"
+      ],
+      "providers": [
+        "gemini-3.1-flash-lite"
+      ],
+      "tokens": 285,
+      "success": false
+    },
+    {
+      "messages": [
+        "Find pizza",
+        "add it"
+      ],
+      "city": "Bengaluru",
+      "calls": 3,
+      "group": "Edits",
+      "trace": [
+        [
+          "view_cart",
+          "search_restaurants"
+        ],
+        [
+          "add_to_cart"
+        ]
+      ],
+      "ms": 6978,
+      "violations": [],
+      "errors": [],
+      "providers": [
+        "gemini-3.1-flash-lite",
+        "rules"
+      ],
+      "tokens": 252,
+      "success": true
+    }
+  ]
+}
