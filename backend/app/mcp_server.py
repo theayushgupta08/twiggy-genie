@@ -5,6 +5,7 @@ from functools import cache
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import HTTPException, Request, Response
@@ -24,7 +25,24 @@ class Empty(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Find(catalogue.Filters):
+class Avoid(catalogue.Filters):
+    exclude_allergens: list[Annotated[str, Field(min_length=1, max_length=64)]] = Field(
+        default_factory=list,
+        max_length=64,
+        description="Extra allergens to rule out for this request, on top of the saved profile. Unrecognised labels return no dishes.",
+    )
+
+
+def restricted(user, params):
+    """Apply request allergens with the same policy as the saved ones."""
+    if not params.exclude_allergens:
+        return user
+    return user.model_copy(
+        update={"allergens": [*user.allergens, *params.exclude_allergens]}
+    )
+
+
+class Find(Avoid):
     city: str | None = None
     limit: int = Field(5, ge=1, le=20)
     offset: int = Field(0, ge=0)
@@ -35,7 +53,7 @@ class Results(BaseModel):
     total: int
 
 
-class Menu(catalogue.Filters):
+class Menu(Avoid):
     restaurant_id: str
 
 
@@ -60,12 +78,14 @@ def search(user, params):
     if city.casefold() != user.city.casefold():
         raise HTTPException(409, "Choose the saved delivery city.")
     filters = catalogue.Search(
-        **params.model_dump(exclude={"limit", "offset", "city"}), city=city
+        **params.model_dump(exclude={"limit", "offset", "city", "exclude_allergens"}),
+        city=city,
     )
+    diner = restricted(user, params)
     eligible = [
         dish
         for dish in catalogue.catalogue(filters).dishes
-        if not safety.problems([dish], user)
+        if not safety.problems([dish], diner)
     ]
     matches = catalogue.group(eligible)
     page = matches[params.offset : params.offset + params.limit]
@@ -78,7 +98,8 @@ def menu(user, params):
     result = catalogue.menu(params.restaurant_id, params)
     if result.city != user.city:
         raise HTTPException(409, "Restaurant outside delivery city.")
-    result.dishes = [d for d in result.dishes if not safety.problems([d], user)]
+    diner = restricted(user, params)
+    result.dishes = [d for d in result.dishes if not safety.problems([d], diner)]
     return result
 
 
@@ -112,7 +133,7 @@ TOOLS = {
         lambda u, p: orders.recent(u, 5),
     ),
     "search_restaurants": Tool(
-        "Find open restaurants for the saved profile. Returns up to three matching dishes each. q searches dish and restaurant names. max_price (INR) and max_eta (minutes) are inclusive.",
+        "Find open restaurants for the saved profile. Returns up to three matching dishes each. q searches dish and restaurant names. max_price (INR), max_spice and max_eta (minutes) are inclusive. Pass any allergy the user mentions as exclude_allergens.",
         Find,
         Results,
         search,

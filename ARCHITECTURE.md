@@ -81,6 +81,16 @@ When a request lacks a dish or usable constraints, Genie asks one question. A ca
 
 A profile-scoped conversation stores messages, timings, tool names and server-side state. A 90-second lease serializes turns per conversation. Browser history omits private state. The chat response emits the conversation ID, completed tool events, answer lines and a saved final turn. This is application-level streaming. The model extracts fields rather than generating prose token by token. If a connection drops during checkout, consult order history before retrying.
 
+## Restrictions stated in chat
+
+A saved profile is enforced by the commerce layer. A restriction that exists only in the conversation needs its own path. `restrictions.py` extracts allergies, diets and rejected dishes. Genie stores them in the conversation before choosing an action, so a message that only says “I’m allergic to milk” still counts. They survive a cleared cart and a placed order.
+
+They are applied three times: as `exclude_allergens` in the MCP search, on the returned dishes, and on the whole cart at review. The first keeps enough results, since search returns three dishes per restaurant. The last covers a dish added before the restriction was mentioned. An unlabelled allergen fails closed.
+
+This protects one conversation. Checkout from the cart page or another client follows only the saved profile, so Genie suggests saving the restriction there.
+
+Rules read limits and restrictions even when Gemini is configured. The model can add an interpretation but cannot remove a limit the rules found. The trade-off is a bounded vocabulary: unusual phrasing may lead to a question. Consent uses a fixed word list and never the model.
+
 ## Live status and shared carts
 
 The browser opens an EventSource on an owned order. The API reads an initial snapshot before sending headers, checks the clock every two seconds with short database connections, and closes on delivery or cancellation. Short streams reconnect automatically for active orders. A reconnect receives the current state, so no worker has to stay alive for the entire delivery.

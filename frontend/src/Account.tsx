@@ -397,12 +397,8 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                   </p>
                 )}
                 {!reset && (
-                  <label>
-                    <input
-                      style={{ width: "auto", marginRight: 10 }}
-                      type="checkbox"
-                      name="remember"
-                    />
+                  <label className="inlineCheck">
+                    <input type="checkbox" name="remember" />
                     Remember me for 7 days
                   </label>
                 )}

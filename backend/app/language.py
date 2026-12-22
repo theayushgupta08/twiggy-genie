@@ -29,10 +29,28 @@ PROMPTS = {
         "Koi pichhla order nahi mila.",
     ),
     "Which cart item should I change?": ("कार्ट में क्या बदलूँ?", "Cart mein kya badloon?"),
-    "There is no active preview. What would you like to order?": (
-        "अभी कोई ऑर्डर तैयार नहीं है। क्या लेंगे?",
-        "Abhi koi order taiyaar nahi hai. Kya lenge?",
+    "There is no active preview. Name a dish, or say “review my order” to check out.": (
+        "अभी कोई ऑर्डर तैयार नहीं है। डिश बताएँ या चेकआउट के लिए “बस” कहें।",
+        "Abhi koi order taiyaar nahi hai. Dish batayein, ya checkout ke liye “bas” boliye.",
     ),
+    "No matching dish fits your request. The closest I found:": (
+        "वह डिश नहीं मिली। सबसे करीबी विकल्प:",
+        "Wo dish nahi mili. Sabse kareeb option:",
+    ),
+    "You have no active order to cancel. To empty your cart, say “clear cart”.": (
+        "रद्द करने के लिए कोई चालू ऑर्डर नहीं है। कार्ट खाली करने के लिए “कार्ट खाली” कहें।",
+        "Cancel karne ke liye koi active order nahi hai. Cart khaali karne ke liye “clear cart” boliye.",
+    ),
+    "Order cancelled": ("ऑर्डर रद्द हो गया", "Order cancel ho gaya"),
+    "Nothing will be delivered.": (
+        "कुछ डिलीवर नहीं होगा।",
+        "Kuch deliver nahi hoga.",
+    ),
+    "The kitchen has already started, so this order can't be cancelled.": (
+        "रसोई में तैयारी शुरू हो चुकी है, इसलिए यह ऑर्डर रद्द नहीं हो सकता।",
+        "Kitchen shuru kar chuka hai, isliye ye order cancel nahi ho sakta.",
+    ),
+    "Should I place this order?": ("क्या यह ऑर्डर कर दूँ?", "Kya ye order kar doon?"),
     "Place this order?": ("यह ऑर्डर करें?", "Order karein?"),
     "Would you like to add anything else?": (
         "और कुछ जोड़ना है?",

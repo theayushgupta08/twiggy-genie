@@ -443,6 +443,8 @@ export function useBasket(
     busy,
     setSharing,
     refresh: () => request(),
+    change: (item: string, quantity: number) =>
+      quantity < 1 ? request("DELETE", item) : request("PATCH", item, quantity),
     open,
     panel,
     button: (

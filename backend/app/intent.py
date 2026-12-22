@@ -8,6 +8,8 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, Field
 
+from . import restrictions, safety
+
 
 class Intent(BaseModel):
     action: Literal[
@@ -22,6 +24,9 @@ class Intent(BaseModel):
         "usual",
         "remove",
         "clear",
+        "cancel",
+        "browse",
+        "note",
     ] = "ask"
     query: str = Field("", max_length=90)
     cuisine: str = ""
@@ -34,6 +39,12 @@ class Intent(BaseModel):
     veg: bool = False
     jain: bool = False
     exclude: list[str] = Field(default_factory=list)
+    # Dish words the person rejected, and ingredients the menu cannot verify.
+    avoid: list[str] = Field(default_factory=list)
+    unlabelled: list[str] = Field(default_factory=list)
+    diet: Literal["", "veg", "jain", "vegan"] = ""
+    # A relative quantity edit such as "one more".
+    delta: int = Field(0, ge=-98, le=98)
 
 
 WORDS = {
@@ -51,7 +62,7 @@ WORDS = {
             "thali",
             "salad",
             "khichdi",
-            "noodles",
+            "noodle",
             "brownie",
             "jamun",
             "rasmalai",
@@ -67,6 +78,32 @@ WORDS = {
             "puri",
             "bhaji",
             "kadai",
+            "curry",
+            "masala",
+            "butter",
+            "roll",
+            "upma",
+            "chaat",
+            "quinoa",
+            "gulab",
+            "schezwan",
+            "hakka",
+            "bhature",
+            "pav",
+            "lemon",
+            "jeera",
+            "makhani",
+            "mysore",
+            # Common requests that this menu does not carry. Recognising them
+            # lets Genie say so instead of asking the same question again.
+            "naan",
+            "roti",
+            "lassi",
+            "momo",
+            "sushi",
+            "pasta",
+            "sandwich",
+            "shawarma",
         )
     },
     "paneer": "paneer",
@@ -81,6 +118,18 @@ WORDS = {
     "burger": "burger",
     "chicken": "chicken",
     "चिकन": "chicken",
+    "बिरयानी": "biryani",
+    "डोसा": "dosa",
+    "डोसे": "dosa",
+    "इडली": "idli",
+    "दाल": "dal",
+    "पराठा": "paratha",
+    "पराठे": "paratha",
+    "थाली": "thali",
+    "नूडल्स": "noodle",
+    "मटन": "mutton",
+    "मछली": "fish",
+    "झींगा": "prawn",
     "egg": "egg",
     "tofu": "tofu",
     "corn": "corn",
@@ -92,14 +141,66 @@ WORDS = {
 }
 
 
+NUMBERS = {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "ek": 1,
+    "do": 2,
+    "teen": 3,
+    "एक": 1,
+    "दो": 2,
+    "तीन": 3,
+    "चार": 4,
+}
+# "do" is also an English verb, so only the unambiguous words join general patterns.
+COUNT = r"\d{1,2}|" + "|".join(n for n in NUMBERS if n not in {"do", "ek"})
+MINUTES = r"min|मिनट"
+HOURS = r"hours?|hrs?|ghant|घंट"
+
+
+def count(text):
+    return NUMBERS.get(text) or (int(text) if text.isdigit() else 1)
+
+
+def normalise(message):
+    """Rewrite spoken amounts as digits so one set of patterns reads them all."""
+    s = message.casefold().replace("’", "'")
+    s = re.sub(r"(?<=\d),(?=\d)", "", s)
+    s = re.sub(r"\b(\d+(?:\.\d+)?)\s?k\b", lambda m: str(int(float(m[1]) * 1000)), s)
+    s = re.sub(
+        r"\b(one|two|three|four|five|six|seven|eight|nine)\s+(hundred|thousand)\b",
+        lambda m: str(NUMBERS[m[1]] * (100 if m[2] == "hundred" else 1000)),
+        s,
+    )
+    s = re.sub(
+        r"\bhalf an hour\b|\bhalf hour\b|\baadh[ae] ghant[ae]\b|आध[ाे] घंट[ाे]",
+        "30 min",
+        s,
+    )
+    s = re.sub(r"\b(?:an|one|ek) (?:hour|ghant[ae])\b|एक घंट[ाे]", "60 min", s)
+    return re.sub(rf"\b(\d+)\s*(?:{HOURS})\w*", lambda m: f"{int(m[1]) * 60} min", s)
+
+
 def parse(message):
-    s = message.casefold().replace(",", "")
+    normal = normalise(message)
+    s = normal.replace(",", "")
     i = Intent()
 
     def has(pattern):
         return re.search(pattern, s)
 
-    venue = has(r"\bfrom\s+([a-z][a-z &'-]{1,62} \d{1,3})\b")
+    venue = has(
+        r"\b(?:from|at|of)\s+((?:(?!(?:under|below|within|least|most|less|max|rs|in|for|with|and)\b)"
+        r"[a-z][a-z&'-]*\s+){1,5}\d{1,3})\b(?!\s*(?:min|rs|rupees))"
+    )
     food = s.replace(venue[0], "") if venue else s
     for term, query in WORDS.items():
         if re.search(r"(?<![a-z])" + term + r"s?(?![a-z])", food):
@@ -120,18 +221,49 @@ def parse(message):
     ):
         if c.casefold() in s:
             i.cuisine = c
-    money = has(
-        r"(under|below|less than|up to|upto|budget|within|₹|rs\.?|maximum|max)\s*(?:₹|rs\.?)?\s*(\d+)(?!\d|\s*(?:min|मिनट))"
-    ) or has(r"()(\d+)\s*(?:rupees|rs|रुपये|रुपए)")
-    if money:
+    i.avoid, i.unlabelled = restrictions.avoided(normal, WORDS)
+    if i.avoid:
+        i.terms = [t for t in i.terms if t not in i.avoid]
+        i.query = i.terms[0] if i.terms else ""
+    # Amounts are limits. A phrase that is missed here is a limit that is ignored.
+    timed = rf"(?!\d|\s*(?:{MINUTES}))"
+    money = (
+        has(
+            r"(under|below|less than|not more than|no more than|not over|up ?to|at most|budget|within|₹|rs\.?|maximum|max)"
+            rf"\s*(?:is|of|to)?\s*(?:₹|rs\.?|inr)?\s*(\d+){timed}"
+        )
+        or has(
+            r"()\bbetween\s*(?:₹|rs\.?)?\s*\d+\s*(?:and|to|-)\s*(?:₹|rs\.?)?\s*(\d+)"
+        )
+        or has(r"()(\d+)\s*(?:rupees|rupaye|rupay|rs|bucks|रुपये|रुपए|budget)")
+        or has(
+            r"()(\d{2,})\s*(?:ke andar|ke under|tak\b|or less|max\b|के अंदर|के अन्दर|तक)"
+        )
+    )
+    below = has(r"(\d{2,})\s*(?:rs|rupees|rupaye|रुपये|रुपए)?\s*(?:se kam|से कम)")
+    if below:
+        i.budget = max(0, int(below[1]) - 1)
+    elif money:
         i.budget = int(money[2]) - int(money[1] in {"under", "below", "less than"})
-    eta = has(r"(\d+)\s*(?:min|मिनट)")
+    eta = has(rf"(\d+)\s*(?:{MINUTES})")
     if eta:
         i.eta = int(eta[1])
-    i.mild = bool(has("less spicy|mild|not spicy|kam (?:spicy|teekha)|कम तीख"))
+    i.mild = bool(
+        has(
+            r"less spic|\bmild|\b(?:no|not|non|nothing|without|isn't|avoid)[ -](?:(?:too|very|so|that|anything|any) )*spic"
+            r"|\b(?:don't|do not) (?:\w+ ){1,3}(?:\w+ )?spic|kam (?:spicy|teekha|tikha)|(?:spicy|teekha|tikha|mirchi) (?:nahi|mat)"
+            r"|कम तीख|तीखा नहीं|बिना मिर्च"
+        )
+        and not has(r"\bnot mild|mild nahi")
+    )
     i.spice = 0 if i.mild else 3 if has("spicy|teekha|tikha|तीख|मसालेदार") else 0
     i.veg = bool(has(r"\bveg(?:etarian|gie)?\b|शाकाहारी") and not has(r"non[ -]?veg"))
     i.jain = bool(has("jain|जैन"))
+    i.diet = restrictions.diet(message)
+    if has(r"\bvegan\b"):
+        # Vegan is stricter than the menu's veg flag. Rule out listed animal products.
+        i.veg = True
+        i.exclude += ["milk", "egg"]
     for label in (
         "shellfish",
         "tree nut",
@@ -149,41 +281,94 @@ def parse(message):
         "gluten",
         "मूंगफली",
         "moongfali",
+        "lactose",
+        "cheese",
+        "doodh",
+        "दूध",
+        "kaju",
+        "काजू",
+        "anda",
+        "अंडा",
+        "अंडे",
     ):
         if re.search(r"(?<![a-z])" + label + r"s?(?![a-z])", s) and has(
-            "without|no |avoid|allerg|free|बिना|नहीं|bina|nahi|mat "
+            r"without|\bno |avoid|allerg|एलर्जी|intoleran|\bfree\b|बिना|नहीं|bina|nahi|\bmat\b|skip|\b(?:don't|do not|not) (?:want|like|eat)"
         ):
             i.exclude.append(label)
             if label in i.terms:
                 i.terms.remove(label)
             if label == i.query:
                 i.query = ""
-    qty = has(
-        r"(?:make (?:it|that)|quantity|add|order|set to)\s+(\d+|one|two|three|four)\b(?!\s*(?:min|rupees|rs))"
-    ) or has(r"\b(two|three|four|दो|तीन)\s+(?:pizza|samosa|burger|paneer|समोस|पनीर)")
-    if not qty:
-        qty = has(r"\bfor (two|three|four)\b")
-    if qty:
-        i.quantity = {"one": 1, "two": 2, "three": 3, "four": 4, "दो": 2, "तीन": 3}.get(
-            qty[1], int(qty[1]) if qty[1].isdigit() else 1
+    i.exclude += [a for a in restrictions.allergens(normal) if a not in i.exclude]
+    limit = int(money[2]) if money else None
+    qty = (
+        has(
+            rf"(?:make (?:it|that)|quantity(?: to)?|add|order|set to)\s+({COUNT})\b(?!\s*(?:min|rupees|rs|more|less))"
         )
+        or has(
+            rf"\b(?:change|increase|reduce|decrease|update|make)\b[^.]*?\bto ({COUNT})\b"
+        )
+        or has(
+            rf"\b({COUNT})\s+(?:plates?\s+(?:of\s+)?)?(?:(?!min|rs|rupee)[a-z]+\s+){{0,2}}?(?:{'|'.join(WORDS)})"
+        )
+        or has(
+            rf"(?:^|\s)({COUNT})\s+(?:{'|'.join(w for w in WORDS if not w.isascii())}|समोस)"
+        )
+        or has(rf"\bfor ({COUNT})\b(?!\s*(?:min|rs|rupee|₹|/-))")
+        or has(rf"\b({COUNT})\s+(?:people|persons|plates?|portions?|log)\b")
+    )
+    if qty and count(qty[1]) != limit and 1 <= count(qty[1]) <= 99:
+        i.quantity = count(qty[1])
+    else:
+        qty = None
+    less = has(
+        rf"\b(?:({COUNT}) less|(?:reduce|decrease)(?: it)?(?: by)? ({COUNT}))\b(?! than)"
+    )
+    if not i.terms and has(
+        r"^\W*(?:please )?(?:(?:add |ek |increase )?.{0,12}(?:one|two|three|ek|another|\d) (?:more|aur)|increase by .+)\W*$"
+    ):
+        by = has(rf"({COUNT})")
+        i.delta = count(by[1]) if by else 1
+    elif not i.terms and less and has(r"^.{0,40}$"):
+        i.delta = -count(less[1] or less[2])
     if venue:
         i.query = venue[1]
-    if has("track|status|कहाँ"):
+    cart = r"(?:my |the |whole |entire )*(?:cart|basket)"
+    if restrictions.is_statement(normal) and not i.terms:
+        i.action = "note"
+    elif has(
+        r"\bcancel\b.*\border|\border\b.*\bcancel|^\W*cancel(?: it| that| this)?\W*$|रद्द|कैंसिल"
+    ):
+        i.action = "cancel"
+    elif has(
+        r"track|status|कहाँ|where(?:'s| is) (?:my |the )?(?:order|food|rider|delivery)|(?:order|khana) (?:kahan|kab)"
+    ):
         i.action = "track"
     elif has("usual|repeat|last order|पिछला"):
         i.action = "usual"
     elif has("swap|replace|instead|बदल"):
         i.action = "swap"
-    elif has("clear cart|empty cart"):
+    elif has(
+        rf"(?:clear|empty|reset|delete|remove) {cart}|(?:remove|delete|clear) (?:everything|all)\b|start over|cart (?:khaali|khali|saaf)|कार्ट (?:खाली|साफ)"
+    ):
         i.action = "clear"
     elif has("remove|delete|हटाओ"):
         i.action = "remove"
-    elif has("make (it|that)|quantity|set to") and qty:
+    elif (
+        i.delta
+        or qty
+        and has(
+            r"make (?:it|that)|quantity|set to|(?:change|increase|reduce|decrease)\b.*\bto "
+        )
+    ):
         i.action = "quantity"
     elif has("preview|checkout|check out"):
         i.action = "preview"
-    elif has("show cart|view cart|my cart|^cart$|my total|^total$"):
+    elif has(
+        r"\b(?:restaurants?|places|outlets)\b.*\b(?:near|open|available|list|deliver)|\b(?:show|list|which|what|find)\b.*\b(?:restaurants?|places|outlets|cuisines)\b"
+    ):
+        i.action = "browse"
+    elif has(r"(?:show|view) (?:my |the )?cart|my cart|^cart$|my total|^total$"):
         i.action = "cart"
     elif (
         i.query
@@ -193,11 +378,20 @@ def parse(message):
         or i.jain
         or i.veg
         or i.budget is not None
+        or i.exclude
+        or i.avoid
+        or i.unlabelled
     ):
+        wanted = has(
+            r"\b(?:order|add|get|want|need|give|buy|bring|send|have|chahiye|chahie|lao|mangao|mangwa\w*|karo)\b|चाहिए|जोड़ो|लाओ|मंगा"
+        )
+        # Without a dish or a request verb, offer choices instead of guessing.
+        named = i.terms or venue or requests_cart(message, i)
+        looking = has(
+            r"suggest|recommend|show|find|options|what|दिखाओ|batao|सुझाओ|\b(?:don't|do not) order"
+        )
         i.action = (
-            "suggest"
-            if has("suggest|recommend|show|find|options|what|दिखाओ|batao|सुझाओ")
-            else "add"
+            "add" if not looking and (named or wanted and not i.avoid) else "suggest"
         )
     return i
 
@@ -302,6 +496,9 @@ async def interpret(message):
         "preview",
         "usual",
         "swap",
+        "cancel",
+        "browse",
+        "note",
     }:
         return local, {"provider": "rules", "tokens": 0}
     model = (
@@ -371,7 +568,7 @@ async def interpret(message):
                 setattr(data, field, getattr(local, field))
         # Generic modifiers belong in structured filters, never in a literal menu search.
         if not local.query and re.fullmatch(
-            r"(?:spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
+            r"(?:light|healthy|heavy|filling|tasty|good|nice|quick|a|for|spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
             data.query.strip().lower(),
         ):
             data.query = ""
@@ -383,7 +580,23 @@ async def interpret(message):
         ):
             data.cuisine = ""
         data.terms = local.terms
-        data.exclude += local.exclude
+        data.avoid, data.unlabelled = local.avoid, local.unlabelled
+        # An unknown exclusion blocks every dish for the rest of the chat. Keep one
+        # from the model only when the person described a reaction to it.
+        reaction = re.search(
+            r"allerg|एलर्जी|intoleran|react|sick|rash", message.casefold()
+        )
+        proposed, data.exclude = data.exclude, list(local.exclude)
+        for name in proposed:
+            if safety.canonical(name) in safety.ALIASES or reaction:
+                data.exclude.append(name)
+            elif not re.search("spic|veg|meat", name.casefold()):
+                data.avoid.append(name.casefold())
+        data.diet = local.diet
+        if local.mild:
+            data.spice = 0
+        if any(word in data.query.casefold() for word in local.avoid):
+            data.query = ""
         if local.action == "suggest":
             data.action = "suggest"
         elif local.action == "add" and requests_cart(message, local):

@@ -63,6 +63,7 @@ jobs:
           cd backend
           uv run --locked python ../scripts/check_mcp.py
           uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json
+          uv run --locked python ../evals/conversations.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

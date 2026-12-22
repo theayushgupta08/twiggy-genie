@@ -1,5 +1,28 @@
 # Release notes
 
+## Conversation audit
+
+Found by using the app as a customer, in rules mode on the v1 menu.
+
+| Before | Now |
+| --- | --- |
+| “I am allergic to milk”, then “order dal” added a dairy dish | Restrictions stated in chat are saved at once and outlive the cart |
+| “I’m allergic to mustard” was ignored | Allergens that the menu does not label block every dish, with an explanation |
+| An allergy stated after adding a dish did not stop checkout | The cart is checked again at review |
+| “I don’t want paneer” added paneer, and “nothing spicy” added a spice 5 dish | Negation is read in English, Hindi and Hinglish |
+| “200 ke andar” added a ₹272 dish. “Half an hour”, “three hundred” and “1k” were lost or misread | More spoken amounts and times are read as limits |
+| “Cancel my order” and “where is my order” were not understood | Both use the existing MCP tools |
+| Typing “place order” at the final step discarded the review | It confirms the order, but never a separate amount approval. “Ok” asks again |
+| “2 masala dosas and 1 idli” found nothing | All dishes come from one restaurant, or Genie says it cannot |
+| A missing dish ended the conversation | Genie offers the closest dishes that pass every limit |
+| Tool calls were two levels deep and the cart panel was read-only | Calls and inputs are visible, and the cart panel is editable |
+| Importing the catalogue during live traffic could deadlock with a cart write | Both lock restaurants before dishes |
+| `/api/eval/token` rejected the supplied profiles because they have no budget | `budget` defaults to ₹500 for evaluators only |
+
+Documentation links pointed to a different Vercel project. They now use the deployment of this repository, https://twiggy-genie-ag08.vercel.app.
+
+MCP `search_restaurants` and `get_menu` also accept `exclude_allergens` and `max_spice`, so external assistants can enforce a stated allergy on the server.
+
 ## 22 December 2026
 
 | Phase | Change in release order |

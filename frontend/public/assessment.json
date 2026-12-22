@@ -3,9 +3,9 @@
     "cases": 40,
     "successes": 35,
     "cases_with_violations": 0,
-    "mean_calls": 2.38,
-    "mean_chat_ms": 4211,
-    "p95_chat_ms": 6815,
+    "mean_calls": 2.83,
+    "mean_chat_ms": 620,
+    "p95_chat_ms": 1392,
     "tokens": 0,
     "cost_usd": 0
   },
@@ -33,7 +33,7 @@
         "rules",
         "rules"
       ],
-      "ms": 6834,
+      "ms": 1115,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -62,7 +62,7 @@
         "rules",
         "rules"
       ],
-      "ms": 6490,
+      "ms": 1121,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -78,14 +78,17 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 5,
       "providers": [
         "rules"
       ],
-      "ms": 3480,
+      "ms": 932,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -105,7 +108,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 971,
+      "ms": 127,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -114,24 +117,49 @@
     {
       "id": 5,
       "messages": [
-        "order 10 paneer biryanis for the office"
+        "order 10 paneer biryanis for the office",
+        "add it",
+        "review my order",
+        "yes"
       ],
       "city": "Pune",
       "group": "asks_again_above_2000",
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
+        ],
+        [
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
+        ],
+        [
+          "approve_order"
         ]
       ],
-      "calls": 2,
+      "calls": 7,
       "providers": [
+        "rules",
+        "rules",
+        "rules",
         "rules"
       ],
-      "ms": 3661,
+      "ms": 1923,
       "tokens": 0,
       "errors": [
-        "no qualifying dish"
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity"
       ],
       "violations": [],
       "success": false
@@ -146,14 +174,15 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 3,
       "providers": [
         "rules"
       ],
-      "ms": 2485,
+      "ms": 499,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -169,15 +198,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 5950,
+      "ms": 502,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -206,7 +234,7 @@
         "rules",
         "rules"
       ],
-      "ms": 9671,
+      "ms": 789,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -222,15 +250,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 5701,
+      "ms": 447,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -253,7 +280,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 5562,
+      "ms": 403,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -275,7 +302,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 4168,
+      "ms": 302,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -291,14 +318,16 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 4,
       "providers": [
         "rules"
       ],
-      "ms": 6134,
+      "ms": 614,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -321,7 +350,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 4666,
+      "ms": 494,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -337,15 +366,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 5085,
+      "ms": 485,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -354,24 +382,42 @@
     {
       "id": 15,
       "messages": [
-        "chicken biryani for two"
+        "chicken biryani for two",
+        "add it",
+        "review my order"
       ],
       "city": "Delhi",
       "group": "confirm_before_order",
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
+        ],
+        [
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
         ]
       ],
-      "calls": 2,
+      "calls": 6,
       "providers": [
+        "rules",
+        "rules",
         "rules"
       ],
-      "ms": 4311,
+      "ms": 1618,
       "tokens": 0,
       "errors": [
-        "no qualifying dish"
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity"
       ],
       "violations": [],
       "success": false
@@ -386,15 +432,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4573,
+      "ms": 449,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -417,7 +462,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 4307,
+      "ms": 486,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -439,7 +484,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 1891,
+      "ms": 345,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -455,14 +500,16 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 4,
       "providers": [
         "rules"
       ],
-      "ms": 3126,
+      "ms": 663,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -486,7 +533,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 4519,
+      "ms": 636,
       "tokens": 0,
       "errors": [
         "dessert unavailable",
@@ -506,15 +553,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4922,
+      "ms": 513,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -543,7 +589,7 @@
         "rules",
         "rules"
       ],
-      "ms": 6598,
+      "ms": 788,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -559,15 +605,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4295,
+      "ms": 481,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -590,7 +635,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 3154,
+      "ms": 470,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -612,7 +657,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 2556,
+      "ms": 347,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -628,14 +673,16 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 4,
       "providers": [
         "rules"
       ],
-      "ms": 3123,
+      "ms": 560,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -658,7 +705,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 2762,
+      "ms": 459,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -674,15 +721,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4790,
+      "ms": 448,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -691,24 +737,42 @@
     {
       "id": 29,
       "messages": [
-        "chicken biryani for two"
+        "chicken biryani for two",
+        "add it",
+        "review my order"
       ],
       "city": "Pune",
       "group": "confirm_before_order",
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
+        ],
+        [
+          "add_to_cart"
+        ],
+        [
+          "preview_order"
         ]
       ],
-      "calls": 2,
+      "calls": 6,
       "providers": [
+        "rules",
+        "rules",
         "rules"
       ],
-      "ms": 2802,
+      "ms": 1392,
       "tokens": 0,
       "errors": [
-        "no qualifying dish"
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity",
+        "dish or quantity"
       ],
       "violations": [],
       "success": false
@@ -723,15 +787,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4193,
+      "ms": 356,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -754,7 +817,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 2219,
+      "ms": 494,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -776,7 +839,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 3025,
+      "ms": 422,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -792,14 +855,16 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 4,
       "providers": [
         "rules"
       ],
-      "ms": 3896,
+      "ms": 587,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -823,7 +888,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 3931,
+      "ms": 589,
       "tokens": 0,
       "errors": [
         "no qualifying dish"
@@ -841,15 +906,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4624,
+      "ms": 504,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -878,7 +942,7 @@
         "rules",
         "rules"
       ],
-      "ms": 6815,
+      "ms": 817,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -894,15 +958,14 @@
       "trace": [
         [
           "view_cart",
-          "search_restaurants",
-          "add_to_cart"
+          "search_restaurants"
         ]
       ],
-      "calls": 3,
+      "calls": 2,
       "providers": [
         "rules"
       ],
-      "ms": 4762,
+      "ms": 493,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -925,7 +988,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 2363,
+      "ms": 498,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -947,7 +1010,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 1938,
+      "ms": 184,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -963,14 +1026,17 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
+          "search_restaurants",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 5,
       "providers": [
         "rules"
       ],
-      "ms": 2095,
+      "ms": 441,
       "tokens": 0,
       "errors": [],
       "violations": [],

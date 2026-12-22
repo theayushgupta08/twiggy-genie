@@ -15,6 +15,6 @@ For API errors keep the X-Request-ID and UTC timestamp. Share neither session cr
 
 ## Confirm Gemini is answering
 
-From backend, run `TWIGGY_URL=https://twiggy-genie-seven.vercel.app uv run python ../scripts/latency.py --require-gemini`. This uses one isolated cart preview and exits unsuccessfully on fallback or missing token usage. It does not place an order. Keep billing disabled.
+From backend, run `TWIGGY_URL=https://twiggy-genie-ag08.vercel.app uv run python ../scripts/latency.py --require-gemini`. This uses one isolated cart preview and exits unsuccessfully on fallback or missing token usage. It does not place an order. Keep billing disabled.
 
 A temporary connection failure, response timeout or 500, 502, 503 or 504 response allows a single retry unless the server specifies a wait. For Gemini 3.1 Flash-Lite and 3.5 Flash-Lite this retry switches to the other [free-tier text model](https://ai.google.dev/gemini-api/docs/pricing). Other model settings retry the configured model. The UI reports the model that completed extraction. A timed-out call may still consume quota. Token counts include only responses received. Quota errors and permanent failures go directly to rules. If the reason indicates access, key or model configuration, verify the production variables against the free project in AI Studio and redeploy. Never copy the API key into chat or issue reports.
