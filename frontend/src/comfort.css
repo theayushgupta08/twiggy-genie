@@ -276,3 +276,26 @@ main.lab,
     padding-top: 6px;
   }
 }
+.voice .composer {
+  flex: 0 0 100%;
+  gap: 6px;
+  font-size: 16px;
+}
+.voice .composer input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+}
+.voice .composer button {
+  flex: 0 0 40px;
+  height: 40px;
+  justify-content: center;
+  color: inherit;
+}
+.voice .composer button:last-child {
+  background: #bc400b;
+  color: white;
+}
+.voice .composer button:hover {
+  filter: brightness(1.1);
+}

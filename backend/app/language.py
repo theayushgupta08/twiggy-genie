@@ -3,6 +3,32 @@
 import re
 
 PROMPTS = {
+    "I couldn't find a smoothie that fits. Here are other options.": (
+        "ऐसी स्मूदी नहीं मिली। ये दूसरे विकल्प हैं।",
+        "Aisi smoothie nahi mili. Ye doosre options hain.",
+    ),
+    "I couldn't find a dessert that fits. Here are other options.": (
+        "ऐसी मिठाई नहीं मिली। ये दूसरे विकल्प हैं।",
+        "Aisa dessert nahi mila. Ye doosre options hain.",
+    ),
+    "No dish fits that budget.": (
+        "इस बजट में कोई डिश नहीं मिली।",
+        "Is budget mein koi dish nahi mili.",
+    ),
+    "Your cart is empty. What would you like?": (
+        "आपका कार्ट खाली है। क्या लेंगे?",
+        "Cart khaali hai. Kya lenge?",
+    ),
+    "Cart cleared.": ("कार्ट खाली कर दिया।", "Cart khaali kar diya."),
+    "No previous orders found.": (
+        "कोई पिछला ऑर्डर नहीं मिला।",
+        "Koi pichhla order nahi mila.",
+    ),
+    "Which cart item should I change?": ("कार्ट में क्या बदलूँ?", "Cart mein kya badloon?"),
+    "There is no active preview. What would you like to order?": (
+        "अभी कोई ऑर्डर तैयार नहीं है। क्या लेंगे?",
+        "Abhi koi order taiyaar nahi hai. Kya lenge?",
+    ),
     "Place this order?": ("यह ऑर्डर करें?", "Order karein?"),
     "Would you like to add anything else?": (
         "और कुछ जोड़ना है?",
@@ -40,16 +66,24 @@ def detect(text, previous=None):
     if re.search("[ऀ-ॿ]", text):
         return "hi"
     if re.search(
-        r"\b(haan|nahi|karo|chahiye|teekha|tikha|mujhe|bina|batao|lao)\b",
+        r"\b(haan|nahi|karo|chahiye|teekha|tikha|mujhe|bina|batao|lao|dikhao|kuch|bhi|doosra|milega|hai|kya|karna|karna hai|chahta|khana|bataiye|mild nahi|mithai|dijiye|dena|kar do|kaise|aur|kam|zyada|sasta)\b",
         text.casefold(),
     ):
         return "mixed"
-    return previous or "en"
+    if re.fullmatch(
+        r"(yes|no|add option [1-3]|add it|review my order|view cart|remove last item|checkout|done)",
+        text.strip(" .!?").casefold(),
+    ):
+        return previous or "en"
+    return "en" if re.search("[a-zA-Z]", text) else previous or "en"
 
 
 def localize(text, language):
     if language == "en":
         return text
+    if language == "hi":
+        text = re.sub(r"(\d+) min\b", r"\1 मिनट", text)
+    text = re.sub(r" at (?=[^\n]+ · ₹)", " — ", text)
     for original, alternatives in PROMPTS.items():
         text = text.replace(original, alternatives[language == "mixed"])
     return re.sub(

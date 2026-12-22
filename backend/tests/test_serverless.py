@@ -127,3 +127,48 @@ def test_preferences_are_private_and_reversible():
     item = dict(name="Tofu", restaurant="Place", cuisine="Japanese", spice=2)
     assert rank(item, data) < rank(dict(item, name="Corn"), data)
     assert client.delete("/api/preferences", headers=a).json()["spice"] is None
+
+
+def test_discovery_never_adds_alternatives(monkeypatch):
+    monkeypatch.setenv("TWIGGY_LOCAL_TRANSPORT", "1")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    client = TestClient(app)
+    profile = {
+        "diet": "veg",
+        "budget": 300,
+        "city": "Bengaluru",
+        "allergens": ["peanut"],
+    }
+    token = client.post("/api/eval/token", json=profile).json()["token"]
+    headers = {"Authorization": "Bearer " + token}
+    cid = None
+    for message, lang in [
+        ("I'm grieving for something Spicy and Smoothie", "en"),
+        ("Can you get me like something Dessert", "en"),
+        ("You get me something anything Whatever available on your menu", "en"),
+        ("मुझे कुछ तीखा दिखाओ", "hi"),
+        ("Mujhe kuch bhi dikhao", "mixed"),
+        ("Show me something from your menu", "en"),
+    ]:
+        response = client.post(
+            "/api/chat",
+            json={"message": message, "conversation_id": cid},
+            headers=headers,
+        )
+        events = [
+            json.loads(line[6:])
+            for line in response.text.splitlines()
+            if line.startswith("data: ")
+        ]
+        cid = events[0]["id"]
+        turn = events[-1]["turn"]
+        assert turn["language"] == lang
+        assert turn["cards"] and not turn["pending"]
+        if "Smoothie" in message or "Dessert" in message:
+            assert "other options" in turn["answer"]
+        for card in turn["cards"]:
+            assert card["option"] and card["price_inr"] <= 300
+            assert "peanut" not in card["allergens"]
+            if "Spicy" in message:
+                assert card["spice"] >= 3
+        assert not client.get("/api/cart", headers=headers).json()["items"]

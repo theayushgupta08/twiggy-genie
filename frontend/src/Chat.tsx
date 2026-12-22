@@ -4,13 +4,14 @@ import { Notice, friendly } from "./feedback";
 import { Memory } from "./Memory";
 import { Group } from "./Extras";
 import { useEffect, useState, useRef } from "react";
-import { ArrowUp, Plus, ShoppingBag } from "lucide-react";
+import { Plus, ShoppingBag } from "lucide-react";
 import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import "./chat.css";
 
 type Trace = { name: string; ms: number; ok: boolean };
 type Turn = {
+  language?: "en" | "hi" | "mixed";
   cards?: (Dish & {
     rating: number;
     quantity: number;
@@ -434,6 +435,9 @@ export function Chat({
           <div ref={bottom} />
         </div>
         <Voice
+          text={draft}
+          submit={() => void send(draft)}
+          language={last?.language}
           draft={setDraft}
           reply={last?.answer || ""}
           menu={menu}
@@ -453,24 +457,6 @@ export function Chat({
           cart={() => cart.open()}
           send={send}
         />
-        <form
-          className="composer"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send(draft);
-          }}
-        >
-          <input
-            value={draft}
-            maxLength={1000}
-            aria-label="Message Genie"
-            placeholder="Ask Genie for a dish…"
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <button disabled={busy || !draft.trim()} aria-label="Send message">
-            <ArrowUp />
-          </button>
-        </form>
       </div>
       <aside>
         <h2 className="cartTitle">
