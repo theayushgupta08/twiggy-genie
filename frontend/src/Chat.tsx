@@ -191,6 +191,8 @@ export function Chat({
           if (event.tool) setTrace((old) => [...old, event.tool]);
           if (event.turn) {
             complete = true;
+            if (event.turn.order_id)
+              window.dispatchEvent(new Event("twiggy:placed"));
             setTurns((old) => [
               ...old,
               { ...event.turn, message: spoken || text },
@@ -501,7 +503,7 @@ function LiveOrder({ id, open }: { id: string; open: () => void }) {
   return (
     <div className="consent">
       <button aria-live="polite" onClick={open}>
-        Order #{id.slice(0, 6)} · {status} →
+        Track order · {status} →
       </button>
     </div>
   );

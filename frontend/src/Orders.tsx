@@ -1,6 +1,7 @@
 import { explain } from "./feedback";
 import { useEffect, useState, useRef } from "react";
-import { Delivery, Feedback } from "./Delivery";
+import { Journey, labels } from "./Journey";
+import { Feedback } from "./Delivery";
 import { ReceiptText, X } from "lucide-react";
 import type { Basket } from "./Cart";
 export type Order = {
@@ -16,7 +17,11 @@ export const stages = [
   "OUT_FOR_DELIVERY",
   "DELIVERED",
 ];
-export function useOrders(session: number, showCart: () => void) {
+export function useOrders(
+  signed: boolean,
+  session: number,
+  showCart: () => void,
+) {
   const ref = useRef<HTMLDialogElement>(null);
   const [rows, setRows] = useState<Order[]>([]);
   const [active, setActive] = useState(false);
@@ -29,7 +34,12 @@ export function useOrders(session: number, showCart: () => void) {
     ref.current?.close();
   }, [session]);
   useEffect(() => {
-    if (!active) return;
+    const changed = () => setVersion((v) => v + 1);
+    window.addEventListener("twiggy:placed", changed);
+    return () => window.removeEventListener("twiggy:placed", changed);
+  }, []);
+  useEffect(() => {
+    if (!signed) return;
     const c = new AbortController();
     let timer: number;
     async function load() {
@@ -46,13 +56,16 @@ export function useOrders(session: number, showCart: () => void) {
         }
         const data = await r.json();
         if (!c.signal.aborted) {
-          setRows(data.orders);
+          const sorted: Order[] = data.orders;
+          sorted.sort((a, b) => Number(live(b)) - Number(live(a)));
+          setRows(sorted);
+          setError("");
           if (
             data.orders.some((o: Order) =>
               stages.slice(0, 4).includes(o.status),
             )
           )
-            timer = window.setTimeout(load, 4000);
+            timer = window.setTimeout(load, active ? 4000 : 8500);
         }
       } catch {
         if (!c.signal.aborted)
@@ -64,7 +77,12 @@ export function useOrders(session: number, showCart: () => void) {
       c.abort();
       clearTimeout(timer);
     };
-  }, [active, version]);
+  }, [signed, session, active, version]);
+  function live(o: Order) {
+    return stages.slice(0, 4).includes(o.status);
+  }
+  const activeRows = rows.filter(live);
+
   function open() {
     setConfirm("");
     setError("");
@@ -126,6 +144,18 @@ export function useOrders(session: number, showCart: () => void) {
   }
   return {
     open,
+    active,
+    rows,
+    pill:
+      !active && signed && activeRows.length > 0 ? (
+        <button className="trackPill" onClick={open}>
+          <ReceiptText size={16} />
+          {activeRows.length > 1
+            ? activeRows.length + " active orders"
+            : labels[stages.indexOf(activeRows[0].status)]}{" "}
+          · Track →
+        </button>
+      ) : null,
     button: (
       <button className="ordersButton" aria-label="Orders" onClick={open}>
         <ReceiptText size={18} />
@@ -152,9 +182,14 @@ export function useOrders(session: number, showCart: () => void) {
         {!rows.length && !error && <p>No recent orders.</p>}
         {rows.map((o) => (
           <div className="receipt" key={o.order_id}>
+            {o === rows[activeRows.length] && <small>PAST ORDERS</small>}
             <p>
-              {new Date(o.placed_at).toLocaleString()} · #
-              {o.order_id.slice(0, 8)}
+              {new Date(o.placed_at).toLocaleString("en-IN", {
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              })}
             </p>
             <h3>
               {o.cart.items[0].dish.restaurant} · ₹{o.cart.total_inr}
@@ -164,39 +199,20 @@ export function useOrders(session: number, showCart: () => void) {
                 {i.quantity} × {i.dish.name}
               </p>
             ))}
-            <h4 aria-live="polite">{o.status.replaceAll("_", " ")}</h4>
-            {o.status !== "CANCELLED" && (
-              <progress
-                value={stages.indexOf(o.status) + 1}
-                max={5}
-                aria-label="Delivery progress"
-              />
-            )}
-            {stages.slice(0, 4).includes(o.status) && active && (
-              <>
-                <ol className="timeline">
-                  {[
-                    "Placed",
-                    "Accepted",
-                    "Preparing",
-                    "On the way",
-                    "Delivered",
-                  ].map((name, i) => (
-                    <li
-                      aria-current={stages[i] === o.status ? "step" : undefined}
-                      key={name}
-                    >
-                      {name}
-                    </li>
-                  ))}
-                </ol>
-                <Delivery order={o} />
-              </>
+            {active &&
+            (live(o) ||
+              (o.status === "DELIVERED" &&
+                Date.now() - Date.parse(o.placed_at) < 210000)) ? (
+              <Journey order={o} index={stages.indexOf(o.status)} />
+            ) : (
+              <p>{o.status === "CANCELLED" ? "Cancelled" : "Delivered"}</p>
             )}
             {o.status === "DELIVERED" && <Feedback id={o.order_id} />}
-            <button disabled={rebuilding} onClick={() => reorder(o.order_id)}>
-              Reorder to cart
-            </button>
+            {!live(o) && (
+              <button disabled={rebuilding} onClick={() => reorder(o.order_id)}>
+                Reorder to cart
+              </button>
+            )}
             {stages.slice(0, 2).includes(o.status) && (
               <button onClick={() => cancel(o.order_id)}>
                 {confirm === o.order_id

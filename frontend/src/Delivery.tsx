@@ -14,6 +14,16 @@ export function Delivery({ order }: { order: Order }) {
   );
   const riding = order.status === "OUT_FOR_DELIVERY";
   const fraction = riding ? Math.min(0.98, Math.max(0, 1 - remaining / 30)) : 0;
+  const distance = fraction * 349;
+  const x =
+    34 +
+    Math.min(distance, 76) +
+    Math.min(147, Math.max(0, distance - 106)) +
+    Math.max(0, distance - 283);
+  const y =
+    71 -
+    Math.min(30, Math.max(0, distance - 76)) +
+    Math.min(30, Math.max(0, distance - 253));
   return (
     <div className="delivery">
       <svg
@@ -48,18 +58,25 @@ export function Delivery({ order }: { order: Order }) {
           </text>
         </g>
         <circle cx="323" cy="71" r="7" fill="#362039" />
-        <circle
+        <g
           className="courier"
-          style={{ offsetDistance: fraction * 100 + "%" }}
-          r="8"
-          stroke="white"
-          strokeWidth="3"
-          fill="#e95017"
-        />
+          style={{ transform: "translate(" + x + "px," + y + "px)" }}
+        >
+          <circle r="13" fill="#bb3505" stroke="white" strokeWidth="2" />
+          <g stroke="white" strokeWidth="1.5" fill="none">
+            <circle cx="-5" cy="3" r="2.5" />
+            <circle cx="6" cy="3" r="2.5" />
+            <path d="M-8 1h10l2-6h-4l6 8m-13-7h6v4h-6z" />
+          </g>
+        </g>
       </svg>
       <p>
         {riding ? "On the way" : "Rider at kitchen"} ·{" "}
-        {remaining ? remaining + "s to arrival" : "Refreshing…"}
+        {remaining
+          ? remaining >= 60
+            ? "About " + Math.ceil(remaining / 60) + " min left"
+            : "Less than a minute left"
+          : "Refreshing…"}
       </p>
     </div>
   );
