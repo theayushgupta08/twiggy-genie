@@ -3,17 +3,18 @@
 }
 body {
   font:
-    500 15px "Plus Jakarta Sans Variable",
+    450 16px/1.45 "Anek Latin Variable",
+    "Anek Devanagari Variable",
     sans-serif;
-  background: #fffaf5;
-  color: #321c32;
+  background: var(--paper);
+  color: var(--ink);
 }
 button,
 input,
 select {
   font: inherit;
   color: inherit;
-  background: white;
+  background: var(--panel);
 }
 button,
 select {
@@ -25,8 +26,8 @@ main {
   margin: auto;
 }
 header {
-  background: white;
-  border-bottom: 1px solid #eee4df;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
 }
 nav,
 strong,
@@ -51,20 +52,20 @@ nav {
 strong {
   font-size: 23px;
   font-weight: 800;
-  letter-spacing: -1px;
+  letter-spacing: 0;
   gap: 5px;
 }
 strong span {
-  background: #ef510f;
+  background: var(--accent);
   color: white;
   padding: 8px;
-  border-radius: 14px;
+  border-radius: 4px;
   margin-right: 4px;
 }
 b,
 .location svg:first-child,
 em {
-  color: #de4909;
+  color: var(--accent);
 }
 .location {
   position: relative;
@@ -87,11 +88,11 @@ small {
   letter-spacing: 2px;
   font-size: 11px;
   font-weight: 800;
-  color: #935032;
+  color: var(--accent);
 }
 h1 {
   font-size: clamp(32px, 4vw, 54px);
-  letter-spacing: -0.055em;
+  letter-spacing: 0;
   line-height: 1.14;
   margin: 9px 0 26px;
   font-weight: 800;
@@ -105,9 +106,9 @@ em {
 }
 button,
 .search {
-  background: white;
-  border: 1px solid #e6dcd5;
-  border-radius: 15px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
   padding: 0 18px;
   height: 49px;
   gap: 8px;
@@ -116,11 +117,11 @@ button,
 }
 .search {
   flex: 1;
-  color: #766872;
+  color: var(--muted);
 }
 .search:focus-within,
 button:hover {
-  border-color: #f26621;
+  border-color: var(--accent);
 }
 input {
   border: 0;
@@ -128,10 +129,10 @@ input {
   min-width: 0;
   width: 100%;
   font-weight: 500;
-  color: #321c32;
+  color: var(--ink);
 }
 button[aria-pressed="true"] {
-  background: #321c32;
+  background: var(--deep);
   color: white;
 }
 section {
@@ -141,10 +142,10 @@ section {
 }
 article {
   overflow: hidden;
-  background: white;
-  border-radius: 22px;
-  box-shadow: 0 5px 16px #5d34100a;
-  border: 1px solid #eee5dc;
+  background: var(--panel);
+  border-radius: 4px;
+  box-shadow: 0 5px 16px #10261c0a;
+  border: 1px solid var(--line);
 }
 .photo {
   position: relative;
@@ -160,9 +161,9 @@ img {
   position: absolute;
   left: 14px;
   top: 14px;
-  background: white;
+  background: var(--panel);
   padding: 6px 10px;
-  border-radius: 9px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 800;
 }
@@ -178,7 +179,7 @@ img {
 .line,
 .allergens,
 footer {
-  color: #726670;
+  color: var(--muted);
   font-size: 13px;
 }
 .line span {
@@ -187,11 +188,11 @@ footer {
 h2 {
   margin: 8px 0 13px;
   font-size: 18px;
-  letter-spacing: -0.6px;
+  letter-spacing: 0;
   gap: 10px;
 }
 h2 span {
-  color: #be4009;
+  color: var(--accent);
 }
 footer {
   text-align: center;
@@ -241,13 +242,13 @@ footer {
 }
 dialog {
   border: 0;
-  border-radius: 22px;
+  border-radius: 4px;
   width: min(430px, 94vw);
   padding: 28px;
   color: inherit;
 }
 dialog::backdrop {
-  background: #22132888;
+  background: #0a1f1699;
 }
 dialog h2 {
   font-size: 26px;
@@ -269,14 +270,14 @@ dialog label {
 }
 dialog input,
 dialog select {
-  border: 1px solid #d8cfc8;
-  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   padding: 12px;
   font-weight: 500;
   width: 100%;
 }
 dialog input:focus-visible {
-  outline: 2px solid #ef510f;
+  outline: 2px solid var(--accent);
 }
 dialog button {
   justify-content: center;
@@ -284,16 +285,16 @@ dialog button {
 dialog p {
   font-size: 13px;
   margin: 0;
-  color: #69586b;
+  color: var(--muted);
 }
 dialog .primary {
-  background: #321c32;
+  background: var(--deep);
   color: white;
 }
 dialog .switch,
 dialog .close {
   border: 0;
-  color: #ad3905;
+  color: var(--accent);
 }
 dialog .close {
   position: absolute;
@@ -302,7 +303,7 @@ dialog .close {
   padding: 10px;
 }
 dialog [role="alert"] {
-  color: #a22d00;
+  color: var(--alert);
   margin-top: 10px;
 }
 button:disabled {
@@ -335,7 +336,7 @@ button:disabled {
   height: 40px;
   margin-left: 10px;
   padding: 0 12px;
-  background: #321c32;
+  background: var(--deep);
   color: white;
 }
 .filterBar,
@@ -354,8 +355,8 @@ button:disabled {
 .filterBar select {
   height: 37px;
   font-size: 13px;
-  border: 1px solid #e6dcd5;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   padding: 0 12px;
 }
 .restaurant {
@@ -363,7 +364,7 @@ button:disabled {
   padding: 0;
   height: auto;
   text-align: left;
-  color: #655568;
+  color: var(--muted);
   font-size: 13px;
 }
 .restaurant:hover {
@@ -379,17 +380,17 @@ button:disabled {
 }
 .dishAction button {
   height: 36px;
-  color: #af3600;
-  background: #fff6ee;
-  border: 1px solid #f6b891;
-  border-radius: 11px;
+  color: var(--accent);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
 }
 .basket .primary {
   width: 100%;
   margin-top: 15px;
 }
 .cartLine {
-  border-bottom: 1px solid #ebded3;
+  border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
 }
 .cartLine h4 {
@@ -400,7 +401,7 @@ button:disabled {
   width: 34px;
   height: 34px;
   padding: 0;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 .cartLine button:last-child {
   margin-left: auto;
@@ -439,13 +440,13 @@ button:disabled {
   gap: 10px;
   margin: 16px 0 4px;
   padding: 14px;
-  background: #fff7ee;
-  border-radius: 14px;
+  background: var(--soft);
+  border-radius: 4px;
 }
 .reviewBox button {
   background: #fff;
-  color: #9b3205;
-  border-color: #e6b698;
+  color: var(--accent);
+  border-color: var(--line);
   min-height: 44px;
   height: auto;
   padding: 8px 12px;
@@ -463,7 +464,7 @@ button:disabled {
   width: min(500px, 94vw);
 }
 .receipt {
-  border-top: 1px solid #ebded3;
+  border-top: 1px solid var(--line);
   padding: 18px 0;
 }
 .receipt h3,
@@ -472,12 +473,12 @@ button:disabled {
 }
 .receipt h4 {
   font-size: 12px;
-  color: #994018;
+  color: var(--accent);
   letter-spacing: 1px;
 }
 .receipt progress {
   width: 100%;
-  accent-color: #ed550e;
+  accent-color: var(--accent);
 }
 .receipt button {
   font-size: 13px;

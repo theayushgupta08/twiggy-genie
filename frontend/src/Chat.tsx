@@ -125,7 +125,10 @@ export function Chat({
   const [panel, setPanel] = useState<"chats" | "cart" | "chat">("chat");
   const [listening, listen] = useState(false);
   const [speaking, speak] = useState(false);
-  const [draft, setDraft] = useState("");
+  /* A request picked on the landing page waits here until it is sent. */
+  const [draft, setDraft] = useState(
+    () => sessionStorage.getItem("twiggy:request") || "",
+  );
   const [history, setHistory] = useState<History[]>([]);
   const [id, setId] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -185,6 +188,7 @@ export function Chat({
     if (!text.trim() || busy) return;
     const ctrl = new AbortController();
     request.current = ctrl;
+    sessionStorage.removeItem("twiggy:request");
     setError("");
     setDraft("");
     setMessage(spoken || text);
@@ -365,9 +369,12 @@ export function Chat({
                 {hour < 12 ? "MORNING" : hour < 17 ? "AFTERNOON" : "EVENING"}
               </small>
               <h1>
-                What are you <em>craving?</em>
+                What’s the <em>order?</em>
               </h1>
-              <p>Tell me your budget, diet and delivery window.</p>
+              <p>
+                Say it your way. I’ll write it down, check it and show you
+                before anything is placed.
+              </p>
               <div className="moods">
                 {[
                   "Surprise me",
@@ -489,6 +496,9 @@ export function Chat({
                 <button onClick={() => void send("no")}>Keep shopping</button>
               </div>
             </>
+          )}
+          {!busy && last?.pending && (
+            <span className="stamp">Waiting for your yes</span>
           )}
           {last?.pending && cart.delivery.profile?.address && (
             <p className="deliveryTo">

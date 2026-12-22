@@ -8,6 +8,8 @@ Order a demo meal through a web conversation or any MCP client that supports Str
 
 [Reviewer walkthrough](docs/WALKTHROUGH.md) · [Mobile view](docs/mobile.png)
 
+![The Twiggy Genie landing page with three example requests hanging as order tickets](docs/landing.png)
+
 ![A vegetarian meal preview in Genie with a cart and explicit confirmation](docs/chat.png)
 
 ## Test logins
@@ -41,7 +43,7 @@ No password is shared, because every login creates its own isolated profile.
 | Tool | Used for | How the result was checked |
 | --- | --- | --- |
 | OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, synthetic evaluation |
-| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 37 new backend tests, 14 multi-turn conversations, both evaluation suites re-run |
+| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 46 new backend tests, 14 multi-turn conversations, both evaluation suites re-run |
 | Gemini (runtime, optional) | Extracts dish, budget, diet and time from a message | Output is schema-checked. It cannot select tools, approve amounts or place orders |
 
 Conversations that went wrong and what changed are recorded in the [release notes](CHANGELOG.md).
@@ -236,7 +238,7 @@ uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessme
 
 ### Multi-turn conversations
 
-The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. It also runs against a deployment.
+The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. The version deployed later that day passed 13 of 14. The miss was intermittent and did not recur in 20 repeats. Limits invented by the model reproduce it, and those are now dropped. It also runs against a deployment.
 
 ```sh
 cd backend

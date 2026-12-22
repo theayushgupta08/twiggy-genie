@@ -484,6 +484,41 @@ def requests_cart(message: str, local: Intent) -> bool:
     )
 
 
+AMOUNT = re.compile(
+    r"\d|\b(?:"
+    + "|".join(n for n in NUMBERS if n.isascii() and n not in {"do", "ek"})
+    + r"|hundred|thousand|half|quarter|hour|couple|dozen|sau|hazaa?r|aadh\w*|ghant\w*)\b"
+    r"|एक|दो|तीन|चार|पांच|पाँच|सौ|हज़ार|हजार|आध|घंट"
+)
+
+
+def discard_guesses(data: Intent, message: str, local: Intent):
+    """Drop limits the model invented. One wrong guess can rule out the whole menu.
+
+    Limits read by the rules parser are never touched. A model-only amount stays
+    when the message has an amount that is not just the number of people or portions.
+    """
+    text = message.casefold().replace("-", " ")
+    amounts = AMOUNT.search(text)
+    for field in ("budget", "eta"):
+        value = getattr(data, field)
+        if (
+            value
+            and not getattr(local, field)
+            and (not amounts or value == local.quantity)
+        ):
+            setattr(data, field, None)
+    # A named dish is already searched by name, so an unstated cuisine only narrows it.
+    # The model may also repeat the dish itself as a cuisine.
+    cuisine = data.cuisine.casefold()
+    if (
+        local.query
+        and not local.cuisine
+        and (cuisine not in text or any(term in cuisine for term in local.terms))
+    ):
+        data.cuisine = ""
+
+
 async def interpret(message):
     local = parse(message)
     key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -579,6 +614,7 @@ async def interpret(message):
             and data.cuisine.casefold() not in message.casefold()
         ):
             data.cuisine = ""
+        discard_guesses(data, message, local)
         data.terms = local.terms
         data.avoid, data.unlabelled = local.avoid, local.unlabelled
         # An unknown exclusion blocks every dish for the rest of the chat. Keep one

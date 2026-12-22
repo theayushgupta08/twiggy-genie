@@ -1,5 +1,5 @@
 {
- "name":"Twiggy Genie","short_name":"Genie","id":"/","scope":"/","start_url":"/","display":"standalone","theme_color":"#fff9f2","background_color":"#fff9f2",
+ "name":"Twiggy Genie","short_name":"Genie","id":"/","scope":"/","start_url":"/","display":"standalone","theme_color":"#eef3ea","background_color":"#eef3ea",
  "icons":[{"src":"/icon-192.png","type":"image/png","sizes":"192x192"},{"src":"/icon-512.png","type":"image/png","sizes":"512x512"}],
  "shortcuts":[{"name":"My orders","url":"/orders"},{"name":"Explore food","url":"/explore"}]
 }

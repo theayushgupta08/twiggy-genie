@@ -1,5 +1,9 @@
 # Release notes
 
+## Order-ticket theme
+
+The web app now looks like what it does: a kitchen order ticket that waits for approval. Colours are leaf green and turmeric, and type is Anek, which covers Latin and Devanagari. The landing page shows three example requests as tickets, listing only the limits the rules parser reads from each sentence. Choosing one carries it into chat after sign-in. A “Waiting for your yes” stamp marks every pending review.
+
 ## Conversation audit
 
 Found by using the app as a customer, in rules mode on the v1 menu.
@@ -16,6 +20,7 @@ Found by using the app as a customer, in rules mode on the v1 menu.
 | “2 masala dosas and 1 idli” found nothing | All dishes come from one restaurant, or Genie says it cannot |
 | A missing dish ended the conversation | Genie offers the closest dishes that pass every limit |
 | Tool calls were two levels deep and the cart panel was read-only | Calls and inputs are visible, and the cart panel is editable |
+| “Chicken biryani for two” sometimes ended in “No matching dish”, because the model can add a cuisine or limit nobody asked for | A model-only cuisine, budget or delivery time is dropped when the message does not support it |
 | Importing the catalogue during live traffic could deadlock with a cart write | Both lock restaurants before dishes |
 | `/api/eval/token` rejected the supplied profiles because they have no budget | `budget` defaults to ₹500 for evaluators only |
 

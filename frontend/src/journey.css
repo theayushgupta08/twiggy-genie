@@ -6,7 +6,7 @@ dialog.history {
   scrollbar-width: thin;
 }
 .history h2 {
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
   margin-block: 8px 16px;
 }
 .receipt {
@@ -19,12 +19,12 @@ dialog.history {
 }
 .receipt h3 {
   font-size: 19px;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 .story {
   position: relative;
-  background: radial-gradient(ellipse at center, #fff7da, #ffe4c7);
-  border-radius: 20px;
+  background: #e3eedf;
+  border-radius: 4px;
   overflow: hidden;
   text-align: center;
   margin: 14px 0 6px;
@@ -43,8 +43,8 @@ dialog.history {
 .receipt .story h4 {
   font-size: 18px;
   margin: 0;
-  color: #462337;
-  letter-spacing: -0.035em;
+  color: #10261c;
+  letter-spacing: 0;
 }
 @keyframes sceneIn {
   from {
@@ -180,7 +180,7 @@ dialog.history {
 }
 .bar div {
   height: 100%;
-  background: #228261;
+  background: var(--accent);
   transition: width 0.8s;
 }
 .rail span {
@@ -194,15 +194,15 @@ dialog.history {
   border-radius: 50%;
 }
 .rail [aria-current] span {
-  background: #bf3b0a;
-  border-color: #bf3b0a;
-  color: white;
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on-act);
   animation: pulseStage 2s infinite;
 }
 .rail .complete span {
-  background: #228261;
-  border-color: #228261;
-  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-act);
   animation: enterDialog 0.5s;
 }
 .rail [aria-current] {
@@ -210,7 +210,7 @@ dialog.history {
 }
 @keyframes pulseStage {
   50% {
-    box-shadow: 0 0 0 6px #ef61242b;
+    box-shadow: 0 0 0 6px #f5b70055;
   }
 }
 .trackPill {
@@ -219,10 +219,10 @@ dialog.history {
   left: 50%;
   transform: translateX(-50%);
   padding: 12px 20px;
-  background: #34203b;
+  background: var(--deep);
   color: white;
-  border-radius: 28px;
-  box-shadow: 0 6px 18px #2a162739;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px #10261c39;
   z-index: 4;
   max-width: 85vw;
   white-space: nowrap;
