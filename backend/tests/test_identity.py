@@ -148,3 +148,19 @@ def test_pkce_flow(monkeypatch):
     monkeypatch.setattr(account, "upstream", exchange)
     assert client.get("/api/account/callback?code=test").status_code == 303
     assert client.get("/api/profile").json()["kind"] == "member"
+
+
+def test_evaluator_accepts_the_supplied_profile_shape():
+    """The dataset's intents have no budget, and everyday diet spellings vary."""
+    from pydantic import ValidationError
+
+    from app.identity import EvaluationProfile, Profile
+
+    supplied = {"diet": "Vegetarian", "allergens": ["peanut"], "city": "Pune"}
+    profile = EvaluationProfile.model_validate(supplied)
+    assert profile.diet == "veg" and profile.budget == 500
+    try:
+        Profile.model_validate(supplied)
+    except ValidationError:
+        return
+    raise AssertionError("A saved profile must still state its budget")

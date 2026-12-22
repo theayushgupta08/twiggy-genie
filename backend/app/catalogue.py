@@ -28,6 +28,7 @@ class Filters(BaseModel):
     max_price: int | None = Field(default=None, gt=0)
     max_eta: int | None = Field(default=None, gt=0)
     min_spice: int = Field(default=0, ge=0, le=5)
+    max_spice: int | None = Field(default=None, ge=0, le=5)
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
 
@@ -123,6 +124,8 @@ def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids
         query = query.where(m.c.diet == "Veg")
     if filters.jain:
         query = query.where(m.c.jain)
+    if filters.max_spice is not None:
+        query = query.where(m.c.spice <= filters.max_spice)
     if filters.max_price is not None:
         query = query.where(m.c.price_inr <= filters.max_price)
     for term in filters.dish_terms:

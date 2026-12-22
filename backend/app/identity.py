@@ -32,6 +32,19 @@ class Profile(BaseModel):
     budget: int = Field(strict=True, gt=0, le=2_147_483_647)
     address: str = Field(default="", max_length=500)
 
+    @field_validator("diet", mode="before")
+    @classmethod
+    def known_diet(cls, value):
+        """Accept the dataset and everyday spellings of the same four diets."""
+        if not isinstance(value, str):
+            return value
+        name = value.casefold().replace("-", "").replace("_", "").replace(" ", "")
+        return {
+            "vegetarian": "veg",
+            "nonvegetarian": "nonveg",
+            "egg": "eggetarian",
+        }.get(name, name)
+
     @field_validator("allergens")
     @classmethod
     def normalize(cls, values):
@@ -43,6 +56,15 @@ class Profile(BaseModel):
         if value.casefold() == "bangalore":
             return "Bengaluru"
         return next((c for c in CITIES if c.casefold() == value.casefold()), value)
+
+
+class EvaluationProfile(Profile):
+    """The supplied intents carry no budget, so only the evaluator may omit it."""
+
+    allergens: list[Annotated[str, Field(min_length=1, max_length=64)]] = Field(
+        default_factory=list, max_length=64
+    )
+    budget: int = Field(default=500, strict=True, gt=0, le=2_147_483_647)
 
 
 class Credentials(BaseModel):
@@ -131,7 +153,7 @@ browser = [Depends(require_browser_header)]
 
 
 @router.post("/eval/token")
-def evaluation(profile: Profile, response: Response) -> Token:
+def evaluation(profile: EvaluationProfile, response: Response) -> Token:
     response.headers["Cache-Control"] = "no-store"
     return Token(token=issue(profile, "eval", 24 * HOUR))
 
