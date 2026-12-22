@@ -17,7 +17,12 @@ import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import "./chat.css";
 
-type Trace = { name: string; ms: number; ok: boolean };
+type Trace = {
+  name: string;
+  ms: number;
+  ok: boolean;
+  args?: Record<string, unknown>;
+};
 type Turn = {
   needs_address?: boolean;
   language?: "en" | "hi" | "mixed";
@@ -70,27 +75,40 @@ const actions: Record<string, string> = {
   get_order_history: "Checked past orders",
   cancel_order: "Cancelled an order",
 };
+/* Tools that change the cart, so the panel can follow along mid-reply. */
+const cartTools = new Set([
+  "add_to_cart",
+  "update_cart",
+  "remove_from_cart",
+  "swap_cart_item",
+  "clear_cart",
+  "place_order",
+]);
+/* Every MCP call is visible by default. Expand one to see its exact inputs. */
 function TraceList({ tools, provider }: { tools: Trace[]; provider?: string }) {
   return tools.length ? (
-    <details>
-      <summary>How Genie helped</summary>
+    <div className="trace" role="group" aria-label="Tool calls">
       {tools.map((t, i) => (
-        <div key={i}>
-          {t.ok
-            ? "✓ " + (actions[t.name] || "Checked your request")
-            : "Couldn’t complete this step"}
-        </div>
+        <details key={i}>
+          <summary>
+            <span aria-hidden="true">{t.ok ? "✓" : "!"}</span>
+            <code>{t.name}</code>
+            <span>
+              {t.ok
+                ? actions[t.name] || "Checked your request"
+                : "Couldn’t complete this step"}
+            </span>
+            <small>{t.ms} ms</small>
+          </summary>
+          <pre>
+            {t.args && Object.keys(t.args).length
+              ? JSON.stringify(t.args, null, 2)
+              : "No inputs"}
+          </pre>
+        </details>
       ))}
-      <details>
-        <summary>Developer details</summary>
-        {provider && <p>{provider}</p>}
-        {tools.map((t, i) => (
-          <div key={i}>
-            {t.name} · {t.ms} ms
-          </div>
-        ))}
-      </details>
-    </details>
+      {provider && <small>Understood by {provider}</small>}
+    </div>
   ) : null;
 }
 export function Chat({
@@ -202,7 +220,11 @@ export function Chat({
           const event = JSON.parse(e.slice(6));
           if (event.id) setId(event.id);
           if (event.delta) setPartial((old) => old + event.delta);
-          if (event.tool) setTrace((old) => [...old, event.tool]);
+          if (event.tool) {
+            setTrace((old) => [...old, event.tool]);
+            if (event.tool.ok && cartTools.has(event.tool.name))
+              void cart.refresh();
+          }
           if (event.turn) {
             complete = true;
             if (event.turn.placed) {
@@ -439,17 +461,8 @@ export function Chat({
             <>
               <div className="mine">{message}</div>
               <div role="status">
-                {partial ||
-                  (trace.length
-                    ? trace.map((t, i) => (
-                        <div key={i}>
-                          {t.ok
-                            ? actions[t.name] || "Checking…"
-                            : "Checking your request…"}
-                        </div>
-                      ))
-                    : "Genie is checking…")}
                 <TraceList tools={trace} />
+                {partial || "Genie is checking…"}
               </div>
             </>
           )}
@@ -458,10 +471,10 @@ export function Chat({
           )}
           {!busy && last?.shopping && (
             <div className="consent">
-              <button onClick={() => send("yes")}>Add something else</button>
               <button onClick={() => send("Review my order")}>
                 Review my order
               </button>
+              <button onClick={() => send("yes")}>Add something else</button>
             </div>
           )}
           {!busy && last?.needs_address && (
@@ -536,9 +549,33 @@ export function Chat({
         ) : (
           <>
             {cart.basket.items.map((i) => (
-              <p key={i.dish.id}>
-                {i.quantity} × {i.dish.name} · ₹{i.subtotal_inr}
-              </p>
+              <div className="railLine" key={i.dish.id}>
+                <span>
+                  {i.dish.name}
+                  <b>₹{i.subtotal_inr}</b>
+                </span>
+                <span className="stepper">
+                  <button
+                    disabled={busy || cart.busy}
+                    aria-label={
+                      (i.quantity > 1 ? "One less " : "Remove ") + i.dish.name
+                    }
+                    onClick={() => cart.change(i.dish.id, i.quantity - 1)}
+                  >
+                    −
+                  </button>
+                  <output aria-label={"Quantity of " + i.dish.name}>
+                    {i.quantity}
+                  </output>
+                  <button
+                    disabled={busy || cart.busy || i.quantity >= 99}
+                    aria-label={"One more " + i.dish.name}
+                    onClick={() => cart.change(i.dish.id, i.quantity + 1)}
+                  >
+                    +
+                  </button>
+                </span>
+              </div>
             ))}
             <h3>Total ₹{cart.basket.total_inr}</h3>
             {cart.basket.over_budget && <p>Above your saved budget</p>}
