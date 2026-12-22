@@ -75,6 +75,13 @@ with sync_playwright() as runtime:
         "Speech onset, late callback, live captions and complete follow-up passed",
         flush=True,
     )
+    # Sentences follow one another, without on-screen shorthand.
+    lines = page.evaluate("""()=>{
+      const first=playback
+      first.onend()
+      return [first.text, playback.text, first===playback]
+    }""")
+    assert not lines[2] and not any(c in "".join(lines[:2]) for c in "₹×·"), lines
     assert page.evaluate("""()=>{
       const echo=playback.text
       words(echo)

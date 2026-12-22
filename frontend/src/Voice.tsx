@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AudioLines, ArrowUp, Mic, Volume2, Square } from "lucide-react";
 import { overlapsReply } from "./echo";
 import { command } from "./commands";
+import { pickVoice, spoken } from "./speech";
 
 import { dictate, type Recognition } from "./dictation";
 type SpeechWindow = {
@@ -51,13 +52,15 @@ export function Voice(props: Props) {
   const generation = useRef(0);
   const reading = useRef<SpeechSynthesisUtterance | null>(null);
   const interrupted = useRef("");
+  // Everything read in this reply, so an echo of any part is recognized.
+  const aloud = useRef("");
   function cutIn() {
     const reply = reading.current;
     if (!reply || !enabled.current) return;
     // Invalidate both playback callbacks before cancel(), which may fire
     // onerror synchronously. Keep the recognizer that heard the first word.
     reading.current = null;
-    interrupted.current = reply.text;
+    interrupted.current = aloud.current;
     change("listen");
     window.speechSynthesis.cancel();
     if (!mic.current) listen();
@@ -86,23 +89,47 @@ export function Voice(props: Props) {
     }
     reading.current = null;
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(value);
-    u.lang = /[ऀ-ॿ]/.test(value) ? "hi-IN" : lang;
-    reading.current = u;
+    // One sentence at a time gives natural pauses and avoids the cutoff some
+    // browsers apply to long passages.
+    const lines = spoken(value);
+    const locale = /[ऀ-ॿ]/.test(value) ? "hi-IN" : lang;
+    const voice = pickVoice(window.speechSynthesis.getVoices?.() ?? [], locale);
+    const queue = lines.map((line) => {
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = voice?.lang.replace("_", "-") ?? locale;
+      if (voice) u.voice = voice;
+      return u;
+    });
+    if (!queue.length) {
+      if (enabled.current) listen();
+      else stop();
+      return;
+    }
+    aloud.current = lines.join(" ");
     interrupted.current = "";
-    change("speak");
-    function ended() {
-      if (reading.current !== u) return;
+    function finished() {
       reading.current = null;
       if (!enabled.current) change("");
       else if (mic.current) change("listen");
       else listen();
     }
-    u.onend = ended;
-    u.onerror = ended;
+    queue.forEach((u, i) => {
+      u.onend = () => {
+        if (reading.current !== u) return;
+        const next = queue[i + 1];
+        if (!next) return finished();
+        reading.current = next;
+        window.speechSynthesis.speak(next);
+      };
+      u.onerror = () => {
+        if (reading.current === u) finished();
+      };
+    });
+    reading.current = queue[0];
+    change("speak");
     // Only Hands-free grants permission to keep the mic on during a reply.
     if (enabled.current) listen();
-    if (reading.current === u) window.speechSynthesis.speak(u);
+    if (reading.current === queue[0]) window.speechSynthesis.speak(queue[0]);
   }
   function listen() {
     if (
@@ -204,6 +231,8 @@ export function Voice(props: Props) {
     }
   }, [props.active, props.busy, props.turn]);
   useEffect(() => {
+    // Browsers load voices on first request, so ask before one is needed.
+    window.speechSynthesis?.getVoices?.();
     function hide() {
       if (document.hidden) stop();
     }

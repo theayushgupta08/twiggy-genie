@@ -1,5 +1,9 @@
 # Release notes
 
+## Natural read-aloud
+
+Replies are read as sentences with pauses: “2 Masala Dosa, 272 rupees, 19 minutes” instead of the symbols on screen. The app picks the most natural voice on the device, preferring Indian English and Hindi. It uses the browser’s own speech, so it needs no key or model quota. Quality depends on the voices installed.
+
 ## Order-ticket theme
 
 The web app now looks like what it does: a kitchen order ticket that waits for approval. Colours are leaf green and turmeric, and type is Anek, which covers Latin and Devanagari. The landing page shows three example requests as tickets, listing only the limits the rules parser reads from each sentence. Choosing one carries it into chat after sign-in. A “Waiting for your yes” stamp marks every pending review.

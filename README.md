@@ -238,7 +238,7 @@ uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessme
 
 ### Multi-turn conversations
 
-The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. The version deployed later that day passed 13 of 14. The miss was intermittent and did not recur in 20 repeats. Limits invented by the model reproduce it, and those are now dropped. It also runs against a deployment.
+The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. The version deployed later that day passed 13 of 14. The miss was intermittent and did not recur in 20 repeats. Limits invented by the model reproduce it, and those are now dropped. The version with that fix passed all 14 on the live site. It also runs against a deployment.
 
 ```sh
 cd backend
