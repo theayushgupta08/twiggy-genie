@@ -1,4 +1,3 @@
-import "./shopping.css";
 import { Install } from "./Alerts";
 import { Landing } from "./Landing";
 import { Developers } from "./Developers";
@@ -28,6 +27,8 @@ import { filterMenu, type Catalogue } from "./menu";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 import "./theme.css";
+import "./shopping.css";
+import "./comfort.css";
 
 function App() {
   const [dark, setDark] = useState(

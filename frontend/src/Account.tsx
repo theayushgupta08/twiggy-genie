@@ -1,3 +1,4 @@
+import { Comfort } from "./Comfort";
 import { Notice, explain, friendly } from "./feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { UserRound, X } from "lucide-react";
@@ -300,6 +301,7 @@ export function Account({ cities, selectCity }: Props) {
                   </button>
                 )}
                 <div hidden={step > 0}>
+                  <Comfort />
                   <button
                     type="button"
                     onClick={() =>
