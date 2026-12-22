@@ -1,16 +1,25 @@
+import { Address } from "./Address";
 import { Voice } from "./Voice";
 import { Mascot } from "./Mascot";
 import { Notice, friendly } from "./feedback";
 import { Memory } from "./Memory";
 import { Group } from "./Extras";
 import { useEffect, useState, useRef } from "react";
-import { Plus, ShoppingBag } from "lucide-react";
+import {
+  Plus,
+  ShoppingBag,
+  MessagesSquare,
+  MessageCircle,
+  SlidersHorizontal,
+  Clock3,
+} from "lucide-react";
 import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import "./chat.css";
 
 type Trace = { name: string; ms: number; ok: boolean };
 type Turn = {
+  needs_address?: boolean;
   language?: "en" | "hi" | "mixed";
   cards?: (Dish & {
     rating: number;
@@ -95,6 +104,7 @@ export function Chat({
   menu: (veg?: boolean) => void;
   active: boolean;
 }) {
+  const [panel, setPanel] = useState<"chats" | "cart" | "chat">("chat");
   const [listening, listen] = useState(false);
   const [speaking, speak] = useState(false);
   const [draft, setDraft] = useState("");
@@ -126,7 +136,8 @@ export function Chat({
 
   async function load() {
     const r = await fetch("/api/chat");
-    if (r.ok) setHistory(await r.json());
+    if (!r.ok) throw Error();
+    setHistory(await r.json());
   }
   useEffect(() => {
     load().catch(() => setError("History unavailable."));
@@ -135,7 +146,7 @@ export function Chat({
   useEffect(() => {
     if (turns.length || busy)
       bottom.current?.scrollIntoView({ block: "nearest" });
-  }, [turns, busy, trace]);
+  }, [turns, busy, trace, panel, active]);
   async function resume(value: string) {
     setBusy(true);
     setError("");
@@ -143,6 +154,8 @@ export function Chat({
       const res = await fetch("/api/chat/" + value);
       if (!res.ok) throw Error();
       setTurns(await res.json());
+      setDraft("");
+      setPanel("chat");
       setId(value);
     } catch {
       setError("Unable to reopen this chat.");
@@ -192,8 +205,10 @@ export function Chat({
           if (event.tool) setTrace((old) => [...old, event.tool]);
           if (event.turn) {
             complete = true;
-            if (event.turn.order_id)
+            if (event.turn.placed) {
               window.dispatchEvent(new Event("twiggy:placed"));
+              orders();
+            }
             setTurns((old) => [
               ...old,
               { ...event.turn, message: spoken || text },
@@ -223,8 +238,68 @@ export function Chat({
     }
   }
   return (
-    <div className="genieGrid">
+    <div className="genieGrid" data-panel={panel}>
+      <div className="panelTabs">
+        <button
+          aria-pressed={panel === "chats"}
+          onClick={() => setPanel("chats")}
+        >
+          <MessagesSquare size={16} /> Chats
+        </button>
+        <button
+          aria-pressed={panel === "chat"}
+          onClick={() => setPanel("chat")}
+        >
+          <MessageCircle size={16} /> Genie
+        </button>
+        <button
+          aria-pressed={panel === "cart"}
+          onClick={() => setPanel("cart")}
+        >
+          <ShoppingBag size={16} /> Cart
+        </button>
+      </div>
+      <aside className="threads" aria-label="Chat history">
+        <button
+          className="startChat"
+          disabled={busy}
+          onClick={() => {
+            setTurns([]);
+            setId("");
+            setDraft("");
+            setError("");
+            setPanel("chat");
+            requestAnimationFrame(() =>
+              document
+                .querySelector<HTMLInputElement>(".composer input")
+                ?.focus(),
+            );
+          }}
+        >
+          <Plus size={17} />
+          New chat
+        </button>
+        <h2>Recent chats</h2>
+        {!history.length && <p>Your conversations will appear here.</p>}
+        {history.map((h) => (
+          <button
+            disabled={busy}
+            key={h.id}
+            aria-current={h.id === id ? "true" : undefined}
+            title={h.title}
+            onClick={() => resume(h.id)}
+          >
+            <MessageCircle size={16} />
+            <span>{h.title}</span>
+          </button>
+        ))}
+      </aside>
       <div className={"conversation" + (engaged ? " engaged" : "")}>
+        <div className="threadTitle">
+          {history.find((h) => h.id === id)?.title ||
+            turns[0]?.message ||
+            "Twiggy Genie"}
+        </div>
         <div className="stage">
           <Mascot
             mood={
@@ -259,35 +334,6 @@ export function Chat({
               <button onClick={() => menu()}>Minimise</button>
             </>
           )}
-        </div>
-        <div className="chatTools">
-          <select
-            aria-label="Recent chats"
-            value={history.some((x) => x.id === id) ? id : ""}
-            disabled={busy}
-            onChange={(e) => resume(e.target.value)}
-          >
-            <option value="" disabled>
-              Recent chats
-            </option>
-            {history.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.title}
-              </option>
-            ))}
-          </select>
-          <button
-            disabled={busy}
-            onClick={() => {
-              setTurns([]);
-              setId("");
-              setError("");
-              setDraft("");
-            }}
-          >
-            <Plus size={16} />
-            New chat
-          </button>
         </div>
         <div className="transcript">
           {!turns.length && !busy && !engaged && (
@@ -418,6 +464,25 @@ export function Chat({
               </button>
             </div>
           )}
+          {!busy && last?.needs_address && (
+            <>
+              {" "}
+              <Address
+                key={id}
+                delivery={cart.delivery}
+                resume={() => void send("Review my order")}
+              />
+              <div className="consent">
+                <button onClick={() => void send("no")}>Keep shopping</button>
+              </div>
+            </>
+          )}
+          {last?.pending && cart.delivery.profile?.address && (
+            <p className="deliveryTo">
+              Deliver to {cart.delivery.profile.address} ·{" "}
+              {cart.delivery.profile.city}
+            </p>
+          )}
           {!busy && last?.pending && (
             <div className="consent">
               <button onClick={() => send("yes")}>
@@ -434,36 +499,38 @@ export function Chat({
           {error && <p role="alert">{error}</p>}
           <div ref={bottom} />
         </div>
-        <Voice
-          text={draft}
-          submit={() => void send(draft)}
-          language={last?.language}
-          draft={setDraft}
-          reply={last?.answer || ""}
-          menu={menu}
-          orders={orders}
-          active={active}
-          busy={busy}
-          turn={turns.length}
-          stage={
-            last?.pending
-              ? last.approval
-                ? "approval"
-                : "placement"
-              : last?.shopping
-                ? "shopping"
-                : "search"
-          }
-          cart={() => cart.open()}
-          send={send}
-        />
+        {!last?.needs_address && (
+          <Voice
+            text={draft}
+            submit={() => void send(draft)}
+            language={last?.language}
+            draft={setDraft}
+            reply={last?.answer || ""}
+            menu={menu}
+            orders={orders}
+            active={active && panel === "chat"}
+            busy={busy}
+            turn={turns.length}
+            stage={
+              last?.pending
+                ? last.approval
+                  ? "approval"
+                  : "placement"
+                : last?.shopping
+                  ? "shopping"
+                  : "search"
+            }
+            cart={() => cart.open()}
+            send={send}
+          />
+        )}
       </div>
-      <aside>
+      <aside className="cartRail">
         <h2 className="cartTitle">
           <ShoppingBag size={21} /> Your cart
         </h2>
         {!cart.basket ? (
-          <p>Sign in or choose a demo account to start ordering.</p>
+          <p>{cart.busy ? "Loading your cart…" : "Cart unavailable."}</p>
         ) : !cart.basket.items.length ? (
           <p>Add a dish in chat or explore the menu.</p>
         ) : (
@@ -478,11 +545,20 @@ export function Chat({
             <button onClick={() => cart.open()}>Review cart</button>
           </>
         )}
+        <button
+          onClick={() => window.dispatchEvent(new Event("twiggy:account"))}
+        >
+          <SlidersHorizontal size={16} />
+          Edit profile
+        </button>
         {cart.basket && <Memory />}
         {cart.basket && (
           <Group setSharing={cart.setSharing} refresh={cart.refresh} />
         )}
-        <button onClick={orders}>Order history</button>
+        <button onClick={orders}>
+          <Clock3 size={16} />
+          Order history
+        </button>
       </aside>
     </div>
   );

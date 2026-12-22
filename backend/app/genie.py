@@ -510,12 +510,15 @@ async def chat(
     usage = {"provider": "rules", "tokens": 0}
 
     async def run():
+        needs_address = False
+        placed = False
         started = monotonic()
         lang = language.detect(body.message, state.get("language"))
         try:
             async with asyncio.timeout(75), connect(token) as client:
 
                 async def call(name, **kwargs):
+                    nonlocal needs_address, placed
                     start = monotonic()
                     result = await client.call_tool(name, kwargs)
                     event = {
@@ -526,7 +529,23 @@ async def chat(
                     trace.append(event)
                     await queue.put({"tool": event})
                     if result.isError:
+                        if (
+                            name in {"preview_order", "approve_order", "place_order"}
+                            and "Delivery address required." in result.content[0].text
+                        ):
+                            needs_address = True
+                            raise ToolFailure("Where should we deliver your order?")
+                        if (
+                            name == "preview_order"
+                            and "Add a dish before previewing."
+                            in result.content[0].text
+                        ):
+                            raise ToolFailure(
+                                "Your cart is empty. What would you like?"
+                            )
                         raise ToolFailure(safe_failure(name, result.content[0].text))
+                    if name == "place_order":
+                        placed = True
                     if (
                         name == "place_order"
                         and os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1"
@@ -547,6 +566,8 @@ async def chat(
         state["language"] = lang
         answer = language.localize(answer, lang)
         turn = {
+            "needs_address": needs_address,
+            "placed": placed,
             "language": lang,
             "cards": state.pop("cards", []),
             "message": body.message,

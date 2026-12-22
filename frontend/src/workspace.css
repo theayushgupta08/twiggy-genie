@@ -1,0 +1,348 @@
+.dashboardLink,
+.dashHome button,
+.panelTabs button,
+.addressBox button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--panel);
+  padding: 0 15px;
+  min-height: 42px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.dashHome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px;
+  margin-bottom: 26px;
+  background: linear-gradient(110deg, var(--soft), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+}
+.dashHome h1 {
+  font-size: clamp(24px, 3vw, 38px);
+  margin: 8px 0;
+}
+.dashHome p {
+  margin: 0;
+  color: var(--muted);
+}
+.dashHome div:last-child {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+body:has(.geniePage) #root {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+body:has(.geniePage) header nav {
+  width: 96%;
+  height: 62px;
+}
+.geniePage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.geniePage .proof,
+.panelTabs {
+  display: none;
+}
+.geniePage .modes {
+  margin: 0;
+  padding: 8px 2%;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  position: static;
+}
+.geniePage .modes button,
+.geniePage .dashboardLink {
+  font-size: 14px;
+  height: 36px;
+  min-height: 36px;
+}
+.geniePage > div:has(> .genieGrid):not([hidden]) {
+  flex: 1;
+  min-height: 0;
+}
+.geniePage .genieGrid {
+  display: grid;
+  height: 100%;
+  gap: 0;
+  grid-template-columns: clamp(216px, 18vw, 310px) minmax(0, 1fr) clamp(
+      254px,
+      21vw,
+      350px
+    );
+}
+.geniePage .genieGrid > :is(aside, .conversation) {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px;
+}
+.geniePage .genieGrid > aside {
+  overflow: auto;
+  scrollbar-width: thin;
+  background: color-mix(in srgb, var(--panel) 55%, var(--paper));
+  overflow-wrap: anywhere;
+}
+.geniePage .genieGrid .threads {
+  border-right: 1px solid var(--line);
+}
+.geniePage .genieGrid .cartRail {
+  border-left: 1px solid var(--line);
+}
+.threads h2 {
+  margin: 30px 6px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.threads button {
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  margin: 3px 0;
+  padding: 10px;
+  gap: 10px;
+  height: auto;
+  min-height: 42px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+.threads span,
+.threadTitle {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.threads svg {
+  flex: none;
+}
+.threads button:is(:hover, [aria-current]) {
+  background: var(--soft);
+}
+.threads button.startChat,
+.threads button.startChat:hover,
+.addressBox button {
+  background: #ad390b;
+  color: white;
+}
+.cartRail h2 {
+  margin-top: 4px;
+}
+.cartRail button {
+  gap: 8px;
+}
+.geniePage .conversation.engaged {
+  background: var(--panel);
+}
+.geniePage .conversation .threadTitle {
+  flex: none;
+  font-size: 15px;
+  font-weight: 750;
+  border-bottom: 1px solid var(--line);
+  padding: 0 2px 14px;
+}
+.geniePage .conversation .stage {
+  top: 65px;
+  width: 105px;
+}
+.geniePage .conversation.engaged .stage {
+  top: 9px;
+  left: 20px;
+  transform: none;
+  width: 32px;
+}
+.geniePage .engaged .stage :is(button, b) {
+  display: none;
+}
+.geniePage .engaged .threadTitle {
+  padding-left: 44px;
+}
+.geniePage .conversation :is(.transcript, .voice) {
+  width: min(100%, 790px);
+  margin-inline: auto;
+  min-height: 0;
+}
+.geniePage .conversation .voice {
+  flex-shrink: 0;
+  margin-block: 6px 0;
+}
+.geniePage .composer {
+  padding: 10px 10px 10px 16px;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--paper) 50%, var(--panel));
+  box-shadow: 0 6px 22px #37132d0d;
+}
+.geniePage .composer input {
+  background: transparent;
+}
+.geniePage .welcome h1 {
+  font-size: clamp(28px, 3vw, 46px);
+}
+.geniePage .ideas {
+  max-width: 540px;
+}
+.addressBox {
+  display: grid;
+  gap: 12px;
+  margin-block: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--soft);
+}
+.addressBox label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+.addressBox label span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.addressBox :is(label, input) {
+  min-width: 0;
+  width: 100%;
+}
+.addressBox input {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  font-size: 16px;
+}
+.addressBox p,
+.deliveryTo {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.deliveryTo {
+  margin: 12px 0;
+}
+@media (max-width: 980px) {
+  .geniePage .genieGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .panelTabs {
+    display: flex;
+    padding: 6px;
+    gap: 4px;
+    background: var(--paper);
+  }
+  .panelTabs button {
+    flex: 1;
+    font-size: 13px;
+    min-height: 36px;
+    padding: 0 5px;
+    border: 0;
+    background: transparent;
+  }
+  .panelTabs [aria-pressed="true"] {
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--accent);
+  }
+  .geniePage .genieGrid:not([data-panel="chats"]) .threads,
+  .geniePage .genieGrid:not([data-panel="cart"]) .cartRail,
+  .geniePage .genieGrid:not([data-panel="chat"]) .conversation {
+    display: none;
+  }
+  .geniePage .genieGrid > :is(aside, .conversation) {
+    padding: 12px;
+  }
+  .geniePage .conversation.engaged .stage {
+    top: 4px;
+    left: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .modes .dashboardLink {
+    font-size: 12px;
+    padding-inline: 9px;
+    min-height: 38px;
+  }
+  .modes button:not(.theme) svg,
+  .geniePage .modes button[aria-pressed="true"] {
+    display: none;
+  }
+  .modes {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .modes button {
+    padding: 0 8px;
+  }
+  .geniePage .modes {
+    padding: 4px 10px;
+  }
+  body:has(.geniePage) header nav {
+    height: auto;
+    min-height: 50px;
+  }
+  .geniePage .conversation:not(.engaged) .stage {
+    top: 50px;
+    width: 75px;
+  }
+  .geniePage .conversation:not(.engaged) .transcript {
+    margin-top: 76px;
+  }
+  .geniePage .composer {
+    padding: 6px 6px 6px 10px;
+  }
+  .geniePage .conversation .voice {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dashHome {
+    padding: 14px;
+  }
+  .dashHome button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+}
+.geniePage .conversation.engaged .stage {
+  position: absolute;
+  height: auto;
+  margin: 0;
+}
+.geniePage .conversation.engaged .stage svg {
+  width: 100%;
+}
+body:has(.geniePage) .trackPill {
+  position: static;
+  transform: none;
+  margin: 5px auto;
+}
+.geniePage .transcript {
+  scrollbar-gutter: stable;
+  scroll-padding-bottom: 10px;
+}
+.geniePage .transcript .consent {
+  margin-block: 12px;
+}
+@media (max-width: 980px) {
+  .geniePage .genieGrid > aside {
+    border: none;
+  }
+}

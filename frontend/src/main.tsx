@@ -8,7 +8,7 @@ import type { Dish } from "./menu";
 import { Chat } from "./Chat";
 import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
-import { Account } from "./Account";
+import { Account, type Profile } from "./Account";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,6 +29,7 @@ import "./style.css";
 import "./theme.css";
 import "./shopping.css";
 import "./comfort.css";
+import "./workspace.css";
 
 function App() {
   const [dark, setDark] = useState(
@@ -38,9 +39,10 @@ function App() {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     localStorage.setItem("twiggy-theme", dark ? "dark" : "light");
   }, [dark]);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [signed, setSigned] = useState(false);
   const [chat, setChat] = useState(
-    !invite && !["/explore", "/favourites"].includes(location.pathname),
+    !invite && ["/", "/genie"].includes(location.pathname),
   );
   const [ready, setReady] = useState(false);
   function account() {
@@ -52,7 +54,8 @@ function App() {
       account();
       return;
     }
-    if (!invite && !chat) history.pushState(null, "", "/genie");
+    if (!invite && location.pathname !== "/genie")
+      history.pushState(null, "", "/genie");
     setChat(true);
     const calm =
       matchMedia("(prefers-reduced-motion:reduce)").matches ||
@@ -114,14 +117,16 @@ function App() {
         );
       } else if (path === "/genie") {
         setChat(true);
-      } else if (path === "/explore") {
+      } else if (
+        ["/explore", "/dashboard", "/home", "/favourites", "/"].includes(path)
+      ) {
+        setOnlySaved(path === "/favourites");
         setChat(false);
         setVenue(undefined);
       }
     }
     function back() {
-      if (!invite && ["/", "/home"].includes(location.pathname)) setChat(true);
-      else restore();
+      if (!invite) restore();
     }
     if (location.pathname.startsWith("/restaurant/")) restore();
     window.addEventListener("popstate", back);
@@ -171,7 +176,7 @@ function App() {
   const orders: ReturnType<typeof useOrders> = useOrders(signed, session, () =>
     basket.open(),
   );
-  const basket = useBasket(session, orders.open);
+  const basket = useBasket(session, orders.open, { profile, setProfile });
   const [cuisine, setCuisine] = useState("");
   const [fast, setFast] = useState(false);
   const [rated, setRated] = useState(false);
@@ -214,8 +219,8 @@ function App() {
     if (!signed) return;
     if (location.pathname === "/orders") orders.open();
     else if (["/cart", "/checkout"].includes(location.pathname)) basket.open();
-    else if (location.pathname === "/login")
-      window.history.replaceState(null, "", "/home");
+    else if (["/", "/login"].includes(location.pathname) && !invite)
+      window.history.replaceState(null, "", chat ? "/genie" : "/dashboard");
   }, [signed]);
   const cuisines = Array.from(
     new Set(data?.dishes.map((d) => d.cuisine)),
@@ -235,7 +240,11 @@ function App() {
     <>
       <header className={signed ? "" : "guest"}>
         <nav>
-          <a href="/" className="wordmark" aria-label="Twiggy Genie">
+          <a
+            href={signed ? "/dashboard" : "/"}
+            className="wordmark"
+            aria-label="Twiggy Genie"
+          >
             <img alt="" src="/genie.svg" />
             Twiggy <b>Genie</b>
           </a>
@@ -258,6 +267,8 @@ function App() {
             </label>
           )}
           <Account
+            profile={profile}
+            setProfile={setProfile}
             cities={data?.cities ?? []}
             selectCity={(c, user) => {
               if (!ready) {
@@ -284,7 +295,7 @@ function App() {
       {orders.pill}
       {orders.toast}
       {basket.panel}
-      <main>
+      <main className={signed && chat && !invite ? "geniePage" : ""}>
         {!signed ? (
           <Landing
             start={(menu) => {
@@ -304,6 +315,9 @@ function App() {
               </div>
             )}
             <div className="modes">
+              <a className="dashboardLink" href="/dashboard">
+                Dashboard
+              </a>
               <button aria-pressed={chat} onClick={summon}>
                 <Sparkles size={17} /> Ask Genie
               </button>
@@ -364,6 +378,32 @@ function App() {
                 </div>
               ) : (
                 <>
+                  {["/dashboard", "/home"].includes(location.pathname) && (
+                    <section className="dashHome">
+                      <div>
+                        <small>YOUR DASHBOARD</small>
+                        <h1>What’s on the menu?</h1>
+                        <p>
+                          {profile?.address
+                            ? "Delivering to " +
+                              profile.address +
+                              " · " +
+                              profile.city
+                            : "Add a delivery address before checkout."}
+                        </p>
+                      </div>
+                      <div>
+                        <button onClick={orders.open}>
+                          <Clock3 size={17} />
+                          My orders
+                        </button>
+                        <button onClick={account}>
+                          <MapPin size={17} />
+                          {profile?.address ? "Edit address" : "Add address"}
+                        </button>
+                      </div>
+                    </section>
+                  )}
                   <small>DISCOVER · {city.toUpperCase()}</small>
                   <h1>
                     Popular in <em>{city}</em>

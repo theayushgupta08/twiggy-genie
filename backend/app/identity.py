@@ -154,6 +154,28 @@ def update_profile(user: User, profile: Profile) -> Account:
     return Account(kind=user.kind, **profile.model_dump())
 
 
+class DeliveryAddress(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    address: str = Field(min_length=1, max_length=500)
+
+
+@router.patch("/profile/address", dependencies=browser)
+def save_address(user: User, body: DeliveryAddress) -> Account:
+    with engine().begin() as conn:
+        row = (
+            conn.execute(
+                profiles.update()
+                .where(profiles.c.id == user.id)
+                .values(address=body.address)
+                .returning(*[profiles.c[k] for k in Account.model_fields])
+            )
+            .mappings()
+            .one()
+        )
+        conn.execute(previews.delete().where(previews.c.profile_id == user.id))
+    return Account.model_validate(row)
+
+
 def start(
     response: Response, kind: str, subject: UUID | None = None, remember: bool = False
 ):

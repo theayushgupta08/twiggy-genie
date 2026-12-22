@@ -30,6 +30,8 @@ The authenticated profile ID comes from the session join. No profile ID is accep
 
 The current profile stores one editable address and an array of normalized allergen labels. Saved preferences do not yet filter the browsing catalogue. Cart changes and reviews enforce the profile on the server.
 
+Member and demo checkouts require a nonblank delivery address. The shared cart lock checks it during preview, approval and placement. PATCH `/api/profile/address` updates only the signed-in profile’s address and invalidates prior confirmations. The browser requests a new preview after saving. The address stays out of chat messages and model input. Evaluation tokens retain the address-free assessment contract.
+
 ## Discovery and carts
 
 Discovery and cart pricing share one menu query. Rating filters use the restaurant rating. Prep time, vegetarian and Jain flags, price, spice and allergens belong to individual dishes. ETA equals prep time plus travel minutes rounded up, using Haversine distance at an assumed 20 km/h. Cart ETA uses the longest prep time with parallel preparation and one delivery. Carts use the saved city centre because address text has no geocoded coordinates.
