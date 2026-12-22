@@ -9,7 +9,10 @@ type Profile = {
   diet: string;
   allergens: string[];
 };
-type Props = { cities: string[]; selectCity: (city: string) => void };
+type Props = {
+  cities: string[];
+  selectCity: (city: string, signed: boolean) => void;
+};
 
 async function api(path: string, method = "GET", data?: unknown) {
   const response = await fetch("/api/" + path, {
@@ -47,7 +50,7 @@ export function Account({ cities, selectCity }: Props) {
   }
   function signedOut() {
     setProfile(null);
-    selectCity("Bengaluru");
+    selectCity("Bengaluru", false);
     dialog.current?.close();
   }
   function mail(purpose: string) {
@@ -66,7 +69,7 @@ export function Account({ cities, selectCity }: Props) {
   const [notice, setNotice] = useState("");
   function apply(p: Profile | null) {
     setProfile(p);
-    if (p) selectCity(p.city);
+    selectCity(p?.city ?? "Bengaluru", !!p);
   }
   useEffect(() => {
     api("account/options")
@@ -144,7 +147,7 @@ export function Account({ cities, selectCity }: Props) {
     <>
       <button
         className="account"
-        disabled={busy}
+        disabled={busy && !!profile}
         onClick={() => dialog.current?.showModal()}
       >
         <UserRound size={17} />
@@ -241,7 +244,7 @@ export function Account({ cities, selectCity }: Props) {
                     run(async () => {
                       await api("auth/logout", "POST");
                       setProfile(null);
-                      selectCity("Bengaluru");
+                      selectCity("Bengaluru", false);
                       dialog.current?.close();
                     })
                   }
