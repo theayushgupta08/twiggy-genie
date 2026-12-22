@@ -15,7 +15,7 @@ Order a simulated meal through a web conversation or any MCP client that support
 1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
 2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Expand the tool calls to see how Genie searched, edited the cart and prepared the preview.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
-4. Say “yes” only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
+4. Choose **Review my order** or say “no” when asked about adding more. “Yes” at this shopping prompt keeps the cart open. Say “yes” to the separate checkout question only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
 
 Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. **Dictate** fills an editable draft where browser speech recognition is available. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
 

@@ -19,6 +19,8 @@ type Turn = {
   message: string;
   answer: string;
   pending: boolean;
+  shopping?: boolean;
+  approval?: string;
   tools: Trace[];
   usage: { provider: string; reason?: string };
   order_id?: string;
@@ -297,11 +299,26 @@ export function Chat({
           {last?.order_id && (
             <LiveOrder key={last.order_id} id={last.order_id} open={orders} />
           )}
+          {!busy && last?.shopping && (
+            <div className="consent">
+              <button onClick={() => send("yes")}>Add something else</button>
+              <button onClick={() => send("Review my order")}>
+                Review my order
+              </button>
+            </div>
+          )}
           {!busy && last?.pending && (
             <div className="consent">
-              <button onClick={() => send("yes")}>Yes</button>
-              <button onClick={() => send("no")}>No</button>
+              <button onClick={() => send("yes")}>
+                {last.approval ? "Approve amount" : "Place order"}
+              </button>
+              <button onClick={() => send("no")}>Keep shopping</button>
             </div>
+          )}
+          {last?.pending && (
+            <p className="disclosure">
+              Demo only. No payment or real delivery.
+            </p>
           )}
           {error && <p role="alert">{error}</p>}
           <div ref={bottom} />

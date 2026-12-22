@@ -3,7 +3,12 @@
 import re
 
 PROMPTS = {
-    "Place this simulated order?": ("यह डेमो ऑर्डर करें?", "Demo order karein?"),
+    "Place this order?": ("यह ऑर्डर करें?", "Order karein?"),
+    "Would you like to add anything else?": (
+        "और कुछ जोड़ना है?",
+        "Aur kuch add karna hai?",
+    ),
+    "What else would you like to add?": ("और क्या जोड़ें?", "Aur kya add karein?"),
     "Reply yes or no.": ("हाँ या नहीं कहें।", "Haan ya nahi boliye."),
     "This exceeds ₹2,000. Approve this amount separately?": (
         "₹2,000 से ज़्यादा है। अलग से मंज़ूरी दें?",

@@ -192,3 +192,29 @@ def test_provider_retry_only_on_transient_failures(monkeypatch):
         else:
             assert len(calls) == 1 and usage["provider"] == "rules-fallback"
             assert "private" not in usage["reason"]
+
+
+def test_yes_after_cart_add_does_not_checkout():
+    from app.genie import shopping
+
+    state = {"pending": {"step": None, "id": "stale"}}
+    cart = {
+        "total_inr": 200,
+        "eta_minutes": 20,
+        "items": [{"dish": {"restaurant": "Cafe", "name": "Pizza"}, "quantity": 1}],
+    }
+    assert "anything else" in shopping(state, cart)
+
+    async def forbidden(*args, **kwargs):
+        raise AssertionError("Shopping must not execute an approval")
+
+    assert "add" in asyncio.run(decide("yes", state, forbidden, {}))
+    assert "no active" in asyncio.run(decide("yes", state, forbidden, {}))
+    shopping(state, cart)
+
+    async def only_preview(name, **kwargs):
+        assert name == "preview_order"
+        return {"cart": cart, "confirmation_id": "new", "required_approval": None}
+
+    assert "Place this order" in asyncio.run(decide("no", state, only_preview, {}))
+    assert state["pending"]["id"] == "new"
