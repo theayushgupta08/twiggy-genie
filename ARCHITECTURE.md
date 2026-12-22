@@ -108,6 +108,7 @@ flowchart LR
     Browser -->|Session cookie| API[FastAPI]
     API -->|Chat| Genie
     Genie -->|Optional extraction| Gemini
+    Genie -.->|Fallback extraction| Groq
     Genie -->|SDK| MCP
     Assistant -->|Bearer| MCP
     MCP --> Commerce
@@ -116,7 +117,7 @@ flowchart LR
     API -->|Login| Auth[Supabase Auth]
 ```
 
-Genie can ask one clarifying question when no actionable constraint is present. Otherwise it searches, filters on hard constraints, then ranks. Opt-in preferences influence ranking. A model response cannot issue checkout consent. A timeout, provider error or invalid plan routes to the local parser and exposes only a short reason. A valid fallback result is counted as task success but cannot be credited to Gemini.
+Genie can ask one clarifying question when no actionable constraint is present. Otherwise it searches, filters on hard constraints, then ranks. Opt-in preferences influence ranking. A model response cannot issue checkout consent. A timeout, provider error or invalid plan moves to the second provider when one is configured, then to the local parser, and exposes only a short reason. A valid fallback result is counted as task success but cannot be credited to Gemini.
 
 Private preference and retry records use distinct stable IDs derived from the profile, in the existing conversation store. They contain no turns and are excluded from history. This avoided a production migration. A dedicated table would simplify future retention, indexing and constraints. Device favourites and ratings use browser storage. Sharing refreshes an active host cart every six seconds. A reorder rebuilds an empty cart from an owned snapshot using current prices and restrictions. It needs a fresh checkout review.
 

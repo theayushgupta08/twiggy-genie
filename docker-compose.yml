@@ -39,6 +39,9 @@ services:
       SUPABASE_AUTH_URL: http://auth:9999
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      PRIMARY_MODEL: ${PRIMARY_MODEL:-gemini}
       COOKIE_SECURE: "false"
       DATABASE_URL: postgresql+psycopg://postgres:localonly@db:5432/twiggy
     depends_on:
