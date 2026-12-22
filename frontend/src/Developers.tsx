@@ -82,8 +82,10 @@ export function Developers() {
   );
   return (
     <main className="lab">
-      <a href="/">← Twiggy Genie</a> ·{" "}
-      <a href="/evaluations">Evaluation results</a>
+      <a href="/">
+        <img className="labLogo" alt="" src="/genie.svg" /> Twiggy Genie
+      </a>{" "}
+      · <a href="/evaluations">Evaluation results</a>
       <h1>Connect to Twiggy MCP</h1>
       <p>
         Try a simulated order from a client supporting Streamable HTTP and

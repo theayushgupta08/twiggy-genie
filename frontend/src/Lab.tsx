@@ -67,7 +67,10 @@ export function Evaluations() {
   );
   return (
     <main className="lab">
-      <a href="/">← Twiggy Genie</a> · <a href="/developers">Connect MCP</a>
+      <a href="/">
+        <img className="labLogo" alt="" src="/genie.svg" /> Twiggy Genie
+      </a>{" "}
+      · <a href="/developers">Connect MCP</a>
       <h1>Evaluation results</h1>
       <p>
         Recorded runs on synthetic menus and prompts. Each case starts with a

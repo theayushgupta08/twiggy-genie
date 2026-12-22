@@ -1,0 +1,165 @@
+.labLogo {
+  width: 40px;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.comfort {
+  margin: 12px auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+.comfort summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+.identity .comfort label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  margin-block: 16px;
+}
+.identity .comfort input {
+  accent-color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+@keyframes popIn {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.5;
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+}
+.heart[aria-pressed="true"] svg,
+.basketButton,
+.receipt button,
+button[aria-pressed="true"] svg {
+  animation: popIn 0.36s ease-out;
+}
+.reviewBox,
+.cover,
+.chatMessage,
+details[open] > :not(summary),
+.basket .cartLine,
+main.lab,
+.lab details,
+.basket > h2 {
+  animation: reveal 0.27s ease-out;
+}
+@media (hover: hover) {
+  .photo img,
+  .venue img {
+    transition: transform 0.4s;
+  }
+  article:hover .photo img,
+  .venue:hover img {
+    transform: scale(1.04);
+  }
+}
+:root[data-reading="yes"]
+  :is(
+    p,
+    label,
+    input,
+    select,
+    button,
+    li,
+    .conversation,
+    .lab p,
+    .allergens,
+    small,
+    .chatTools select
+  ) {
+  font-size: max(1.04rem, 1em);
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+:root[data-reading="yes"] :is(button, select) {
+  height: auto;
+  min-height: 44px;
+}
+:root[data-reading="yes"] :is(.modes, nav, .chatTools, .filterBar, .tools) {
+  flex-wrap: wrap;
+}
+:root[data-contrast="yes"] {
+  --ink: #170917;
+  --muted: #422c37;
+  --accent: #9b2900;
+  --line: #966e81;
+}
+:root[data-contrast="yes"][data-theme="dark"] {
+  --ink: white;
+  --muted: #fff9f4;
+  --accent: #ffbb82;
+  --line: #c396aa;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  body:has(.composer input:focus) .trackPill {
+    visibility: hidden;
+  }
+}
+:root[data-motion="yes"] *,
+:root[data-motion="yes"] *::before,
+:root[data-motion="yes"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 760px) {
+  :root[data-reading="yes"] .modes {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  :root[data-reading="yes"] .modes button {
+    padding-inline: 7px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  :root[data-reading="yes"] .modes button:not(.theme) svg {
+    display: none;
+  }
+  :root[data-reading="yes"] .conversation:not(.engaged) .stage {
+    position: relative;
+    flex-shrink: 0;
+    width: 78px;
+    top: 0;
+    left: 0;
+    transform: none;
+    margin: auto;
+  }
+  :root[data-reading="yes"] .conversation:not(.engaged) .transcript {
+    margin-top: 0;
+  }
+  :root[data-reading="yes"] .chatTools {
+    flex-wrap: nowrap;
+  }
+  :root[data-reading="yes"] .chatTools :is(button, select) {
+    font-size: 14px;
+    max-width: 51%;
+    padding-inline: 5px;
+  }
+}
