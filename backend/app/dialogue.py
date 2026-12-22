@@ -64,6 +64,124 @@ QUESTION = re.compile(
     r"^(?:is (?:it|this|that)|does (?:it|this|that)|what(?:'s| is) in (?:it|this|that)|"
     r"how (?:spicy|long)|when will (?:it|this)|(?:any )?(?:allergens?|ingredients?)$)\b"
 )
+# "Add it" said the way people say it, including "card" misheard for "cart".
+ADD_IT = re.compile(
+    r"^(?:(?:please|yes|yeah|ok|okay|haan|sure|can you|could you|just)[ ,]+)*"
+    r"(?:(?:add|order|get|take) (?:it|this|that)(?: one)?|(?:add|isko add) kar(?:o| do)|जोड़ो|जोड़ दो)"
+    r"(?: (?:to|in|into) (?:my |the )?(?:cart|card|basket))?(?: please)?$"
+)
+# A request for ideas with no dish in it. "Order something" still gets a question.
+OPEN_ENDED = re.compile(
+    r"\b(?:suggest|recommend|craving|hungry|bhook\w*|what should i (?:eat|have)|"
+    r"something for (?:breakfast|lunch|dinner))\b|भूख"
+)
+MORE = re.compile(
+    r"^(?:please |can you |could you )*(?:(?:show|suggest|give|find|recommend)(?: me)? )?"
+    r"(?:something else|(?:some )?(?:other|more|different) (?:options?|dishes|choices|suggestions)|more|"
+    r"kuch aur(?: dikhao| batao)?|aur dikhao|कुछ और(?: दिखाओ)?)(?: please)?$"
+)
+ORDINALS = {
+    1: r"1st|first|pehl[aei]|पहल[ाेी]",
+    2: r"2nd|second|d(?:oo|u)sr[aei]|दूसर[ाेी]",
+    3: r"3rd|third|t(?:ee|i)sr[aei]|तीसर[ाेी]",
+}
+NUMERALS = {1: "1|one|ek|एक", 2: "2|two|do|दो", 3: "3|three|teen|तीन"}
+NOT_A_CHOICE = re.compile(
+    r"\b(?:don'?t|not|no|without|remove|delete|cancel|instead|except|other|different|allerg\w*|"
+    r"is|are|does|what|why|how|which|tell|compare|show|suggest|under|below|less|cheaper|nahi|mat|hatao)\b|\?|नहीं|हटा"
+)
+SIZES = {"regular", "large", "special", "combo", "half", "full", "small", "medium"}
+
+
+def words(text):
+    return re.findall(r"[^\W_]+", text.casefold())
+
+
+def chosen(phrase, options):
+    """Which shown dishes a reply picks: (indexes, quantity). None if it picks nothing.
+
+    Reads positions ("option one", "the second one", "pehla wala") and shown names.
+    Index 9 stands for a position when there is no such option.
+    """
+    if NOT_A_CHOICE.search(phrase):
+        return None
+    many = re.search(r"\b(\d{1,2}|two|three|four|five)\s+(?:plates? )?of\b", phrase)
+    quantity = intent.count(many[1]) if many else None
+    rest = phrase.replace(many[0], " ") if many else phrase
+    label = r"(?:options?|number|choice|dish|item|विकल्प)"
+    picks = []
+    for number, ordinal in ORDINALS.items():
+        numeral = NUMERALS[number]
+        if (
+            re.search(rf"{label}\s*(?:no\.?\s*)?(?:{numeral})(?!\w)", rest)
+            or re.search(rf"{label}\s.*(?:and|&|aur|और)\s+(?:{numeral})(?!\w)", rest)
+            or re.search(rf"(?<!\w)(?:{ordinal})(?!\w)", rest)
+            or re.fullmatch(rf"(?:the |add )?(?:{numeral})", rest.strip())
+        ):
+            picks.append(number - 1)
+    said = set(words(rest))
+    if picks:
+        # "First add a pizza" names something else, so it is not a position.
+        terms = intent.parse(rest).terms
+        shown = " ".join(o["name"].casefold() for o in options)
+        if any(term not in shown for term in terms):
+            return None
+        return [p if p < len(options) else 9 for p in picks], quantity
+    if re.search(r"\b(?:both|all|dono)\b", rest) and 1 < len(options) <= 3:
+        if "both" not in said and "dono" not in said or len(options) == 2:
+            return list(range(len(options))), quantity
+    matches = []
+    for index, option in enumerate(options):
+        name = words(option["name"])
+        core = [w for w in name if w not in SIZES]
+        if core and said.issuperset(core):
+            sized = len(said & SIZES & set(name))
+            matches.append((-len(core), -sized, index))
+    # Two dishes in one sentence need a search across a whole menu.
+    if not matches or re.search(r"\b(?:and|aur|plus)\b|और|&", rest):
+        return None
+    return [min(matches)[2]], quantity
+
+
+def switch_reply(phrase, switch):
+    """Read an answer to "switch or keep". Anything vague returns "ask" or None."""
+    said = lambda pattern: re.search(pattern, phrase)  # noqa: E731
+    negative = said(r"\b(?:no|nope|don'?t|do not|nahi|mat)\b|नहीं")
+    new = said(r"\b(?:new|this|latest|naya|other)\b|नया")
+    old = said(r"\b(?:earlier|old|previous|first|current|existing|purana|my)\b|पुराना")
+    drop = said(r"\b(?:cancel|remove|delete|discard|clear|hatao|hata do)\b|हटा")
+    if said(r"\b(?:keep|stay|same restaurant|rakho|rehne do)\b|रखो|रहने दो"):
+        return "switch" if new and not old else "keep"
+    if drop and new and not old:
+        return "keep"
+    if negative or phrase == "cancel":
+        return "keep"
+    if drop and old:
+        return "switch"
+    if said(
+        r"\b(?:switch|change (?:the )?restaurant|start over|replace|badal\w*)\b|बदल"
+    ):
+        return "switch"
+    if switch["to"]["restaurant"].casefold() in phrase:
+        return "switch"
+    if switch["from"].casefold() in phrase:
+        return "keep"
+    if phrase in YES or phrase in UNCLEAR or phrase in PLACE:
+        return "ask"
+    return None
+
+
+def offer_switch(state, lines, option):
+    """One order is one kitchen. Say so, and let the person decide what to give up."""
+    current = lines[0]["dish"]["restaurant"]
+    state["switch"] = {"from": current, "to": option}
+    return (
+        f"Your cart is from {current}. {option['name']} is from {option['restaurant']}.\n"
+        + SWITCH
+    )
+
+
+SWITCH = "One order can only come from one restaurant. Switch and remove your current items, or keep them?"
 HELP = (
     "I find dishes that fit your diet, allergies, budget and delivery time, and I ask before ordering. "
     "Try “spicy veg under ₹300 in 30 minutes”, “cancel my order” or “where is my order”. What would you like?"

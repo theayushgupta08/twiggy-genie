@@ -29,7 +29,7 @@ No password is shared, because every login creates its own isolated profile.
 | Commerce API: restaurants, menus, carts, orders, status simulator | Working | [API tests](backend/tests) |
 | Twiggy v1 data with original IDs | Working. 120 restaurants, 3,000 dishes | `GET /api/restaurants/R001/menu` |
 | Remote MCP server: Streamable HTTP, bearer token per user, 14 tools | Working | [SDK check](scripts/check_mcp.py) |
-| Genie chat: streamed replies, visible tool calls with inputs, live editable cart | Working | `/genie` |
+| Genie chat: streamed replies, visible steps for every tool call, live editable cart | Working | `/genie` |
 | Consent: preview, separate budget and above-₹2,000 approvals, single-use confirmation | Working | [Review tests](backend/tests/test_review.py) |
 | Diet and allergy rules, including ones stated only in chat | Working. Relies on menu labels | [Dialogue tests](backend/tests/test_dialogue.py) |
 | Evaluation on the 40 supplied intents | 35 pass, 0 constraint violations | [Evaluation](#evaluation) |
@@ -43,7 +43,7 @@ No password is shared, because every login creates its own isolated profile.
 | Tool | Used for | How the result was checked |
 | --- | --- | --- |
 | OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, synthetic evaluation |
-| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 46 new backend tests, 14 multi-turn conversations, both evaluation suites re-run |
+| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 46 new backend tests, 16 multi-turn conversations, both evaluation suites re-run |
 | Gemini (runtime, optional) | Extracts dish, budget, diet and time from a message | Output is schema-checked. It cannot select tools, approve amounts or place orders |
 
 Conversations that went wrong and what changed are recorded in the [release notes](CHANGELOG.md).
@@ -54,19 +54,19 @@ Conversations that went wrong and what changed are recorded in the [release note
 - [Ask Genie](https://twiggy-genie-ag08.vercel.app/genie) for a meal or try **Surprise me** for a shortlist that leaves your cart unchanged.
 - [Browse restaurants](https://twiggy-genie-ag08.vercel.app/explore), filter by cuisine and delivery time, save a favourite or undo a cart removal.
 - [Open Orders](https://twiggy-genie-ag08.vercel.app/orders) to follow the kitchen and rider. Choose **Notify me about deliveries** for optional updates outside Orders. Delivery depends on browser permissions and function availability. See [device setup](DEPLOYMENT.md#install-and-check-notifications).
-- Open **Profile → Reading & motion** for larger text, stronger contrast or reduced motion. **Install Twiggy** offers browser-specific installation instructions.
+- Open **Profile → Display** for larger text, stronger contrast, reduced motion or technical details in chat. **Install Twiggy** offers browser-specific installation instructions.
 - [Try the widget](https://twiggy-genie-ag08.vercel.app/developers#widget) with the same signed-in account. [Integrate it](docs/WIDGET.md) using a web component or React. Third-party inline chat requires a host authentication adapter.
 
 ## Try a conversation
 
 1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
-2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply with its timing. Expand one to see its exact inputs. The cart beside the chat updates as tools run and can be edited there.
+2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply in plain words, such as “Found matching dishes”. Reviewers can open `/genie?details=1`, or turn on **Profile → Display → Technical details in chat**, to see tool names, exact inputs, timing and the model. The cart beside the chat updates as tools run and can be edited there.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
 4. Choose **Review my order** or say “no” when asked about adding more. “Yes” at this shopping prompt keeps the cart open. If prompted, type a delivery address and choose **Save and review**. Use a fictional address for demos. Say “yes” to the separate checkout question only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
 
 Also try “I’m allergic to milk” followed by “order dal”, “order 2 masala dosas and 1 idli”, “what’s in it?”, and “cancel my order” after placing one. An allergy or diet stated in chat applies until you start a new chat. If the menu does not label an allergen, such as mustard, Genie declines instead of guessing.
 
-Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. Press Space twice outside a form field or use **Ask Genie**. Genie follows the language of each transcript. The browser starts with Hindi for a Hindi locale and Indian English otherwise, then uses the latest conversation language. Speech recognition supports one locale at a time. If the browser mishears a switch, type a sentence in the new language. Typing replaces the waveform with **Send**. Choose the microphone **Speak** for one request or **Hands-free** to listen again after each reply. In Hands-free mode you can speak over a reply. Genie stops playback as soon as the browser detects speech and keeps listening to the same utterance. Use **Interrupt** on devices that cannot listen during playback. Headphones help keep the speaker out of the microphone. Words appear as your browser recognizes them. Pause for about 1.8 seconds after the final words, or choose **Done speaking**. **Stop voice** cancels unsent speech. If recognition stops before the words are final, check the draft before sending. Try “show my cart”, “review my order” and “place order”. Voice checkout requires an explicit phrase with sufficient recognition confidence. A spoken “yes” alone cannot place the order. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
+Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. Press Space twice outside a form field or use **Ask Genie**. Genie follows the language of each transcript. The browser starts with Hindi for a Hindi locale and Indian English otherwise, then uses the latest conversation language. Speech recognition supports one locale at a time. If the browser mishears a switch, type a sentence in the new language. Typing replaces the waveform with **Send**. Choose the microphone **Speak** for one request or **Hands-free** to listen again after each reply. In Hands-free mode you can speak over a reply. Genie stops playback when it hears words that are not in its own reply, and keeps listening to the same utterance. Use **Interrupt** on devices that cannot listen during playback. Headphones help keep the speaker out of the microphone. Words appear as your browser recognizes them. Pause for about 1.8 seconds after the final words, or choose **Done speaking**. **Stop voice** cancels unsent speech. If recognition stops before the words are final, check the draft before sending. Try “show my cart”, “review my order” and “place order”. Voice checkout requires an explicit phrase with sufficient recognition confidence. A spoken “yes” alone cannot place the order. Under every reply are buttons to copy it, read it aloud and edit the message that led to it. **Share** appears where the browser supports it. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
 
 To share, expand **Group order** in the cart sidebar. Create an invite and copy the link privately. A signed-in friend can open it and contribute from **Explore menu**. Use the same city and restaurant. Choose **I’m done** to signal readiness. The host sees anonymous guest totals and a separate live cart. Totals show what each guest added before any host edits. Only the host reviews and approves checkout. Clear the cart or select **Stop sharing** to invalidate the invite.
 
@@ -84,7 +84,7 @@ Open [the menu](http://localhost:5173), [API documentation](http://localhost:800
 
 ### Optional Gemini extraction
 
-Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. With no key, the deterministic parser works offline. The provider label in chat distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of assessment chats. Rules handle purchasing consent even with Gemini enabled.
+Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. With no key, the deterministic parser works offline. The provider label, shown with technical details on, distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of assessment chats. Rules handle purchasing consent even with Gemini enabled.
 
 ### Development without Docker
 

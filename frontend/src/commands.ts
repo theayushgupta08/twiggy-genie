@@ -1,4 +1,4 @@
-type Stage = "approval" | "placement" | "shopping" | "search";
+type Stage = "approval" | "placement" | "shopping" | "switch" | "search";
 export function command(raw: string, confidence: number, stage: Stage) {
   const text = raw
     .trim()

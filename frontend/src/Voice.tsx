@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, ArrowUp, Mic, Volume2, Square } from "lucide-react";
-import { overlapsReply } from "./echo";
+import { AudioLines, ArrowUp, Mic, Square } from "lucide-react";
+import { heardItself, overlapsReply, someoneElse } from "./echo";
 import { command } from "./commands";
 import { pickVoice, spoken } from "./speech";
 
@@ -19,6 +19,7 @@ type Props = {
   busy: boolean;
   reply: string;
   stage: Parameters<typeof command>[2];
+  names: string[];
   turn: number;
   send: (s: string, spoken: string) => void;
   draft: (s: string) => void;
@@ -109,9 +110,13 @@ export function Voice(props: Props) {
     interrupted.current = "";
     function finished() {
       reading.current = null;
-      if (!enabled.current) change("");
-      else if (mic.current) change("listen");
-      else listen();
+      if (!enabled.current) return change("");
+      // Start a clean transcript, or the end of this reply would be joined to
+      // the person's next sentence and rejected as an echo.
+      generation.current++;
+      mic.current?.cancel();
+      mic.current = null;
+      listen();
     }
     queue.forEach((u, i) => {
       u.onend = () => {
@@ -150,12 +155,19 @@ export function Voice(props: Props) {
     const session = dictate({
       Recognizer,
       lang,
-      onSpeech: cutIn,
-      update: transcribe,
+      update: (text) => {
+        // The microphone also hears the reply. Stop only for someone else.
+        if (reading.current) {
+          if (!someoneElse(text, aloud.current)) return;
+          cutIn();
+        }
+        transcribe(text);
+      },
       fail: (text, note) => {
         if (gen !== generation.current) return;
-        if (reading.current && !text) {
-          // Some phones cannot play and record simultaneously.
+        if (reading.current && (!text || overlapsReply(text, aloud.current))) {
+          // Some phones cannot play and record at once, and an unclear echo is
+          // not a draft. Listening starts again when the reply ends.
           generation.current++;
           mic.current = null;
           return;
@@ -177,13 +189,23 @@ export function Voice(props: Props) {
           return;
         }
         transcribe("");
-        const echo = overlapsReply(transcript, interrupted.current);
+        const echo = heardItself(
+          transcript,
+          reading.current ? aloud.current : interrupted.current,
+          p.stage === "approval" || p.stage === "placement",
+          p.names,
+        );
         interrupted.current = "";
         if (echo) {
           mic.current = null;
           listen();
-          show("I may have heard my own voice. Please say that again.");
+          if (!reading.current)
+            show("I didn't catch that. Please say it again.");
           return;
+        }
+        if (reading.current) {
+          reading.current = null;
+          window.speechSynthesis.cancel();
         }
         const result = command(transcript, confidence, p.stage);
         mic.current = null;
@@ -239,6 +261,12 @@ export function Voice(props: Props) {
     function interrupt(e: KeyboardEvent) {
       if (e.key === "Escape") stop();
     }
+    function read(e: Event) {
+      const value = (e as CustomEvent<string>).detail;
+      if (value) say(value);
+      else stop();
+    }
+    window.addEventListener("genie:read", read);
     document.addEventListener("visibilitychange", hide);
     document.addEventListener("keydown", interrupt);
     const observer = new MutationObserver(() => {
@@ -251,6 +279,7 @@ export function Voice(props: Props) {
     });
     return () => {
       observer.disconnect();
+      window.removeEventListener("genie:read", read);
       document.removeEventListener("visibilitychange", hide);
       document.removeEventListener("keydown", interrupt);
       stop();
@@ -261,9 +290,11 @@ export function Voice(props: Props) {
       ? "Place order"
       : props.stage === "approval"
         ? "Approve amount"
-        : props.stage === "shopping"
-          ? "Review my order"
-          : "Show me the menu";
+        : props.stage === "switch"
+          ? "Keep my order"
+          : props.stage === "shopping"
+            ? "Review my order"
+            : "Show me the menu";
   return (
     <div className="voice">
       {mode === "listen" && caption && (
@@ -286,19 +317,10 @@ export function Voice(props: Props) {
           Interrupt
         </button>
       )}
-      {mode || auto ? (
+      {(mode || auto) && (
         <button onClick={stop}>
           <Square size={14} /> Stop voice
         </button>
-      ) : (
-        <>
-          {props.reply && window.speechSynthesis && (
-            <button disabled={props.busy} onClick={() => say(props.reply)}>
-              <Volume2 size={16} />
-              Listen
-            </button>
-          )}
-        </>
       )}
       <span role="status">
         {notice ||

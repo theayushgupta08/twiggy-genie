@@ -56,15 +56,20 @@ with sync_playwright() as runtime:
     button("Hands-free").click()
     page.evaluate("words('Order a vegetarian pizza')")
     button("Interrupt").wait_for()
-    # Speech starts before the transcript is ready. Simulate both possible
-    # cancellation callbacks, including a late end from the old utterance.
+    # A phone hears its own speaker, so sound alone must not stop the reply.
     assert page.evaluate("""()=>{
-      const prior=playback, first=rec
+      window.prior=playback; window.first=rec
       rec.onspeechstart()
-      prior.onend()
-      return playback===null && rec===first
+      words(playback.text.split(' ').slice(0,2).join(' '),false)
+      return playback===prior && rec===first
     }""")
-    page.evaluate("words('make',false)")
+    # Words that are not in the reply stop it at once, even with a late callback.
+    assert page.evaluate("""()=>{
+      words('make',false)
+      const stopped=playback===null
+      prior.onend()
+      return stopped && playback===null && rec===first
+    }""")
     expect(page.locator(".liveWords")).to_have_text("make")
     assert len(sent) == 1
     page.evaluate("words('make it two')")
@@ -82,12 +87,11 @@ with sync_playwright() as runtime:
       return [first.text, playback.text, first===playback]
     }""")
     assert not lines[2] and not any(c in "".join(lines[:2]) for c in "₹×·"), lines
-    assert page.evaluate("""()=>{
-      const echo=playback.text
-      words(echo)
-      return !playback
-    }""")
-    expect(page.locator(".voice [role=status]")).to_contain_text("my own voice")
+    # A finished echo is ignored. Playback goes on and nothing is sent.
+    page.evaluate("()=>{window.reply=playback; words(playback.text)}")
+    page.wait_for_timeout(2200)
+    assert page.evaluate("playback===reply")
+    expect(page.locator(".voice [role=status]")).to_have_text("Speak to interrupt")
     assert len(sent) == 2
     page.evaluate("words('view cart')")
     button("Interrupt").wait_for()
@@ -96,5 +100,10 @@ with sync_playwright() as runtime:
     button("Stop voice").click()
     assert page.evaluate("!playback")
     assert len(sent) == 3 and not errors, errors
+    # The button on any reply reads it without turning the microphone on.
+    page.get_by_role("button", name="Read aloud", exact=True).first.click()
+    assert page.evaluate("!!playback")
+    page.get_by_role("button", name="Stop reading").click()
+    assert page.evaluate("!playback") and len(sent) == 3
     print("Echo suppression, manual interruption and Stop voice passed", flush=True)
     browser.close()
