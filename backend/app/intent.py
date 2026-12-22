@@ -209,6 +209,35 @@ async def extract(model, key, body):
             await asyncio.sleep(0.5)
 
 
+def requests_cart(message: str, local: Intent) -> bool:
+    """Resolve an explicit request or a compact, fully constrained meal brief."""
+    text = message.strip().casefold()
+    if "?" in text or re.search(
+        r"\b(?:not|don't|never|maybe|ideas|choices|options|suggestions|recommendations|nahi|nahin|kya)\b",
+        text,
+    ):
+        return False
+    if re.match(r"^(?:please\s+)?(?:order|add)\s+", text):
+        return True
+    if local.query and re.fullmatch(
+        r"(?:mujhe|mere liye) .+ (?:chahiye|chahie|lao)[.!]?", text
+    ):
+        return True
+    # A bare brief must specify diet, heat, budget and timing. Leave questions,
+    # conversational requests and other text to the model.
+    return bool(
+        (local.veg or local.jain)
+        and (local.spice or local.mild)
+        and local.budget
+        and local.eta
+        and re.match(r"^(spicy|veg|vegetarian|jain|mild|teekha)\b", text)
+        and not re.search(
+            r"\b(?:can|could|should|would|looking|is|are|or|tell|any|available|list|compare)\b",
+            text,
+        )
+    )
+
+
 async def interpret(message):
     local = parse(message)
     key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -305,12 +334,8 @@ async def interpret(message):
         data.exclude += local.exclude
         if local.action == "suggest":
             data.action = "suggest"
-        elif (
-            local.action == "add"
-            and data.action == "suggest"
-            and re.match(r"^\s*(?:please\s+)?(?:order|add)\s+", message, re.IGNORECASE)
-        ):
-            # An explicit order requests a cart preview. Placement still needs consent.
+        elif local.action == "add" and requests_cart(message, local):
+            # A reversible cart addition is separate from permission to purchase.
             data.action = "add"
         return data, {
             "provider": model,
