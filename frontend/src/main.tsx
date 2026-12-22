@@ -9,7 +9,7 @@ import { Chat } from "./Chat";
 import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
 import { Account, type Profile } from "./Account";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ChevronDown,
@@ -47,6 +47,23 @@ function App() {
     !invite && ["/", "/genie"].includes(location.pathname),
   );
   const [ready, setReady] = useState(false);
+  const [, visit] = useState(0);
+  // Until the session is known, only a first visit may show the public page.
+  const known = localStorage.getItem("twiggy-seen") === "yes";
+  const checking = !ready && !signed && (known || location.pathname !== "/");
+  function dashboard(e: MouseEvent) {
+    // Let the browser handle a new tab. Otherwise move without a reload.
+    if (!signed || invite || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    e.preventDefault();
+    if (location.pathname !== "/dashboard")
+      history.pushState(null, "", "/dashboard");
+    clear();
+    setVenue(undefined);
+    setChat(false);
+    visit((n) => n + 1);
+    window.scrollTo({ top: 0 });
+  }
   function account() {
     window.dispatchEvent(new Event("twiggy:account"));
   }
@@ -126,6 +143,7 @@ function App() {
         setChat(false);
         setVenue(undefined);
       }
+      visit((n) => n + 1);
     }
     function back() {
       if (!invite) restore();
@@ -240,10 +258,11 @@ function App() {
   }
   return (
     <>
-      <header className={signed ? "" : "guest"}>
+      <header className={checking ? "checking" : signed ? "" : "guest"}>
         <nav>
           <a
-            href={signed ? "/dashboard" : "/"}
+            href={signed || checking ? "/dashboard" : "/"}
+            onClick={dashboard}
             className="wordmark"
             aria-label="Twiggy Genie"
           >
@@ -285,6 +304,7 @@ function App() {
               }
               setReady(true);
               setSigned(user);
+              localStorage.setItem("twiggy-seen", user ? "yes" : "no");
               setCity(c);
               setSession((n) => n + 1);
             }}
@@ -298,7 +318,11 @@ function App() {
       {orders.toast}
       {basket.panel}
       <main className={signed && chat && !invite ? "geniePage" : ""}>
-        {!signed ? (
+        {checking ? (
+          <p className="opening" role="status">
+            Opening Twiggy Genie…
+          </p>
+        ) : !signed ? (
           <Landing
             start={(menu, request) => {
               if (request) sessionStorage.setItem("twiggy:request", request);
@@ -318,7 +342,11 @@ function App() {
               </div>
             )}
             <div className="modes">
-              <a className="dashboardLink" href="/dashboard">
+              <a
+                className="dashboardLink"
+                href="/dashboard"
+                onClick={dashboard}
+              >
                 Dashboard
               </a>
               <button aria-pressed={chat} onClick={summon}>

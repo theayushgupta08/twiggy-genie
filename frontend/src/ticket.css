@@ -522,3 +522,126 @@ body:has(.geniePage) #root {
     padding-top: 128px;
   }
 }
+
+/* A saved session is being checked: no public page, no sign-in button. */
+header.checking .account {
+  visibility: hidden;
+}
+.opening {
+  margin: 0;
+  padding: 30vh 16px;
+  text-align: center;
+  color: var(--muted);
+  animation: opening 0.2s 0.4s both;
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
+}
+.voice .composer button.tableTalk {
+  flex: 0 0 auto;
+  min-width: 40px;
+  gap: 7px;
+  padding: 0 12px;
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .voice .composer button.tableTalk {
+    padding: 0;
+  }
+  .tableTalk span {
+    display: none;
+  }
+}
+/* Profile: named groups, switches for settings, one clear row per action. */
+.identity .session:not([hidden]) {
+  display: grid;
+  gap: 8px;
+}
+.identity .session h3 {
+  margin: 18px 0 2px;
+  font-size: 18px;
+}
+.identity .session .comfort {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.identity .switchRow,
+.switchRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.switchRow span {
+  display: grid;
+}
+.identity .session .switchRow {
+  margin: 0;
+}
+.switchRow small {
+  margin: 0;
+  padding: 0;
+}
+.switchRow small,
+.identity .session > button small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.identity .switchRow input,
+.switchRow input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--muted);
+  border-radius: 13px;
+  background: var(--panel);
+  cursor: pointer;
+}
+.switchRow input::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s;
+}
+.switchRow input:checked {
+  border-color: var(--act);
+  background: var(--act);
+}
+.switchRow input:checked::before {
+  transform: translateX(20px);
+  background: var(--on-act);
+}
+.identity .session > button {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  gap: 0;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 10px 14px;
+  text-align: left;
+}
+.identity .session > button.danger {
+  border-color: currentColor;
+  color: var(--alert);
+}

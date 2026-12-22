@@ -1,5 +1,13 @@
 # Release notes
 
+## Table Talk, and a dashboard that opens directly
+
+Hands-free is now **Table Talk**. It closed after about two seconds on phones whose speech engine ends quiet sessions early, or after any brief microphone fault. It now reconnects and waits 90 seconds in a quiet room. Unclear words can continue a conversation but can never approve or place an order.
+
+Opening the dashboard no longer reloads the site or shows the public home page while the session is checked.
+
+Profile now has named groups, switches that say what they do, and separate rows for signing out and deleting data. Technical details moved to the developer page.
+
 ## One restaurant per order, and a clearer chat
 
 | Before | Now |

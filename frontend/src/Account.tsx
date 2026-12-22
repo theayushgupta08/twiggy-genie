@@ -92,7 +92,10 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
       .catch(() => {});
     api("profile")
       .then(apply)
-      .catch(() => setNotice("Unable to load profile"))
+      .catch(() => {
+        setNotice("Unable to load profile");
+        selectCity("Bengaluru", false);
+      })
       .finally(() => setBusy(false));
   }, []);
   useEffect(() => {
@@ -304,8 +307,9 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     Back
                   </button>
                 )}
-                <div hidden={step > 0}>
+                <div className="session" hidden={step > 0}>
                   <Comfort />
+                  <h3>Your account</h3>
                   <button
                     type="button"
                     onClick={() =>
@@ -318,6 +322,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     }
                   >
                     Sign out
+                    <small>On this device only</small>
                   </button>
                   <button
                     type="button"
@@ -328,13 +333,19 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                       })
                     }
                   >
-                    Sign out on all devices
+                    Sign out everywhere
+                    <small>On every device you used</small>
                   </button>
                   {(profile.kind === "demo" || config.delete) && (
-                    <button type="button" onClick={() => setRemove(!remove)}>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => setRemove(!remove)}
+                    >
                       {profile.kind === "demo"
                         ? "Delete demo data"
                         : "Delete account"}
+                      <small>Erases your cart, chats and orders</small>
                     </button>
                   )}
                 </div>

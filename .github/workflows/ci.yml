@@ -55,7 +55,7 @@ jobs:
         run: uv run --locked python ../evals/run.py --emit-rows --output ../eval-report.json
       - name: Exercise browser preview, developer tokens and report filters
         run: uv run --no-project --with playwright==1.56.0 python scripts/browser.py
-      - name: Verify hands-free interruptions with scripted browser speech events
+      - name: Verify Table Talk interruptions with scripted browser speech events
         run: uv run --no-project --with playwright==1.56.0 python scripts/check_voice.py
       - name: Upgrade the populated stack to Twiggy v1 and test MCP and all supplied intents
         run: |
