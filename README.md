@@ -54,13 +54,13 @@ Conversations that went wrong and what changed are recorded in the [release note
 - [Ask Genie](https://twiggy-genie-ag08.vercel.app/genie) for a meal or try **Surprise me** for a shortlist that leaves your cart unchanged.
 - [Browse restaurants](https://twiggy-genie-ag08.vercel.app/explore), filter by cuisine and delivery time, save a favourite or undo a cart removal.
 - [Open Orders](https://twiggy-genie-ag08.vercel.app/orders) to follow the kitchen and rider. Choose **Notify me about deliveries** for optional updates outside Orders. Delivery depends on browser permissions and function availability. See [device setup](DEPLOYMENT.md#install-and-check-notifications).
-- Open **Profile → Display** for larger text, stronger contrast, reduced motion or technical details in chat. **Install Twiggy** offers browser-specific installation instructions.
+- Open **Profile → Make it easier to see** for larger text, stronger colours or fewer animations. **Install Twiggy** offers browser-specific installation instructions.
 - [Try the widget](https://twiggy-genie-ag08.vercel.app/developers#widget) with the same signed-in account. [Integrate it](docs/WIDGET.md) using a web component or React. Third-party inline chat requires a host authentication adapter.
 
 ## Try a conversation
 
 1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
-2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply in plain words, such as “Found matching dishes”. Reviewers can open `/genie?details=1`, or turn on **Profile → Display → Technical details in chat**, to see tool names, exact inputs, timing and the model. The cart beside the chat updates as tools run and can be edited there.
+2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply in plain words, such as “Found matching dishes”. Reviewers can open `/genie?details=1`, or turn on **Technical details in chat** on the [developer page](https://twiggy-genie-ag08.vercel.app/developers), to see tool names, exact inputs, timing and the model. The cart beside the chat updates as tools run and can be edited there.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
 4. Choose **Review my order** or say “no” when asked about adding more. “Yes” at this shopping prompt keeps the cart open. If prompted, type a delivery address and choose **Save and review**. Use a fictional address for demos. Say “yes” to the separate checkout question only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
 

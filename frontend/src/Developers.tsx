@@ -1,3 +1,4 @@
+import { TechnicalDetails } from "./Comfort";
 import { GenieWidget } from "./GenieWidget";
 import { useEffect, useState } from "react";
 type Tool = {
@@ -174,6 +175,13 @@ export function Developers() {
           <pre>{JSON.stringify(t.outputSchema, null, 2)}</pre>
         </details>
       ))}
+      <section>
+        <h2>See tool calls in chat</h2>
+        <p>
+          Shoppers see plain steps. Turn this on to see what each step called.
+        </p>
+        <TechnicalDetails />
+      </section>
       <section id="widget">
         <h2>Embed Genie in your app</h2>
         <p>

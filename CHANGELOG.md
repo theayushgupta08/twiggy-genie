@@ -6,6 +6,8 @@ Hands-free is now **Table Talk**. It closed after about two seconds on phones wh
 
 Opening the dashboard no longer reloads the site or shows the public home page while the session is checked.
 
+Profile now has named groups, switches that say what they do, and separate rows for signing out and deleting data. Technical details moved to the developer page.
+
 ## One restaurant per order, and a clearer chat
 
 | Before | Now |
