@@ -48,12 +48,12 @@ with sync_playwright() as runtime:
     expect(page.get_by_label("Voice language")).to_have_count(0)
     field = composer.get_by_role("textbox")
     field.fill("hello")
-    expect(button("Hands-free")).to_have_count(0)
+    expect(button("Table Talk")).to_have_count(0)
     expect(button("Send message")).to_be_visible()
     field.fill("")
     expect(button("Send message")).to_have_count(0)
-    expect(composer.get_by_label("Hands-free")).to_be_visible()
-    button("Hands-free").click()
+    expect(composer.get_by_label("Table Talk")).to_be_visible()
+    button("Table Talk").click()
     page.evaluate("words('Order a vegetarian pizza')")
     button("Interrupt").wait_for()
     # A phone hears its own speaker, so sound alone must not stop the reply.
@@ -97,7 +97,7 @@ with sync_playwright() as runtime:
     button("Interrupt").wait_for()
     button("Interrupt").click()
     expect(page.locator(".voice [role=status]")).to_have_text("Listening…")
-    button("Stop voice").click()
+    button("End Table Talk").click()
     assert page.evaluate("!playback")
     assert len(sent) == 3 and not errors, errors
     # The button on any reply reads it without turning the microphone on.
@@ -105,5 +105,17 @@ with sync_playwright() as runtime:
     assert page.evaluate("!!playback")
     page.get_by_role("button", name="Stop reading").click()
     assert page.evaluate("!playback") and len(sent) == 3
+    # A phone's engine ends quiet sessions early and drops out now and then.
+    button("Table Talk").click()
+    for error in ("no-speech", "aborted", "no-speech", "network", "no-speech", ""):
+        page.evaluate(
+            """e=>{window.old=rec; if(e) rec.onerror({error:e}); rec.onend()}""", error
+        )
+        page.wait_for_function("rec!==old")
+    expect(button("End Table Talk")).to_be_visible()
+    page.evaluate("words('view cart')")
+    button("Interrupt").wait_for()
+    assert len(sent) == 4
+    button("End Table Talk").click()
     print("Echo suppression, manual interruption and Stop voice passed", flush=True)
     browser.close()

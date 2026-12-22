@@ -51,6 +51,12 @@ export function Voice(props: Props) {
   const fresh = useRef(props);
   fresh.current = props;
   const generation = useRef(0);
+  const released = useRef(0);
+  function release() {
+    if (mic.current) released.current = Date.now();
+    mic.current?.cancel();
+    mic.current = null;
+  }
   const reading = useRef<SpeechSynthesisUtterance | null>(null);
   const interrupted = useRef("");
   // Everything read in this reply, so an echo of any part is recognized.
@@ -76,9 +82,8 @@ export function Voice(props: Props) {
     interrupted.current = "";
     enabled.current = false;
     setAuto(false);
-    mic.current?.cancel();
+    release();
     transcribe("");
-    mic.current = null;
     window.speechSynthesis?.cancel();
     change("");
   }
@@ -114,8 +119,7 @@ export function Voice(props: Props) {
       // Start a clean transcript, or the end of this reply would be joined to
       // the person's next sentence and rejected as an echo.
       generation.current++;
-      mic.current?.cancel();
-      mic.current = null;
+      release();
       listen();
     }
     queue.forEach((u, i) => {
@@ -155,6 +159,9 @@ export function Voice(props: Props) {
     const session = dictate({
       Recognizer,
       lang,
+      conversation: enabled.current,
+      playing: () => !!reading.current,
+      wait: Math.max(0, released.current + 300 - Date.now()),
       update: (text) => {
         // The microphone also hears the reply. Stop only for someone else.
         if (reading.current) {
@@ -178,6 +185,7 @@ export function Voice(props: Props) {
       },
       finish: (transcript, confidence) => {
         if (gen !== generation.current) return;
+        released.current = Date.now();
         const p = fresh.current;
         if (
           p.busy ||
@@ -319,7 +327,7 @@ export function Voice(props: Props) {
       )}
       {(mode || auto) && (
         <button onClick={stop}>
-          <Square size={14} /> Stop voice
+          <Square size={14} /> {auto ? "End Table Talk" : "Stop voice"}
         </button>
       )}
       <span role="status">
@@ -331,7 +339,7 @@ export function Voice(props: Props) {
                 ? "Speak to interrupt"
                 : "Reading aloud…"
               : auto
-                ? "Voice on"
+                ? "Table Talk is on"
                 : "")}
       </span>
       {Recognizer && !caption && mode === "listen" && (
@@ -391,8 +399,9 @@ export function Voice(props: Props) {
           !auto && (
             <button
               type="button"
-              title="Hands-free"
-              aria-label="Hands-free"
+              className="tableTalk"
+              title="Table Talk: a spoken conversation with Genie"
+              aria-label="Table Talk"
               disabled={props.busy}
               onClick={() => {
                 enabled.current = true;
@@ -400,7 +409,7 @@ export function Voice(props: Props) {
                 listen();
               }}
             >
-              <AudioLines size={21} />
+              <AudioLines size={21} /> <span>Table Talk</span>
             </button>
           )
         )}

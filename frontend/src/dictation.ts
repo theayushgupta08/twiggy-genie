@@ -17,10 +17,25 @@ export type Recognition = {
   onend: () => void;
 };
 export const pauseMs = 1800;
+/** How long to keep listening to a quiet room. */
+export const quietMs = { once: 30000, conversation: 90000 };
+/** Problems that often clear when a phone's engine is started again. */
+const passing: Record<string, string> = {
+  aborted: "Another app may be using the microphone. Close it and try again.",
+  "audio-capture": "No microphone is available. Check it and try again.",
+  network:
+    "This browser can’t reach its speech service. Try Chrome, or type your order.",
+};
 type Options = {
   Recognizer: new () => Recognition;
   lang: string;
   onSpeech?: () => void;
+  /** A conversation waits longer and sends unclear words marked as unsure. */
+  conversation?: boolean;
+  /** True while a reply is playing. Restarting then would cut the audio. */
+  playing?: () => boolean;
+  /** Phones refuse a new session just after the last one was released. */
+  wait?: number;
   update: (value: string) => void;
   finish: (value: string, confidence: number) => void;
   fail: (value: string, notice: string) => void;
@@ -32,11 +47,15 @@ export function dictate({
   finish,
   fail,
   onSpeech,
+  conversation = false,
+  playing,
+  wait = 0,
 }: Options) {
   let active: Recognition | undefined;
   let closed = false,
     draining = false,
-    emptyEnds = 0;
+    emptyEnds = 0,
+    failures = 0;
   let saved = "",
     session = "",
     provisional = false,
@@ -65,6 +84,17 @@ export function dictate({
   }
   function submit() {
     if (closed) return;
+    if (
+      conversation &&
+      text() &&
+      (provisional || uncertain) &&
+      text().length <= 1000
+    ) {
+      // The caller sees no confidence, so this can never approve an order.
+      cancel();
+      finish(text(), 0);
+      return;
+    }
     if (!text() || provisional || uncertain || text().length > 1000) {
       fallback(
         text().length > 1000
@@ -113,7 +143,7 @@ export function dictate({
       onSpeech?.();
       schedule(
         () => fallback("I missed part of that. Please try again."),
-        30000,
+        conversation ? quietMs.conversation : 30000,
       );
     };
     mic.onresult = ({ results }) => {
@@ -122,7 +152,10 @@ export function dictate({
       session = parts.map((r) => r[0].transcript.trim()).join(" ");
       provisional = parts.some((r) => r.isFinal === false);
       confidence = Math.min(1, ...parts.map((r) => r[0].confidence || 0));
-      if (session) onSpeech?.();
+      if (session) {
+        failures = 0;
+        onSpeech?.();
+      }
       update(text());
       if (draining) {
         if (!provisional && session) submit();
@@ -131,7 +164,7 @@ export function dictate({
       if (!text())
         schedule(
           () => fallback("I didn’t catch that. Try speaking again."),
-          20000,
+          conversation ? quietMs.conversation : 20000,
         );
       else if (provisional) schedule(done, 3500);
       else waitForPause();
@@ -139,10 +172,15 @@ export function dictate({
     mic.onerror = ({ error }) => {
       if (active !== mic) return;
       if (error === "no-speech") return; // onend will reconnect if needed.
+      // One dropped connection is normal on a phone. onend starts it again.
+      if (error in passing && !playing?.() && ++failures < 4) return;
       fallback(
-        error === "not-allowed" || error === "service-not-allowed"
-          ? "Allow microphone access in your browser to speak."
-          : "Voice was interrupted. Check your message or try again.",
+        passing[error] ??
+          (error === "not-allowed" || error === "service-not-allowed"
+            ? "Allow microphone access in your browser to speak."
+            : error === "language-not-supported"
+              ? "This browser can’t listen in your language. Type your order instead."
+              : "Voice was interrupted. Check your message or try again."),
       );
     };
     mic.onend = () => {
@@ -161,22 +199,33 @@ export function dictate({
         provisional = false;
         emptyEnds = 0;
         waitForPause();
-      } else if (++emptyEnds > 3) {
-        if (!saved) fallback("I didn’t hear anything. Tap Speak to try again.");
+      } else if (++emptyEnds > 3 && playing?.()) {
+        fallback("");
         return;
       }
-      restart = setTimeout(start, 150);
+      // Many phones end a quiet session within a second. Keep listening, a
+      // little slower each time. The quiet timer decides when to give up.
+      restart = setTimeout(start, Math.min(150 * 2 ** emptyEnds, 1500));
     };
     try {
       mic.start();
     } catch {
-      fallback("Microphone unavailable. Type instead.");
+      active = undefined;
+      if (++failures < 4) restart = setTimeout(start, 400);
+      else fallback("Microphone unavailable. Type instead.");
     }
   }
   schedule(
-    () => fallback("I didn’t hear anything. Tap Speak to try again."),
-    30000,
+    () =>
+      fallback(
+        conversation
+          ? "It’s been quiet, so I stopped listening. Tap to talk again."
+          : "I didn’t hear anything. Tap Speak to try again.",
+      ),
+    conversation ? quietMs.conversation : quietMs.once,
   );
-  start();
+  // Start at once when possible: some browsers require it to follow the tap.
+  if (wait > 0) restart = setTimeout(start, wait);
+  else start();
   return { cancel, done };
 }

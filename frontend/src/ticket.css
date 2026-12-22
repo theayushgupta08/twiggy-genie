@@ -522,3 +522,35 @@ body:has(.geniePage) #root {
     padding-top: 128px;
   }
 }
+
+/* A saved session is being checked: no public page, no sign-in button. */
+header.checking .account {
+  visibility: hidden;
+}
+.opening {
+  margin: 0;
+  padding: 30vh 16px;
+  text-align: center;
+  color: var(--muted);
+  animation: opening 0.2s 0.4s both;
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
+}
+.voice .composer button.tableTalk {
+  flex: 0 0 auto;
+  min-width: 40px;
+  gap: 7px;
+  padding: 0 12px;
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .voice .composer button.tableTalk {
+    padding: 0;
+  }
+  .tableTalk span {
+    display: none;
+  }
+}

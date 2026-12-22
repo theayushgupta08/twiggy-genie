@@ -1,10 +1,13 @@
 import { vi, test, expect, beforeEach, afterEach } from "vitest";
-import { dictate, pauseMs, type Recognition } from "./dictation";
+import { dictate, pauseMs, quietMs, type Recognition } from "./dictation";
 const part = (transcript: string, isFinal = true, confidence = 0.94) => ({
   0: { transcript, confidence },
   isFinal,
 });
-function harness(onSpeech?: () => void) {
+function harness(
+  onSpeech?: () => void,
+  more: { conversation?: boolean; playing?: () => boolean } = {},
+) {
   let current: Recognition;
   class Engine implements Recognition {
     lang = "";
@@ -25,6 +28,7 @@ function harness(onSpeech?: () => void) {
     update = vi.fn();
   const controls = dictate({
     Recognizer: Engine,
+    ...more,
     onSpeech,
     lang: "en-IN",
     finish,
@@ -142,4 +146,50 @@ test("an interim result can interrupt even without speechstart, stale events can
   h.mic().onspeechstart();
   h.emit(part("late"));
   expect(speech).toHaveBeenCalledOnce();
+});
+
+test("a phone that ends quiet sessions early keeps listening", () => {
+  const h = harness(undefined, { conversation: true });
+  for (let i = 0; i < 12; i++) {
+    h.mic().onerror({ error: "no-speech" });
+    h.mic().onend();
+    vi.advanceTimersByTime(1600);
+  }
+  expect(h.fail).not.toHaveBeenCalled();
+  h.emit(part("spicy paneer"));
+  vi.advanceTimersByTime(pauseMs);
+  expect(h.finish).toHaveBeenCalledExactlyOnceWith("spicy paneer", 0.94);
+});
+test("a quiet conversation ends after its limit, not before", () => {
+  const h = harness(undefined, { conversation: true });
+  vi.advanceTimersByTime(quietMs.conversation - 10);
+  expect(h.fail).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(20);
+  expect(h.fail).toHaveBeenCalledOnce();
+});
+test("brief faults are retried, lasting ones and refusals are explained", () => {
+  const h = harness();
+  for (let i = 0; i < 3; i++) {
+    h.mic().onerror({ error: "network" });
+    h.mic().onend();
+    vi.advanceTimersByTime(1600);
+  }
+  expect(h.fail).not.toHaveBeenCalled();
+  h.mic().onerror({ error: "network" });
+  expect(h.fail).toHaveBeenCalledWith("", expect.stringContaining("Chrome"));
+  const denied = harness();
+  denied.mic().onerror({ error: "not-allowed" });
+  expect(denied.fail).toHaveBeenCalledOnce();
+});
+test("a fault during playback does not restart the microphone", () => {
+  const h = harness(undefined, { conversation: true, playing: () => true });
+  h.mic().onerror({ error: "aborted" });
+  expect(h.fail).toHaveBeenCalledOnce();
+});
+test("unclear words in a conversation are sent with no confidence", () => {
+  const h = harness(undefined, { conversation: true });
+  h.emit(part("place order", false));
+  h.mic().onend();
+  vi.advanceTimersByTime(pauseMs);
+  expect(h.finish).toHaveBeenCalledExactlyOnceWith("place order", 0);
 });

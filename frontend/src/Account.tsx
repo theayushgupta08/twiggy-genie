@@ -92,7 +92,10 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
       .catch(() => {});
     api("profile")
       .then(apply)
-      .catch(() => setNotice("Unable to load profile"))
+      .catch(() => {
+        setNotice("Unable to load profile");
+        selectCity("Bengaluru", false);
+      })
       .finally(() => setBusy(false));
   }, []);
   useEffect(() => {
