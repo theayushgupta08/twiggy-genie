@@ -101,3 +101,7 @@ main.lab {
 .proof a {
   color: var(--ink);
 }
+.lab #widget {
+  display: block;
+  padding-bottom: 56px;
+}

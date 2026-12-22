@@ -89,6 +89,19 @@ def test_explicit_order_gets_a_preview_instead_of_a_suggestion(monkeypatch):
     assert order.budget == 299 and order.eta == 30 and "peanut" in order.exclude
     suggestion, _ = asyncio.run(intent.interpret("Recommend " + food))
     assert suggestion.action == "suggest"
+    for text in (
+        "Mujhe paneer chahiye",
+        "Spicy veg under ₹300 in 30 minutes no peanuts",
+    ):
+        plan, _ = asyncio.run(intent.interpret(text))
+        assert plan.action == "add"
+    for text in (
+        "Mujhe paneer nahi chahiye",
+        "Spicy veg under ₹300 in 30 minutes?",
+        "Find pizza",
+    ):
+        plan, _ = asyncio.run(intent.interpret(text))
+        assert plan.action == "suggest"
 
 
 def test_stale_card_never_mutates_cart():
