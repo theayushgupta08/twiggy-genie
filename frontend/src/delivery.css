@@ -7,8 +7,7 @@
   color: var(--accent);
 }
 .courier {
-  offset-path: path("M34 71H110V41H257V71H323");
-  transition: offset-distance 0.95s linear;
+  transition: transform 0.95s linear;
 }
 .rating {
   display: flex;

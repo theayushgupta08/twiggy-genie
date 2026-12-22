@@ -119,7 +119,7 @@ function App() {
   const [veg, setVeg] = useState(false);
   const [budget, setBudget] = useState(false);
   const [session, setSession] = useState(0);
-  const orders: ReturnType<typeof useOrders> = useOrders(session, () =>
+  const orders: ReturnType<typeof useOrders> = useOrders(signed, session, () =>
     basket.open(),
   );
   const basket = useBasket(session, orders.open);
@@ -229,6 +229,7 @@ function App() {
         </nav>
       </header>
       {orders.panel}
+      {orders.pill}
       {basket.panel}
       <main>
         {!signed ? (

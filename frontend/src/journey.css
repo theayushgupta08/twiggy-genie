@@ -1,0 +1,249 @@
+dialog.history {
+  width: min(540px, 95vw);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: clamp(14px, 4vw, 26px);
+  scrollbar-width: thin;
+}
+.history h2 {
+  letter-spacing: -0.04em;
+  margin-block: 8px 16px;
+}
+.receipt {
+  border-color: var(--line);
+  font-size: 14px;
+}
+.receipt p {
+  margin-block: 7px;
+  color: var(--muted);
+}
+.receipt h3 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.story {
+  position: relative;
+  background: radial-gradient(ellipse at center, #fff7da, #ffe4c7);
+  border-radius: 20px;
+  overflow: hidden;
+  text-align: center;
+  margin: 14px 0 6px;
+  padding: 12px 4px 15px;
+  animation: sceneIn 0.55s ease-out;
+}
+.scene {
+  width: 182px;
+  max-height: 110px;
+  overflow: visible;
+}
+.scene * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.receipt .story h4 {
+  font-size: 18px;
+  margin: 0;
+  color: #462337;
+  letter-spacing: -0.035em;
+}
+@keyframes sceneIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+.ticket {
+  animation: printReceipt 1.7s ease-in-out infinite alternate;
+  transform-origin: bottom;
+}
+@keyframes printReceipt {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.seal {
+  animation: stamp 2.4s infinite;
+}
+@keyframes stamp {
+  0%,
+  90%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1) rotate(9deg);
+  }
+}
+.toss {
+  animation: toss 1.8s ease-in-out infinite;
+  transform-origin: 90% 60%;
+}
+@keyframes toss {
+  22% {
+    transform: translateY(2px) rotate(-4deg);
+  }
+  36% {
+    transform: translateY(-6px) rotate(7deg);
+  }
+  56% {
+    transform: none;
+  }
+}
+.foodFlip {
+  animation: flip 1.8s infinite;
+}
+@keyframes flip {
+  24%,
+  68% {
+    transform: none;
+  }
+  45% {
+    transform: translate(4px, -28px) rotate(160deg);
+  }
+  67% {
+    transform: rotate(360deg);
+  }
+}
+.mist {
+  animation: mist 2s infinite;
+}
+@keyframes mist {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  45% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.road {
+  animation: travel 0.7s linear infinite;
+}
+@keyframes travel {
+  to {
+    stroke-dashoffset: 33;
+  }
+}
+.ride {
+  animation: ride 0.6s infinite alternate;
+}
+@keyframes ride {
+  to {
+    transform: translate(3px, -3px) rotate(1.5deg);
+  }
+}
+.confetti {
+  animation: rain 1.7s both;
+  opacity: 0;
+}
+@keyframes rain {
+  from {
+    opacity: 1;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(90px) rotate(350deg);
+  }
+}
+.rail {
+  position: relative;
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  gap: 0;
+  isolation: isolate;
+}
+.rail li {
+  width: 20%;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(10px, 2.6vw, 12px);
+  font-weight: 700;
+}
+.rail li.bar {
+  position: absolute;
+  height: 4px;
+  left: 10%;
+  width: 80%;
+  top: 16px;
+  background: var(--line);
+  z-index: -1;
+}
+.bar div {
+  height: 100%;
+  background: #228261;
+  transition: width 0.8s;
+}
+.rail span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  margin: 0 auto 8px;
+  border-radius: 50%;
+}
+.rail [aria-current] span {
+  background: #bf3b0a;
+  border-color: #bf3b0a;
+  color: white;
+  animation: pulseStage 2s infinite;
+}
+.rail .complete span {
+  background: #228261;
+  border-color: #228261;
+  color: white;
+  animation: enterDialog 0.5s;
+}
+.rail [aria-current] {
+  color: var(--accent);
+}
+@keyframes pulseStage {
+  50% {
+    box-shadow: 0 0 0 6px #ef61242b;
+  }
+}
+.trackPill {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  background: #34203b;
+  color: white;
+  border-radius: 28px;
+  box-shadow: 0 6px 18px #2a162739;
+  z-index: 4;
+  max-width: 85vw;
+  white-space: nowrap;
+  font-size: 14px;
+  height: auto;
+}
+.trackPill:active:not(:disabled) {
+  transform: translateX(-50%) scale(0.97);
+}
+@media (max-width: 760px) {
+  .trackPill {
+    bottom: calc(75px + env(safe-area-inset-bottom));
+    font-size: 12px;
+    max-width: 65vw;
+    white-space: normal;
+    padding: 9px 12px;
+  }
+  .history .receipt {
+    padding-block: 12px;
+  }
+  .trackPill + main {
+    padding-bottom: 140px;
+  }
+}
