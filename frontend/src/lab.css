@@ -39,7 +39,7 @@ main.lab {
   width: auto;
   max-width: 100%;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 24px;
   padding: 10px 15px;
   background: var(--panel);
   font-size: 14px;
@@ -59,7 +59,7 @@ main.lab {
   background: var(--panel);
   border: 1px solid var(--line);
   padding: 18px;
-  border-radius: 4px;
+  border-radius: var(--r);
   font-size: 14px;
 }
 .lab .metrics b {
@@ -86,7 +86,7 @@ main.lab {
   white-space: pre-wrap;
   display: block;
   padding: 14px;
-  border-radius: 4px;
+  border-radius: var(--r);
   line-height: 1.6;
   font-size: 13px;
   max-height: 420px;

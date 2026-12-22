@@ -33,7 +33,7 @@ function Scene({ index }: { index: number }) {
       viewBox="0 0 220 122"
       aria-hidden="true"
       fill="none"
-      stroke="#10261c"
+      stroke="#17291b"
       strokeWidth="3.4"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -77,20 +77,20 @@ function Scene({ index }: { index: number }) {
             strokeWidth="10"
           />
           <g className="seal">
-            <circle cx="144" cy="79" r="24" fill="#0b6b43" />
+            <circle cx="144" cy="79" r="24" fill="#187a35" />
             <path d="m133 78 8 9 15-17" stroke="white" strokeWidth="5" />
           </g>
         </>
       )}
       {index === 2 && (
         <>
-          <g className="mist" stroke="#0b6b43">
+          <g className="mist" stroke="#187a35">
             <path d="M82 46q9-9 0-16t0-17M105 41q10-7 0-16t0-15M127 45q8-8 0-15t0-14" />
           </g>
-          <path d="M57 103h103M66 90h80v13H66Z" fill="#2c5a43" />
+          <path d="M57 103h103M66 90h80v13H66Z" fill="#2c6335" />
           <g className="toss">
             <path d="M57 64q4 26 22 26h48q16-1 22-26Z" fill="#f5b700" />
-            <path d="m149 67 39-18q7-2 3-9t-10-3l-33 22" fill="#10261c" />
+            <path d="m149 67 39-18q7-2 3-9t-10-3l-33 22" fill="#17291b" />
             <path d="M56 63h94" strokeWidth="6" />
           </g>
           <g className="foodFlip">
@@ -114,7 +114,7 @@ function Scene({ index }: { index: number }) {
             </g>
             <path
               d="M50 83q0-28 32-26l25 21h21l12-32h10l11 24q-16 0-20 17H59Z"
-              fill="#0b6b43"
+              fill="#187a35"
             />
             <rect x="49" y="30" width="37" height="29" rx="6" fill="#f5b700" />
             <path
@@ -124,15 +124,15 @@ function Scene({ index }: { index: number }) {
             />
             <circle cx="117" cy="23" r="14" fill="#ffddb1" />
             <path d="M101 24q-1-16 15-17t18 15Z" fill="#f5b700" />
-            <circle cx="124" cy="29" r="1" fill="#10261c" />
+            <circle cx="124" cy="29" r="1" fill="#17291b" />
           </g>
         </>
       )}
       {index === 4 && (
         <>
           <path d="M65 54v51h90V54l-45-38Z" fill="#fdf3c9" />
-          <path d="m54 61 56-47 56 47" stroke="#0b6b43" strokeWidth="10" />
-          <path d="M94 104V59h32v45" fill="#2c5a43" />
+          <path d="m54 61 56-47 56 47" stroke="#187a35" strokeWidth="10" />
+          <path d="M94 104V59h32v45" fill="#2c6335" />
           <path d="M136 75h33l4 30h-40Z" fill="#f5b700" />
           <path d="M145 77q0-18 14 0" />
           {Array.from({ length: 16 }, (_, i) => (

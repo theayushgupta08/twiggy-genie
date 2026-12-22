@@ -349,8 +349,8 @@ export function Chat({
           {!turns.length && !busy && !engaged && (
             <div className="welcome">
               <small>
-                GOOD{" "}
-                {hour < 12 ? "MORNING" : hour < 17 ? "AFTERNOON" : "EVENING"}
+                Good{" "}
+                {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}
               </small>
               <h1>
                 What’s the <em>order?</em>

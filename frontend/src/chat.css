@@ -16,7 +16,7 @@ aside button,
 .consent button {
   height: 38px;
   padding: 0 14px;
-  border-radius: 4px;
+  border-radius: 24px;
 }
 .genieGrid {
   display: grid;
@@ -27,7 +27,7 @@ aside button,
 aside {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r);
   padding: 22px;
 }
 .conversation {
@@ -94,7 +94,7 @@ aside p {
   max-width: 85%;
   margin: 10px 0 14px auto;
   padding: 10px 16px;
-  border-radius: 4px 4px 3px 4px;
+  border-radius: 20px 20px 6px 20px;
   background: var(--deep);
   color: white;
 }
@@ -112,7 +112,7 @@ summary {
 .composer {
   border: 1px solid var(--line);
   padding: 9px 9px 9px 16px;
-  border-radius: 4px;
+  border-radius: 24px;
 }
 .composer:focus-within {
   border-color: var(--accent);
@@ -181,7 +181,7 @@ aside button {
 .invite {
   background: var(--soft);
   padding: 12px;
-  border-radius: 4px;
+  border-radius: var(--r);
 }
 aside details {
   margin: 16px 0;
@@ -212,14 +212,14 @@ aside {
   gap: 14px;
   margin: 8px 0;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r);
   padding: 12px;
   background: var(--panel);
 }
 .pick img {
   width: 86px;
   height: 86px;
-  border-radius: 4px;
+  border-radius: var(--r);
   position: static;
   object-fit: cover;
 }
@@ -273,14 +273,14 @@ aside {
 .memory select {
   border: 1px solid var(--line);
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 24px;
   width: 100%;
 }
 .voice .liveWords {
   flex: 0 0 100%;
   padding: 10px 14px;
   background: var(--soft);
-  border-radius: 4px 4px 4px 4px;
+  border-radius: 16px;
   font-size: 16px;
   line-height: 1.55;
   overflow-wrap: anywhere;

@@ -1,5 +1,9 @@
 # Release notes
 
+## A fresh green look
+
+The site has a new design: lettuce and basil greens, round plates of food, softer shapes and rounded Baloo 2 headings. The home page now starts with food and offers cuisines the menu has. On phones, every signed-in page has one header row and a tab bar with icons, and the filters scroll sideways. Dashboard is marked as the current page when you are on it. Light and dark themes both changed.
+
 ## A second model provider
 
 Groq can now answer when Gemini is out of quota, down or returns something unusable, and `PRIMARY_MODEL` chooses which goes first. Both models fill in the same constraints, and the same rules check them. If both fail, the rules parser answers. Set `GROQ_API_KEY` to turn it on.

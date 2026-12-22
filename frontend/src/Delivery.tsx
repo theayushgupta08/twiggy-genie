@@ -49,7 +49,7 @@ export function Delivery({ order }: { order: Order }) {
           strokeDasharray="6 5"
           strokeWidth="3"
         />
-        <g fill="#10261c" fontSize="11" fontWeight={700}>
+        <g fill="#17291b" fontSize="11" fontWeight={700}>
           <text x="14" y="94">
             Kitchen
           </text>
@@ -57,7 +57,7 @@ export function Delivery({ order }: { order: Order }) {
             Home
           </text>
         </g>
-        <circle cx="323" cy="71" r="7" fill="#10261c" />
+        <circle cx="323" cy="71" r="7" fill="#17291b" />
         <g
           className="courier"
           style={{ transform: "translate(" + x + "px," + y + "px)" }}
