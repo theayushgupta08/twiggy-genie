@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Volume2, Square } from "lucide-react";
+import { overlapsReply } from "./echo";
 import { command } from "./commands";
 
 import { dictate, type Recognition } from "./dictation";
@@ -41,12 +42,27 @@ export function Voice(props: Props) {
   const fresh = useRef(props);
   fresh.current = props;
   const generation = useRef(0);
+  const reading = useRef<SpeechSynthesisUtterance | null>(null);
+  const interrupted = useRef("");
+  function cutIn() {
+    const reply = reading.current;
+    if (!reply || !enabled.current) return;
+    // Invalidate both playback callbacks before cancel(), which may fire
+    // onerror synchronously. Keep the recognizer that heard the first word.
+    reading.current = null;
+    interrupted.current = reply.text;
+    change("listen");
+    window.speechSynthesis.cancel();
+    if (!mic.current) listen();
+  }
   function change(value: string) {
     setMode(value);
     animate(value);
   }
   function stop() {
     generation.current++;
+    reading.current = null;
+    interrupted.current = "";
     enabled.current = false;
     setAuto(false);
     mic.current?.cancel();
@@ -61,24 +77,25 @@ export function Voice(props: Props) {
       else stop();
       return;
     }
-    const gen = ++generation.current;
+    reading.current = null;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(value);
     u.lang = /[ऀ-ॿ]/.test(value) ? "hi-IN" : lang;
+    reading.current = u;
+    interrupted.current = "";
     change("speak");
-    u.onend = () => {
-      if (gen === generation.current) {
-        change("");
-        if (enabled.current) listen();
-      }
-    };
-    u.onerror = () => {
-      if (gen === generation.current) {
-        if (enabled.current) listen();
-        else stop();
-      }
-    };
-    window.speechSynthesis.speak(u);
+    function ended() {
+      if (reading.current !== u) return;
+      reading.current = null;
+      if (!enabled.current) change("");
+      else if (mic.current) change("listen");
+      else listen();
+    }
+    u.onend = ended;
+    u.onerror = ended;
+    // Only Hands-free grants permission to keep the mic on during a reply.
+    if (enabled.current) listen();
+    if (reading.current === u) window.speechSynthesis.speak(u);
   }
   function listen() {
     if (
@@ -95,13 +112,20 @@ export function Voice(props: Props) {
     const gen = ++generation.current;
     show("");
     transcribe("");
-    change("listen");
+    if (!reading.current) change("listen");
     const session = dictate({
       Recognizer,
       lang,
+      onSpeech: cutIn,
       update: transcribe,
       fail: (text, note) => {
         if (gen !== generation.current) return;
+        if (reading.current && !text) {
+          // Some phones cannot play and record simultaneously.
+          generation.current++;
+          mic.current = null;
+          return;
+        }
         stop();
         if (text) fresh.current.draft(text);
         show(note);
@@ -119,6 +143,14 @@ export function Voice(props: Props) {
           return;
         }
         transcribe("");
+        const echo = overlapsReply(transcript, interrupted.current);
+        interrupted.current = "";
+        if (echo) {
+          mic.current = null;
+          listen();
+          show("I may have heard my own voice. Please say that again.");
+          return;
+        }
         const result = command(transcript, confidence, p.stage);
         mic.current = null;
         change("");
@@ -153,8 +185,12 @@ export function Voice(props: Props) {
     if (gen === generation.current) mic.current = session;
   }
   useEffect(() => {
-    if (!props.active || (mic.current && props.turn !== last.current)) stop();
-    if (props.busy && mic.current) stop();
+    if (
+      !props.active ||
+      ((mic.current || reading.current) && props.turn !== last.current)
+    )
+      stop();
+    if (props.busy && (mic.current || reading.current)) stop();
     if (!props.busy && props.turn !== last.current) {
       last.current = props.turn;
       if (enabled.current && !props.busy) say(props.reply);
@@ -219,6 +255,12 @@ export function Voice(props: Props) {
           <option value="hi-IN">हिन्दी</option>
         </select>
       )}
+      {auto && mode === "speak" && (
+        <button className="voiceDone" onClick={cutIn}>
+          <Mic size={15} />
+          Interrupt
+        </button>
+      )}
       {mode || auto ? (
         <button onClick={stop}>
           <Square size={14} /> Stop voice
@@ -258,12 +300,14 @@ export function Voice(props: Props) {
           (mode === "listen"
             ? "Listening…"
             : mode === "speak"
-              ? "Reading aloud…"
+              ? auto
+                ? "Speak to interrupt"
+                : "Reading aloud…"
               : auto
                 ? "Voice on"
                 : "")}
       </span>
-      {Recognizer && !caption && (
+      {Recognizer && !caption && mode !== "speak" && (
         <span className="hint">
           Say “{hint}”
           {mode === "listen" && (

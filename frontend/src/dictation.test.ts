@@ -4,7 +4,7 @@ const part = (transcript: string, isFinal = true, confidence = 0.94) => ({
   0: { transcript, confidence },
   isFinal,
 });
-function harness() {
+function harness(onSpeech?: () => void) {
   let current: Recognition;
   class Engine implements Recognition {
     lang = "";
@@ -25,6 +25,7 @@ function harness() {
     update = vi.fn();
   const controls = dictate({
     Recognizer: Engine,
+    onSpeech,
     lang: "en-IN",
     finish,
     fail,
@@ -119,4 +120,26 @@ test("does not send a sentence opening during a longer pause", () => {
     "I am looking for pizza",
     0.94,
   );
+});
+
+test("speech detection signals an interruption before the first words", () => {
+  const speech = vi.fn();
+  const h = harness(speech);
+  h.mic().onspeechstart();
+  expect(speech).toHaveBeenCalledOnce();
+  expect(h.update).not.toHaveBeenCalled();
+  h.emit(part("make", false));
+  h.emit(part("make it two"));
+  vi.advanceTimersByTime(pauseMs);
+  expect(h.finish).toHaveBeenCalledExactlyOnceWith("make it two", 0.94);
+});
+test("an interim result can interrupt even without speechstart, stale events cannot", () => {
+  const speech = vi.fn();
+  const h = harness(speech);
+  h.emit(part("wait", false));
+  expect(speech).toHaveBeenCalledOnce();
+  h.cancel();
+  h.mic().onspeechstart();
+  h.emit(part("late"));
+  expect(speech).toHaveBeenCalledOnce();
 });
