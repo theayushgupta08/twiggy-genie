@@ -69,6 +69,7 @@ export function Group({
           Copy invite
         </button>
       )}
+      {link && <Room key={link} code={link.split("#group=")[1]} host />}
       <button onClick={refresh}>Refresh shared cart</button>
       <button onClick={() => change("DELETE")}>Stop sharing</button>
     </details>
@@ -83,7 +84,10 @@ export async function contribute(item_id: string) {
       headers,
       body: JSON.stringify({ item_id, invite }),
     });
-    if (res.ok) return "Added to the host’s cart.";
+    if (res.ok) {
+      window.dispatchEvent(new Event("twiggy:guest"));
+      return "Added to the host’s cart.";
+    }
     if (res.status === 401) return "Sign in or use a demo account first.";
     return explain(
       res.status,
@@ -93,4 +97,85 @@ export async function contribute(item_id: string) {
   } catch {
     return "Connection lost. Check with your host before trying again.";
   }
+}
+
+type Person = { name: string; ready: boolean; items: number; total: number };
+export function Room({ code, host = false }: { code: string; host?: boolean }) {
+  const [people, set] = useState<Person[]>([]);
+  const [message, note] = useState("");
+  const [busy, wait] = useState(false);
+  const [closed, close] = useState(false);
+  useEffect(() => {
+    const c = new AbortController();
+    async function load() {
+      if (document.hidden) return;
+      try {
+        const r = await fetch("/api/groups/room", {
+          method: "POST",
+          headers,
+          signal: c.signal,
+          body: JSON.stringify({ invite: code }),
+        });
+        if (r.status === 404) {
+          close(true);
+          return;
+        }
+        if (!r.ok) throw Error();
+        const data = await r.json();
+        if (!c.signal.aborted) {
+          set(host ? data.members : [data]);
+          note("");
+        }
+      } catch {
+        if (!c.signal.aborted) note("Can’t refresh the group right now.");
+      }
+    }
+    if (closed || busy) return;
+    void load();
+    const timer = host ? window.setInterval(load, 9000) : undefined;
+    window.addEventListener("twiggy:guest", load);
+    return () => {
+      window.clearInterval(timer);
+      c.abort();
+      window.removeEventListener("twiggy:guest", load);
+    };
+  }, [host, code, busy, closed]);
+  async function ready() {
+    wait(true);
+    try {
+      const r = await fetch("/api/groups/room", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ invite: code, ready: !people[0].ready }),
+      });
+      if (!r.ok) throw Error();
+      set([await r.json()]);
+    } catch {
+      note("Couldn’t update your status. Try again.");
+    } finally {
+      wait(false);
+    }
+  }
+  if (closed) return <p>This invitation has ended.</p>;
+  return (
+    <div className="circleRoom">
+      <b>{host ? "Around the table" : "Your group picks"}</b>
+      {people.map((p, i) => (
+        <div key={i}>
+          <span>
+            {host ? p.name : "You"} · {p.items} added · ₹{p.total}
+          </span>
+          <b>{p.ready ? "✓ Ready" : "Choosing"}</b>
+        </div>
+      ))}
+      {!people.length && host && <p>Waiting for your friends…</p>}
+      {!host && people.length > 0 && (
+        <button disabled={busy} onClick={ready}>
+          {people[0].ready ? "Keep choosing" : "I’m done"}
+        </button>
+      )}
+      <small>What each guest added. The host can still edit the cart.</small>
+      {message && <p role="status">{message}</p>}
+    </div>
+  );
 }

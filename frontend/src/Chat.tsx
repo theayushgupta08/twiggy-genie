@@ -299,6 +299,21 @@ export function Chat({
                 What are you <em>craving?</em>
               </h1>
               <p>Tell me your budget, diet and delivery window.</p>
+              <div className="moods">
+                {[
+                  "Surprise me",
+                  "Quick bite",
+                  "Something comforting",
+                  "Bring the heat",
+                ].map((label) => (
+                  <button key={label} onClick={() => send(label)}>
+                    {label}
+                  </button>
+                ))}
+                <button onClick={() => setDraft("Add my usual")}>
+                  My usual
+                </button>
+              </div>
               <div className="ideas">
                 {ideas.map(([img, title, prompt]) => (
                   <button key={title} onClick={() => setDraft(prompt)}>
