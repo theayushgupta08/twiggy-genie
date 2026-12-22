@@ -10,6 +10,42 @@ Order a demo meal through a web conversation or any MCP client that supports Str
 
 ![A vegetarian meal preview in Genie with a cart and explicit confirmation](docs/chat.png)
 
+## Test logins
+
+No password is shared, because every login creates its own isolated profile.
+
+| Who | How to sign in | Lasts |
+| --- | --- | --- |
+| Reviewer in a browser | **Sign in → Try a demo account**. No email needed. Starts as a vegetarian in Bengaluru with a ₹500 budget. | 1 hour |
+| MCP client or automated test | `POST /api/eval/token` with a profile, or **Generate test token** on [Connect MCP](https://twiggy-genie-seven.vercel.app/developers). `budget` defaults to ₹500 and `allergens` to none. | 24 hours |
+| Returning user | **Sign in → Create account** with an email and password. | 12 hours, or 7 days with remember-me |
+
+## Feature status
+
+| Area | Status | Where to check |
+| --- | --- | --- |
+| Commerce API: restaurants, menus, carts, orders, status simulator | Working | [API tests](backend/tests) |
+| Twiggy v1 data with original IDs | Working. 120 restaurants, 3,000 dishes | `GET /api/restaurants/R001/menu` |
+| Remote MCP server: Streamable HTTP, bearer token per user, 14 tools | Working | [SDK check](scripts/check_mcp.py) |
+| Genie chat: streamed replies, visible tool calls with inputs, live editable cart | Working | `/genie` |
+| Consent: preview, separate budget and above-₹2,000 approvals, single-use confirmation | Working | [Review tests](backend/tests/test_review.py) |
+| Diet and allergy rules, including ones stated only in chat | Working. Relies on menu labels | [Dialogue tests](backend/tests/test_dialogue.py) |
+| Evaluation on the 40 supplied intents | 35 pass, 0 constraint violations | [Evaluation](#evaluation) |
+| English, Hindi and Hinglish requests | Partial. Common phrases only. Some replies stay in English | [Conversation evaluation](evals/conversations.py) |
+| Voice, delivery alerts, group orders, embeddable widget | Working where the browser supports them | [Walkthrough](docs/WALKTHROUGH.md) |
+| OAuth sign-in for MCP clients | Not built. Clients that accept only OAuth connectors cannot connect | [Connect an MCP client](#connect-an-mcp-client) |
+| Payments, real delivery, address geocoding | Out of scope. ETAs use the city centre | |
+
+## AI usage log
+
+| Tool | Used for | How the result was checked |
+| --- | --- | --- |
+| OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, synthetic evaluation |
+| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 36 new backend tests, 14 multi-turn conversations, both evaluation suites re-run |
+| Gemini (runtime, optional) | Extracts dish, budget, diet and time from a message | Output is schema-checked. It cannot select tools, approve amounts or place orders |
+
+Conversations that went wrong and what changed are recorded in the [release notes](CHANGELOG.md).
+
 ## Explore the app
 
 - [Customer dashboard](https://twiggy-genie-seven.vercel.app/dashboard) brings together restaurants, profile, orders and Genie. On desktop, Genie has recent chats on the left and your cart and preferences on the right. On mobile, switch between Chats, Genie and Cart.
@@ -22,9 +58,11 @@ Order a demo meal through a web conversation or any MCP client that supports Str
 ## Try a conversation
 
 1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
-2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Open **How Genie helped** to see the search and cart update. **Developer details** shows the provider and tool timings.
+2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply with its timing. Expand one to see its exact inputs. The cart beside the chat updates as tools run and can be edited there.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
 4. Choose **Review my order** or say “no” when asked about adding more. “Yes” at this shopping prompt keeps the cart open. If prompted, type a delivery address and choose **Save and review**. Use a fictional address for demos. Say “yes” to the separate checkout question only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
+
+Also try “I’m allergic to milk” followed by “order dal”, “order 2 masala dosas and 1 idli”, “what’s in it?”, and “cancel my order” after placing one. An allergy or diet stated in chat applies until you start a new chat. If the menu does not label an allergen, such as mustard, Genie declines instead of guessing.
 
 Try “Mujhe paneer chahiye” or “मुझे दो समोसे चाहिए”. Genie recognizes common English, Hindi and Hinglish ordering phrases. Some errors and all navigation remain in English. Press Space twice outside a form field or use **Ask Genie**. Genie follows the language of each transcript. The browser starts with Hindi for a Hindi locale and Indian English otherwise, then uses the latest conversation language. Speech recognition supports one locale at a time. If the browser mishears a switch, type a sentence in the new language. Typing replaces the waveform with **Send**. Choose the microphone **Speak** for one request or **Hands-free** to listen again after each reply. In Hands-free mode you can speak over a reply. Genie stops playback as soon as the browser detects speech and keeps listening to the same utterance. Use **Interrupt** on devices that cannot listen during playback. Headphones help keep the speaker out of the microphone. Words appear as your browser recognizes them. Pause for about 1.8 seconds after the final words, or choose **Done speaking**. **Stop voice** cancels unsent speech. If recognition stops before the words are final, check the draft before sending. Try “show my cart”, “review my order” and “place order”. Voice checkout requires an explicit phrase with sufficient recognition confidence. A spoken “yes” alone cannot place the order. **Listen** reads the latest response on supported devices. Voice support depends on browser permissions and installed voices. Suggestion cards vary by time in India.
 
@@ -105,7 +143,7 @@ To run the full two-user Python SDK check against the running stack, run `cd bac
 
 | Tool | Inputs and behavior |
 |---|---|
-| `search_restaurants` | Defaults to the profile city. Try `{"veg":true,"max_price":299,"max_eta":30,"min_spice":3}`. Each restaurant includes up to three matching dishes. Use limit and offset for paging. |
+| `search_restaurants` | Defaults to the profile city. Try `{"veg":true,"max_price":299,"max_eta":30,"min_spice":3,"exclude_allergens":["peanut"]}`. `max_spice` is also available. Each restaurant includes up to three matching dishes. Use limit and offset for paging. |
 | `get_menu` | Pass restaurant_id and optional filters for the full eligible selection. |
 | `add_to_cart` | Pass item_id from a dish's id field, quantity and optional max_total_inr. |
 | `view_cart` | No arguments. Returns quantities, totals, ETA and safety warnings. |
@@ -170,7 +208,7 @@ POST adds to the quantity. PATCH sets it to an integer from 1 to 99. DELETE remo
 
 ## Safety and checkout review
 
-For a local demonstration, sign into a new demo, search for Copper Tandoor and add nine Jain Paneer Kadhai at ₹229 each. Select **Preview order**. The ₹2,061 total exceeds the default ₹500 budget and the ₹2,000 high-value threshold. Approve the budget exception first, then confirm the total separately. Only the final Place order button places a simulated order.
+For a local demonstration, sign into a new demo, open Chaat Hub 1 and add seven Mysore Masala Dosa at ₹343 each. Select **Preview order**. The ₹2,401 total exceeds the default ₹500 budget and the ₹2,000 high-value threshold. Approve the budget exception first, then confirm the total separately. Only the final Place order button places a simulated order.
 
 - A cart add or quantity update can include `max_total_inr`. This inclusive cap applies to the entire cart. Later writes can tighten it. Omitting it or sending a higher number cannot raise it. Removing the last item resets it.
 - An authenticated `POST /api/checkout/preview` returns the cart, `confirmation_id`, `expires_at` and `required_approval`. Only one review per profile remains current.
@@ -185,15 +223,24 @@ Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in th
 
 | Run | Task success | Cases with constraint violations | Mean tool calls | Mean chat time | p95 chat time | Model cost |
 |---|---:|---:|---:|---:|---:|---:|
-| Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 2.38 | 4,211 ms | 6,815 ms | $0 |
+| Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 2.83 | 620 ms | 1,392 ms | $0 |
 
-These are local measurements with Gemini disabled. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
+These are local measurements with Gemini disabled. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. For a missing dish Genie now offers the closest safe choices, which still counts as a miss here. An earlier run on a different machine averaged 4,211 ms, so the two latencies are not comparable. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
 
 With the default v1 Compose stack running, run this from the repo root.
 
 ```sh
 cd backend
 uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json
+```
+
+### Multi-turn conversations
+
+The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. It also runs against a deployment.
+
+```sh
+cd backend
+uv run --locked python ../evals/conversations.py --base-url https://YOUR-DOMAIN
 ```
 
 ### Earlier synthetic results
@@ -205,7 +252,7 @@ cd backend
 uv run --locked python ../evals/run.py --output ../evals/results.json
 ```
 
-[CI run 51027974968](https://github.com/theayushgupta08/twiggy-genie/actions/runs/51027974968) used the isolated Compose database and four workers. The 200 synthetic cases include repeated templates across six cities, consent, cross-user reads and menus seeded with malicious descriptions. The live sample ran with two workers on 22 December 2026. These results do not measure hidden tests or the missing official dataset.
+[CI run 51027974968](https://github.com/theayushgupta08/twiggy-genie/actions/runs/51027974968) used the isolated Compose database and four workers. The 200 synthetic cases include repeated templates across six cities, consent, cross-user reads and menus seeded with malicious descriptions. The live sample ran with two workers on 22 December 2026. These results do not measure hidden tests.
 
 | Run | Tasks passed | Cases with violations | Mean calls | Mean chat time | p95 chat time | Model cost |
 | --- | --- | --- | --- | --- | --- | --- |
