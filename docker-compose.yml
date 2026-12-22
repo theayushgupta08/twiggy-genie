@@ -51,7 +51,11 @@ services:
       - -ec
       - |
         .venv/bin/alembic upgrade head
-        .venv/bin/python -m app.seed
+        if [ "${TWIGGY_DATASET:-v1}" = "synthetic" ]; then
+          .venv/bin/python -m app.seed
+        else
+          .venv/bin/python -m app.seed --input app/v1
+        fi
         exec .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
     build: ./backend
     ports: ["127.0.0.1:8000:8000"]

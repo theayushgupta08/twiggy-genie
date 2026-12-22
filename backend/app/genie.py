@@ -397,12 +397,16 @@ async def decide(text, state, call, usage, prefs=None):
             )
             return [d for r in matches["restaurants"] for d in r["dishes"]]
 
+    if category == "dessert" and not plan.cuisine:
+        args["q"] = ""
+        args["cuisine"] = "Desserts"
     dishes = await find_dishes()
     intro = ""
     if category and not dishes:
         # Retry only the missing category. Retain the restaurant, other terms
         # and all dietary, allergy, price, spice and delivery limits.
         args["q"] = plan.query = ""
+        args["cuisine"] = plan.cuisine
         dishes = await find_dishes()
         intro = (
             "I couldn't find a smoothie that fits. Here are other options. "
@@ -421,7 +425,7 @@ async def decide(text, state, call, usage, prefs=None):
         dishes = [
             d
             for d in dishes
-            if d["allergens"]
+            if safety.allergens_known(d)
             and not blocked.intersection(safety.expand(d["allergens"]))
             and not blocked - safety.ALIASES.keys()
         ]

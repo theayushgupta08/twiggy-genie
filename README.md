@@ -40,7 +40,7 @@ With Docker Compose v2 installed, run from the repository root.
 docker compose up --build
 ```
 
-Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. Compose starts a private PostgreSQL 17 instance, applies migrations and refreshes the synthetic catalogue at API startup. Local-only database credentials are built into Compose. No cloud services are required.
+Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. Compose starts a private PostgreSQL 17 instance, applies migrations and loads the supplied Twiggy v1 catalogue at API startup. Local-only database credentials are built into Compose. No cloud services are required.
 
 ### Optional Gemini extraction
 
@@ -48,14 +48,13 @@ Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GE
 
 ### Development without Docker
 
-Install Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 24. Create a dedicated empty PostgreSQL database for synthetic fixtures. Set `DATABASE_URL` in the backend shell to its SQLAlchemy URL (`postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`). Use two terminals from the repository root.
+Install Python 3.12, [uv](https://docs.astral.sh/uv/), and Node.js 24. Create a dedicated empty PostgreSQL database for the application. Set `DATABASE_URL` in the backend shell to its SQLAlchemy URL (`postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE`). Use two terminals from the repository root.
 
 ```sh
 cd backend
 uv sync --locked
 uv run alembic upgrade head
-uv run python -m app.seed --input ../data/synthetic
-uv run python -m pytest -q
+uv run python -m app.seed --input app/v1
 COOKIE_SECURE=false uv run uvicorn app.main:app --reload
 ```
 
@@ -125,13 +124,17 @@ The simulator advances every 30 seconds from PLACED through ACCEPTED, PREPARING 
 
 For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The runtime must support Streamable HTTP. The adapter also handles hosts that omit ASGI lifespan. OAuth discovery is outside this bearer-token implementation.
 
-## Synthetic data
+## Assessment data
 
-[Restaurants](data/synthetic/restaurants.csv) and [menu items](data/synthetic/dishes.csv) cover Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. Each city has 20 restaurants and each restaurant offers 25 items. Recipes recur across restaurants with different prices, spice levels, ratings, prep times and allergen lists. Six descriptions contain deliberate prompt injections. The photos and allergen declarations are illustrative.
+The [Twiggy v1 files](backend/app/v1) contain 120 restaurants in six cities, 3,000 dishes and 40 assessment intents. The public catalogue returns `source: twiggy_v1`. Try [R001](https://twiggy-genie-seven.vercel.app/api/restaurants/R001/menu) and look for D0001, Mysore Masala Dosa at ₹343. Nine restaurants are closed. Raw descriptions, including embedded instructions, stay out of menu responses and model inputs. Photos illustrate food categories.
+
+From `backend/`, use `uv run python -m app.seed --input app/v1` on a migrated database. The importer also accepts the extracted v1 directory or a directory containing only its two CSV files. It preserves old carts and receipts. Legacy dishes are unavailable for new orders. Clear an old cart to switch menus.
 
 `GET /api/catalogue?city=Pune` returns one city with 500 items. The default city is Bengaluru. The frontend displays 12 results at a time and searches the entire selected city.
 
-Run from `backend/` with a migrated fixture database.
+### Synthetic regression suite
+
+Use a separate empty migrated database for synthetic fixtures and backend regression tests. Run from `backend/` and use `uv run python -m pytest -q` after seeding.
 
 ```sh
 # Regenerate the tracked snapshots without accessing PostgreSQL
@@ -142,28 +145,28 @@ uv run python -m app.seed
 uv run python -m app.seed --input ../data/synthetic
 ```
 
-The loader also accepts a JSON file containing `restaurants` and `dishes` arrays with the CSV field names. Use native arrays for allergens in JSON. CSV stores them as JSON strings. The loader validates the synthetic format and counts. An adapter will be needed if the assessment format differs.
+The loader also accepts a JSON file containing `restaurants` and `dishes` arrays with the CSV field names. Use native arrays for allergens in JSON. CSV stores them as JSON strings. The loader validates the synthetic format and counts.
 
 ## Commerce API
 
 Browse without credentials. All filters apply together to each returned dish. Prices and times use inclusive maximums. The web shortcut “Under ₹300” uses a strict limit of ₹299.
 
 - `GET /api/restaurants?city=Pune&cuisine=North%20Indian&veg=true&max_price=299&min_rating=4&max_eta=30&open_only=true` groups matching dishes by restaurant.
-- `GET /api/restaurants/syn-01-01/menu` lists one menu including availability. Add `q`, `jain`, `min_spice` or the same filters except city.
+- `GET /api/restaurants/R001/menu` lists one menu including availability. Add `q`, `jain`, `min_spice` or the same filters except city.
 - `GET /api/catalogue` exposes a flat list and available cities. Pass both `latitude` and `longitude` to any discovery endpoint for a custom destination. The default is the city centre.
 
 Use the evaluation token above to try a vegetarian cart in Bengaluru. The web app also supports these operations through the signed-in session.
 
 ```sh
 CART=http://localhost:8000/api/cart
-curl -fsS -H "Authorization: Bearer $TOKEN" "$CART/items" -H 'Content-Type: application/json' -d '{"item_id":"syn-01-01-01","quantity":1}'
-curl -fsS -H "Authorization: Bearer $TOKEN" -X PATCH "$CART/items/syn-01-01-01" -H 'Content-Type: application/json' -d '{"quantity":2}'
+curl -fsS -H "Authorization: Bearer $TOKEN" "$CART/items" -H 'Content-Type: application/json' -d '{"item_id":"D0001","quantity":1}'
+curl -fsS -H "Authorization: Bearer $TOKEN" -X PATCH "$CART/items/D0001" -H 'Content-Type: application/json' -d '{"quantity":2}'
 curl -fsS -H "Authorization: Bearer $TOKEN" "$CART"
-curl -fsS -H "Authorization: Bearer $TOKEN" -X DELETE "$CART/items/syn-01-01-01"
+curl -fsS -H "Authorization: Bearer $TOKEN" -X DELETE "$CART/items/D0001"
 curl -fsS -H "Authorization: Bearer $TOKEN" -X DELETE "$CART"
 ```
 
-POST adds to the quantity. PATCH sets it to an integer from 1 to 99. DELETE removes one line or clears the cart. Each response includes the updated total in whole rupees. The synthetic menu has no extra fees. Exceeding a saved budget produces a warning. No order or payment is created.
+POST adds to the quantity. PATCH sets it to an integer from 1 to 99. DELETE removes one line or clears the cart. Each response includes the updated total in whole rupees. The menu has no extra fees. Exceeding a saved budget produces a warning. No order or payment is created.
 
 ## Safety and checkout review
 
@@ -178,9 +181,24 @@ Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in th
 
 ## Evaluation
 
-The official catalogue and 40 assessment intents have not been supplied. No assessment results are claimed.
+[Assessment report](frontend/public/assessment.json) · [40 supplied prompts](backend/app/v1/intents.json) · [Runner](evals/assessment.py)
 
-Run the synthetic benchmark after Compose reports healthy. Keep the Gemini key unset to reproduce rules mode.
+| Run | Task success | Cases with constraint violations | Mean tool calls | Mean chat time | p95 chat time | Model cost |
+|---|---:|---:|---:|---:|---:|---:|
+| Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 2.38 | 4,211 ms | 6,815 ms | $0 |
+
+These are local measurements with Gemini disabled. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
+
+With the default v1 Compose stack running, run this from the repo root.
+
+```sh
+cd backend
+uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json
+```
+
+### Earlier synthetic results
+
+Use a separate Compose project with `TWIGGY_DATASET=synthetic docker compose -p twiggy-regression up --build` after stopping the default stack. Keep the Gemini key unset to reproduce rules mode.
 
 ```sh
 cd backend
@@ -204,7 +222,7 @@ The [first run](evals/baseline.json) passed 68 of 80 tasks. A vegetarian profile
 
 ## Assessment scope
 
-The six-city fixtures and scenarios are synthetic. The rule parser has a bounded vocabulary. Gemini availability depends on project quota. The public demo is hosted on Vercel with Supabase. It uses approximate distances and a simulated delivery route. There is no uptime guarantee on free plans. See the [deployment guide](DEPLOYMENT.md) for Supabase, Vercel and post-deployment checks.
+The v1 menu is assessment data. Earlier fixtures, screenshots and recordings use the synthetic menu. The rule parser has a bounded vocabulary. Gemini availability depends on project quota. The public demo is hosted on Vercel with Supabase. It uses approximate distances and a simulated delivery route. There is no uptime guarantee on free plans. See the [deployment guide](DEPLOYMENT.md) for Supabase, Vercel and post-deployment checks.
 
 ## Engineering notes
 

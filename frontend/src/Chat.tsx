@@ -48,11 +48,11 @@ const ideas = [
     "Order something spicy and veg under ₹300 in 30 minutes, no peanuts",
   ],
   hour < 11
-    ? ["samosa", "Morning bite", "Find samosas under ₹200"]
+    ? ["samosa", "Morning bite", "Suggest a veg snack under ₹200"]
     : hour < 16
-      ? ["samosa", "Lunch under ₹350", "Suggest samosas under ₹350"]
-      : ["samosa", "Evening snack", "Find samosas under ₹200"],
-  ["pizza", "Pizza picks", "Recommend vegetarian pizzas"],
+      ? ["samosa", "Lunch under ₹350", "Suggest a veg lunch under ₹350"]
+      : ["samosa", "Evening snack", "Suggest a veg snack under ₹200"],
+  ["donuts", "Sweet treats", "Suggest a dessert under ₹300"],
 ];
 const actions: Record<string, string> = {
   view_cart: "Checked your cart",

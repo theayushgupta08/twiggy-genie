@@ -17,7 +17,7 @@ export type Dish = {
   eta_minutes: number;
 };
 export type Catalogue = {
-  source: "synthetic";
+  source: "synthetic" | "twiggy_v1";
   cities: string[];
   city: string;
   dishes: Dish[];

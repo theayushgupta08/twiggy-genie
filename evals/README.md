@@ -1,3 +1,9 @@
+# Twiggy v1
+
+Run `uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json` from backend against the v1 stack. Every supplied case starts with a fresh bearer token. The runner checks cards and cart contents against source records, tests confirmation without giving final consent, and reads back order history. A missing dish counts as a task miss unless refusal or an alternative is expected. Timings sum chat round trips per case. Only rules-only runs report zero model cost. Cases with safety violations fail the command.
+
+The remaining commands describe the separate synthetic regression stack.
+
 # Synthetic evaluation
 
 Run against a dedicated instance with seeded data. The runner creates a new profile for each case and leaves simulated orders and conversation history in that database. Do not point a load test at a shared deployment.

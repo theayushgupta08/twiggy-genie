@@ -2,7 +2,7 @@
 
 import unicodedata
 
-# Canonical labels for the current synthetic catalogue.
+# Canonical labels for the two catalogue formats.
 ALIASES = {
     "peanut": (
         "peanuts",
@@ -33,6 +33,7 @@ ALIASES = {
     "egg": ("eggs", "egg white", "egg yolk", "anda", "अंडा", "अंडे"),
     "wheat": ("gluten", "atta", "maida", "गेहूं", "गेहूँ"),
     "sesame": ("sesame seeds", "sesame seed", "til", "tahini", "तिल"),
+    "shellfish": ("prawn", "prawns", "shrimp", "crab", "lobster"),
     "nuts": ("nut", "mixed nuts"),
     "tree nuts": ("tree nut",),
 }
@@ -62,6 +63,18 @@ def expand(values):
         name = canonical(value)
         labels.update(GROUPS.get(name, {name}))
     return labels
+
+
+def allergens_known(dish):
+    # v1 validates the required array on import. [] explicitly lists no
+    # allergens. Legacy records without any links have unknown coverage.
+    labels = dish["allergens"] if isinstance(dish, dict) else dish.allergens
+    return bool(labels) or (
+        labels == []
+        and (
+            dish.get("id", "") if isinstance(dish, dict) else getattr(dish, "id", "")
+        ).startswith("D")
+    )
 
 
 def diet_allows(dish, diet):
@@ -94,7 +107,9 @@ def problems(dishes, profile):
         if not diet_allows(dish, profile.diet):
             errors.add("A dish conflicts with your diet.")
         listed = expand(dish.allergens)
-        if restrictions and (not listed or (listed | restrictions) - ALIASES.keys()):
+        if restrictions and (
+            not allergens_known(dish) or (listed | restrictions) - ALIASES.keys()
+        ):
             errors.add("Allergen information is incomplete for your profile.")
         if listed & restrictions:
             errors.add("A dish contains a saved allergen.")

@@ -8,6 +8,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      TWIGGY_DATASET: synthetic
     services:
       postgres:
         image: postgres:17-alpine
@@ -55,11 +57,19 @@ jobs:
         run: uv run --no-project --with playwright==1.56.0 python scripts/browser.py
       - name: Verify hands-free interruptions with scripted browser speech events
         run: uv run --no-project --with playwright==1.56.0 python scripts/check_voice.py
+      - name: Upgrade the populated stack to Twiggy v1 and test MCP and all supplied intents
+        run: |
+          docker compose exec -T -e TWIGGY_INSTALL_V1=1 api .venv/bin/python -c "from app.db import engine; engine()"
+          cd backend
+          uv run --locked python ../scripts/check_mcp.py
+          uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: synthetic-evaluation
-          path: eval-report.json
+          path: |
+            eval-report.json
+            assessment-report.json
           if-no-files-found: ignore
       - if: failure()
         run: docker compose logs

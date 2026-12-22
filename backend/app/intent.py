@@ -37,6 +37,38 @@ class Intent(BaseModel):
 
 
 WORDS = {
+    **{
+        w: w
+        for w in (
+            "prawn",
+            "crab",
+            "fish",
+            "mutton",
+            "idli",
+            "sambar",
+            "vada",
+            "paratha",
+            "thali",
+            "salad",
+            "khichdi",
+            "noodles",
+            "brownie",
+            "jamun",
+            "rasmalai",
+            "custard",
+            "chikki",
+            "manchurian",
+            "bhel",
+            "dabeli",
+            "chole",
+            "rice",
+            "fried",
+            "dal",
+            "puri",
+            "bhaji",
+            "kadai",
+        )
+    },
     "paneer": "paneer",
     "पनीर": "paneer",
     "ramen": "ramen",
@@ -67,12 +99,25 @@ def parse(message):
     def has(pattern):
         return re.search(pattern, s)
 
+    venue = has(r"\bfrom\s+([a-z][a-z &'-]{1,62} \d{1,3})\b")
+    food = s.replace(venue[0], "") if venue else s
     for term, query in WORDS.items():
-        if re.search(r"(?<![a-z])" + term + r"s?(?![a-z])", s):
+        if re.search(r"(?<![a-z])" + term + r"s?(?![a-z])", food):
             if not i.query:
                 i.query = query
             i.terms.append(query)
-    for c in ("Japanese", "Italian", "Street Food", "North Indian", "American"):
+    for c in (
+        "Japanese",
+        "Italian",
+        "Street Food",
+        "North Indian",
+        "American",
+        "South Indian",
+        "Chinese",
+        "Seafood",
+        "Healthy",
+        "Desserts",
+    ):
         if c.casefold() in s:
             i.cuisine = c
     money = has(
@@ -88,6 +133,9 @@ def parse(message):
     i.veg = bool(has(r"\bveg(?:etarian|gie)?\b|शाकाहारी") and not has(r"non[ -]?veg"))
     i.jain = bool(has("jain|जैन"))
     for label in (
+        "shellfish",
+        "tree nut",
+        "tree_nut",
         "peanut",
         "groundnut",
         "milk",
@@ -113,10 +161,14 @@ def parse(message):
     qty = has(
         r"(?:make (?:it|that)|quantity|add|order|set to)\s+(\d+|one|two|three|four)\b(?!\s*(?:min|rupees|rs))"
     ) or has(r"\b(two|three|four|दो|तीन)\s+(?:pizza|samosa|burger|paneer|समोस|पनीर)")
+    if not qty:
+        qty = has(r"\bfor (two|three|four)\b")
     if qty:
         i.quantity = {"one": 1, "two": 2, "three": 3, "four": 4, "दो": 2, "तीन": 3}.get(
             qty[1], int(qty[1]) if qty[1].isdigit() else 1
         )
+    if venue:
+        i.query = venue[1]
     if has("track|status|कहाँ"):
         i.action = "track"
     elif has("usual|repeat|last order|पिछला"):

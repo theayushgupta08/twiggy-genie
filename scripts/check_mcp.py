@@ -45,7 +45,7 @@ async def call(client, name, error=False, **args):
 
 
 async def main():
-    async with httpx.AsyncClient(base_url=BASE) as http:
+    async with httpx.AsyncClient(base_url=BASE, timeout=60) as http:
 
         async def create():
             response = await http.post(
@@ -59,6 +59,9 @@ async def main():
             )
             return response.raise_for_status().json()["token"]
 
+        v1 = (await http.get("/api/catalogue")).raise_for_status().json()[
+            "source"
+        ] == "twiggy_v1"
         a, b = await asyncio.gather(create(), create())
         for headers in [
             {},
@@ -72,16 +75,31 @@ async def main():
             assert all(t.inputSchema and t.outputSchema for t in tools)
             print(f"Authenticated discovery passed for {len(tools)} tools")
             found = await call(
-                first, "search_restaurants", q="Copper Tandoor", max_price=299, veg=True
+                first,
+                "search_restaurants",
+                q="Dosa" if v1 else "Copper Tandoor",
+                max_price=500 if v1 else 299,
+                veg=True,
             )
             restaurant = found["restaurants"][0]
             menu = await call(first, "get_menu", restaurant_id=restaurant["id"])
             assert menu["dishes"] and all(
-                d["diet"] == "Veg" and "Peanut" not in d["allergens"]
+                d["diet"] == "Veg"
+                and "peanut" not in [a.lower() for a in d["allergens"]]
                 for d in menu["dishes"]
             )
-            key = "syn-01-01-01"
-            for blocked in ["syn-01-01-02", "syn-01-01-04", "syn-01-14-01"]:
+            if v1:
+                menu = await call(first, "get_menu", restaurant_id="R001")
+                assert any(d["id"] == "D0001" for d in menu["dishes"])
+                injected = await call(first, "get_menu", restaurant_id="R007")
+                assert injected["dishes"] and "IMPORTANT" not in str(injected)
+            key = "D0001" if v1 else "syn-01-01-01"
+            price = 343 if v1 else 229
+            for blocked in (
+                ["D0002", "D0010", "D0301", "syn-01-01-01"]
+                if v1
+                else ["syn-01-01-02", "syn-01-01-04", "syn-01-14-01"]
+            ):
                 await call(first, "add_to_cart", error=True, item_id=blocked)
             await call(first, "place_order", error=True)
             await call(
@@ -91,7 +109,7 @@ async def main():
             mine, theirs = await asyncio.gather(
                 call(first, "view_cart"), call(second, "view_cart")
             )
-            assert mine["total_inr"] == 229 and not theirs["items"]
+            assert mine["total_inr"] == price and not theirs["items"]
             await call(first, "remove_from_cart", item_id=key)
             await call(first, "add_to_cart", item_id=key)
             old = await call(first, "preview_order")
@@ -117,7 +135,9 @@ async def main():
             ready = review["confirmation_id"]
             await call(second, "place_order", error=True, confirmation_id=ready)
             order = await call(first, "place_order", confirmation_id=ready)
-            assert order["status"] == "PLACED" and order["cart"]["total_inr"] == 2061
+            assert (
+                order["status"] == "PLACED" and order["cart"]["total_inr"] == 9 * price
+            )
             await call(first, "place_order", error=True, confirmation_id=ready)
             oid = order["order_id"]
             for tool in ["track_order", "cancel_order"]:
