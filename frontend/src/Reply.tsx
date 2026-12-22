@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Check,
+  CircleAlert,
   Copy,
   Pencil,
   RotateCcw,
@@ -33,6 +34,8 @@ const actions: Record<string, string> = {
   cancel_order: "Cancelled an order",
 };
 function describe(t: Trace) {
+  // A review that needs an address is a question, not a failure.
+  if (!t.ok && t.name === "preview_order") return "Checked your order details";
   return t.ok
     ? actions[t.name] || "Checked your request"
     : "Couldn’t complete a step";
@@ -51,9 +54,14 @@ export function Steps({
   if (!details)
     return (
       <ul className="steps" aria-label="What Genie did">
-        {[...new Set(tools.map(describe))].map((step) => (
+        {[...new Map(tools.map((t) => [describe(t), t]))].map(([step, t]) => (
           <li key={step}>
-            <Check size={14} aria-hidden="true" /> {step}
+            {t.ok || t.name === "preview_order" ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <CircleAlert size={14} aria-hidden="true" />
+            )}{" "}
+            {step}
           </li>
         ))}
       </ul>
