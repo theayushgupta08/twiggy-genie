@@ -20,11 +20,19 @@ export const pauseMs = 1800;
 type Options = {
   Recognizer: new () => Recognition;
   lang: string;
+  onSpeech?: () => void;
   update: (value: string) => void;
   finish: (value: string, confidence: number) => void;
   fail: (value: string, notice: string) => void;
 };
-export function dictate({ Recognizer, lang, update, finish, fail }: Options) {
+export function dictate({
+  Recognizer,
+  lang,
+  update,
+  finish,
+  fail,
+  onSpeech,
+}: Options) {
   let active: Recognition | undefined;
   let closed = false,
     draining = false,
@@ -101,11 +109,12 @@ export function dictate({ Recognizer, lang, update, finish, fail }: Options) {
     mic.continuous = true;
     mic.interimResults = true;
     mic.onspeechstart = () => {
-      if (active === mic && !draining)
-        schedule(
-          () => fallback("I missed part of that. Please try again."),
-          30000,
-        );
+      if (active !== mic || draining) return;
+      onSpeech?.();
+      schedule(
+        () => fallback("I missed part of that. Please try again."),
+        30000,
+      );
     };
     mic.onresult = ({ results }) => {
       if (active !== mic) return;
@@ -113,6 +122,7 @@ export function dictate({ Recognizer, lang, update, finish, fail }: Options) {
       session = parts.map((r) => r[0].transcript.trim()).join(" ");
       provisional = parts.some((r) => r.isFinal === false);
       confidence = Math.min(1, ...parts.map((r) => r[0].confidence || 0));
+      if (session) onSpeech?.();
       update(text());
       if (draining) {
         if (!provisional && session) submit();
