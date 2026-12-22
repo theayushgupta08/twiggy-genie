@@ -1,6 +1,5 @@
 import { explain } from "./feedback";
-import { useEffect, useState, useRef } from "react";
-import { Mic, Volume2 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const headers = { "X-Twiggy": "web", "Content-Type": "application/json" };
 export function Group({
@@ -94,91 +93,4 @@ export async function contribute(item_id: string) {
   } catch {
     return "Connection lost. Check with your host before trying again.";
   }
-}
-
-type Recognition = {
-  lang: string;
-  start(): void;
-  abort(): void;
-  onerror: () => void;
-  onend: () => void;
-  onresult: (event: { results: { transcript: string }[][] }) => void;
-};
-type VoiceWindow = {
-  SpeechRecognition?: new () => Recognition;
-  webkitSpeechRecognition?: new () => Recognition;
-};
-const speech = window as VoiceWindow;
-const Recognizer = speech.SpeechRecognition || speech.webkitSpeechRecognition;
-export function Voice({
-  draft,
-  reply,
-}: {
-  draft: (s: string) => void;
-  reply: string;
-}) {
-  const mic = useRef<Recognition | null>(null);
-  const [lang, setLang] = useState("en-IN"),
-    [status, setStatus] = useState("");
-  useEffect(
-    () => () => {
-      mic.current?.abort();
-      window.speechSynthesis?.cancel();
-    },
-    [],
-  );
-  function listen() {
-    if (!Recognizer || mic.current) return;
-    const m = (mic.current = new Recognizer());
-    m.lang = lang;
-    m.onresult = (e) => {
-      draft(e.results[0][0].transcript);
-      setStatus("Review before sending.");
-    };
-    m.onerror = () => setStatus("Microphone unavailable.");
-    m.onend = () => {
-      mic.current = null;
-      setStatus((s) => (s === "Listening…" ? "" : s));
-    };
-    try {
-      m.start();
-      setStatus("Listening…");
-    } catch {
-      m.onend();
-    }
-  }
-  return (
-    <div className="voice">
-      {Recognizer && (
-        <>
-          <select
-            value={lang}
-            aria-label="Voice language"
-            onChange={(e) => setLang(e.target.value)}
-          >
-            <option value="en-IN">English</option>
-            <option value="hi-IN">हिन्दी</option>
-          </select>
-          <button onClick={listen} aria-label="Dictate a message">
-            <Mic size={16} />
-            Dictate
-          </button>
-        </>
-      )}
-      {reply && window.speechSynthesis && (
-        <button
-          onClick={() => {
-            const u = new SpeechSynthesisUtterance(reply);
-            u.lang = /[ऀ-ॿ]/.test(reply) ? "hi-IN" : lang;
-            speechSynthesis.cancel();
-            speechSynthesis.speak(u);
-          }}
-        >
-          <Volume2 size={16} />
-          Listen
-        </button>
-      )}
-      <small role="status">{status}</small>
-    </div>
-  );
 }

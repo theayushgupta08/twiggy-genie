@@ -228,9 +228,11 @@ async def decide(text, state, call, usage, prefs=None):
         index = int(choice[1]) - 1
         if index >= len(options):
             return "Those options have expired. Which dish would you like?"
+        state["last_item"] = options[index]["item_id"]
         return shopping(state, await call("add_to_cart", **options[index]))
     suggested = state.pop("suggested", None)
     if suggested and phrase in {"add it", "order it", "add karo", "जोड़ो"}:
+        state["last_item"] = suggested["item_id"]
         return shopping(state, await call("add_to_cart", **suggested))
     cheaper = phrase in {
         "cheaper",
@@ -290,6 +292,8 @@ async def decide(text, state, call, usage, prefs=None):
             for line in lines
             if not plan.query or plan.query in line["dish"]["name"].casefold()
         ]
+        if phrase == "remove last item" and state.get("last_item"):
+            selected = [row for row in lines if row["dish"]["id"] == state["last_item"]]
         if len(selected) != 1:
             return "Which cart item should I change?"
         line = selected[0]
@@ -417,6 +421,7 @@ async def decide(text, state, call, usage, prefs=None):
         changed = await call("swap_cart_item", replace_id=old["id"], **params)
     else:
         changed = await call("add_to_cart", **params)
+    state["last_item"] = d["id"]
     return shopping(state, changed)
 
 

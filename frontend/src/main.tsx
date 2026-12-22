@@ -264,7 +264,13 @@ function App() {
             <div hidden={!chat}>
               <Chat
                 active={chat}
-                menu={() => setChat(false)}
+                menu={(vegetarian) => {
+                  if (vegetarian) {
+                    choose();
+                    setVeg(true);
+                  }
+                  setChat(false);
+                }}
                 key={session}
                 cart={basket}
                 orders={orders.open}
