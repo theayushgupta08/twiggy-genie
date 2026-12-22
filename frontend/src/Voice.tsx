@@ -2,16 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, Volume2, Square } from "lucide-react";
 import { command } from "./commands";
 
-type Recognition = {
-  lang: string;
-  start(): void;
-  abort(): void;
-  onend: () => void;
-  onerror: (e: { error: string }) => void;
-  onresult: (e: {
-    results: { transcript: string; confidence: number }[][];
-  }) => void;
-};
+import { dictate, type Recognition } from "./dictation";
 type SpeechWindow = {
   SpeechRecognition?: new () => Recognition;
   webkitSpeechRecognition?: new () => Recognition;
@@ -38,7 +29,13 @@ export function Voice(props: Props) {
   const [auto, setAuto] = useState(false);
   const [mode, setMode] = useState("");
   const [notice, show] = useState("");
-  const mic = useRef<Recognition | null>(null);
+  const mic = useRef<ReturnType<typeof dictate> | null>(null);
+  const [caption, transcribe] = useState("");
+  const captionBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = captionBox.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [caption]);
   const enabled = useRef(false),
     last = useRef(props.turn);
   const fresh = useRef(props);
@@ -52,14 +49,16 @@ export function Voice(props: Props) {
     generation.current++;
     enabled.current = false;
     setAuto(false);
-    mic.current?.abort();
+    mic.current?.cancel();
+    transcribe("");
     mic.current = null;
     window.speechSynthesis?.cancel();
     change("");
   }
   function say(value: string) {
     if (!value || !window.speechSynthesis) {
-      stop();
+      if (enabled.current) listen();
+      else stop();
       return;
     }
     const gen = ++generation.current;
@@ -74,7 +73,10 @@ export function Voice(props: Props) {
       }
     };
     u.onerror = () => {
-      if (gen === generation.current) stop();
+      if (gen === generation.current) {
+        if (enabled.current) listen();
+        else stop();
+      }
     };
     window.speechSynthesis.speak(u);
   }
@@ -90,76 +92,68 @@ export function Voice(props: Props) {
       stop();
       return;
     }
-    const m = new Recognizer();
     const gen = ++generation.current;
-    mic.current = m;
-    m.lang = lang;
     show("");
+    transcribe("");
     change("listen");
-    m.onresult = (e) => {
-      if (gen !== generation.current) return;
-      const p = fresh.current;
-      if (
-        p.busy ||
-        !p.active ||
-        document.hidden ||
-        document.querySelector("dialog[open]")
-      ) {
+    const session = dictate({
+      Recognizer,
+      lang,
+      update: transcribe,
+      fail: (text, note) => {
+        if (gen !== generation.current) return;
         stop();
-        return;
-      }
-      const { transcript, confidence } = e.results[0][0];
-      const result = command(transcript, confidence, p.stage);
-      mic.current = null;
-      change("");
-      if (result.action === "repeat") {
-        say(p.reply);
-        return;
-      }
-      if (result.action === "send" && result.value) {
-        p.send(result.value, transcript);
-        return;
-      }
-      stop();
-      switch (result.action) {
-        case "check":
-          p.draft(transcript);
-          show("Please check what I heard. Use the buttons to confirm.");
-          break;
-        case "cart":
-          p.cart();
-          break;
-        case "orders":
-          p.orders();
-          break;
-        case "close":
-        case "menu":
-        case "veg":
-          p.menu(result.action === "veg");
-          break;
-      }
-    };
-    m.onerror = () => {
-      if (gen === generation.current) {
-        stop();
-        show("I couldn’t hear you. Check microphone access or type below.");
-      }
-    };
-    m.onend = () => {
-      if (mic.current === m) {
+        if (text) fresh.current.draft(text);
+        show(note);
+      },
+      finish: (transcript, confidence) => {
+        if (gen !== generation.current) return;
+        const p = fresh.current;
+        if (
+          p.busy ||
+          !p.active ||
+          document.hidden ||
+          document.querySelector("dialog[open]")
+        ) {
+          stop();
+          return;
+        }
+        transcribe("");
+        const result = command(transcript, confidence, p.stage);
         mic.current = null;
+        change("");
+        if (result.action === "repeat") {
+          say(p.reply);
+          return;
+        }
+        if (result.action === "send" && result.value) {
+          p.send(result.value, transcript);
+          return;
+        }
         stop();
-      }
-    };
-    try {
-      m.start();
-    } catch {
-      stop();
-      show("Microphone unavailable. Type instead.");
-    }
+        switch (result.action) {
+          case "check":
+            p.draft(transcript);
+            show("Please check what I heard. Use the buttons to confirm.");
+            break;
+          case "cart":
+            p.cart();
+            break;
+          case "orders":
+            p.orders();
+            break;
+          case "close":
+          case "menu":
+          case "veg":
+            p.menu(result.action === "veg");
+            break;
+        }
+      },
+    });
+    if (gen === generation.current) mic.current = session;
   }
   useEffect(() => {
-    if (!props.active) stop();
+    if (!props.active || (mic.current && props.turn !== last.current)) stop();
     if (props.busy && mic.current) stop();
     if (!props.busy && props.turn !== last.current) {
       last.current = props.turn;
@@ -200,6 +194,20 @@ export function Voice(props: Props) {
           : "Show me the menu";
   return (
     <div className="voice">
+      {mode === "listen" && caption && (
+        <div
+          ref={captionBox}
+          className="liveWords"
+          aria-label="Live transcript"
+        >
+          {caption}
+        </div>
+      )}
+      {mode === "listen" && caption && (
+        <button className="voiceDone" onClick={() => mic.current?.done()}>
+          Done speaking
+        </button>
+      )}
       {Recognizer && (
         <select
           disabled={!!mode || auto}
@@ -255,7 +263,7 @@ export function Voice(props: Props) {
                 ? "Voice on"
                 : "")}
       </span>
-      {Recognizer && (
+      {Recognizer && !caption && (
         <span className="hint">
           Say “{hint}”
           {mode === "listen" && (

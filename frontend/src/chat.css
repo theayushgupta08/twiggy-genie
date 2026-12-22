@@ -276,3 +276,28 @@ aside {
   border-radius: 12px;
   width: 100%;
 }
+.voice .liveWords {
+  flex: 0 0 100%;
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 16px 16px 4px 16px;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  max-height: min(17dvh, 7.6em);
+  overflow-y: auto;
+}
+.liveWords::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  margin-inline-start: 4px;
+  animation: breathe 0.65s alternate infinite;
+}
+.voice button.voiceDone {
+  background: #a43108;
+  color: white;
+}
