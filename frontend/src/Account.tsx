@@ -34,12 +34,14 @@ export function Account({ cities, selectCity }: Props) {
     email: false,
     delete: false,
   });
+  const [step, setStep] = useState(0);
   const [show, setShow] = useState(false);
   const [reset, setReset] = useState(false);
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
   const [remove, setRemove] = useState(false);
   function clearSensitive() {
+    setStep(0);
     setRemove(false);
     setShow(false);
     setReset(false);
@@ -80,6 +82,13 @@ export function Account({ cities, selectCity }: Props) {
       .catch(() => setNotice("Unable to load profile"))
       .finally(() => setBusy(false));
   }, []);
+  useEffect(() => {
+    function open() {
+      dialog.current?.showModal();
+    }
+    window.addEventListener("twiggy:account", open);
+    return () => window.removeEventListener("twiggy:account", open);
+  }, []);
   async function run(work: () => Promise<void>) {
     setBusy(true);
     setNotice("");
@@ -108,7 +117,14 @@ export function Account({ cities, selectCity }: Props) {
       if (!account)
         throw Error("Session unavailable. Check your cookie settings.");
       apply(account);
-      if (action !== "signup") dialog.current?.close();
+      if (
+        account.kind === "member" &&
+        !account.address &&
+        (action === "signup" ||
+          localStorage.getItem("twiggy-onboard") !== "done")
+      )
+        setStep(1);
+      else dialog.current?.close();
     });
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -130,6 +146,10 @@ export function Account({ cities, selectCity }: Props) {
         ...Object.fromEntries(form),
         remember: form.has("remember"),
       });
+    if (step > 0 && step < 3) {
+      setStep(step + 1);
+      return;
+    }
     const data = {
       ...Object.fromEntries(form),
       budget: Number(form.get("budget")),
@@ -140,6 +160,7 @@ export function Account({ cities, selectCity }: Props) {
     };
     run(async () => {
       apply(await api("profile", "PUT", data));
+      if (step) localStorage.setItem("twiggy-onboard", "done");
       dialog.current?.close();
     });
   }
@@ -155,6 +176,7 @@ export function Account({ cities, selectCity }: Props) {
       </button>
       <dialog
         ref={dialog}
+        className="identity"
         onClose={clearSensitive}
         aria-labelledby="account-title"
         onCancel={(e) => {
@@ -169,6 +191,7 @@ export function Account({ cities, selectCity }: Props) {
         >
           <X size={20} />
         </button>
+        <img className="brandMark" src="/genie.svg" alt="" />
         <small>
           {profile?.kind === "demo" ? "DEMO · 1 HOUR" : "TWIGGY GENIE"}
         </small>
@@ -176,11 +199,24 @@ export function Account({ cities, selectCity }: Props) {
           {reset
             ? "Reset password"
             : profile
-              ? "Your preferences"
+              ? step
+                ? [
+                    "",
+                    "Where should we deliver?",
+                    "What do you enjoy eating?",
+                    "Anything to avoid?",
+                  ][step]
+                : "Your preferences"
               : signup
                 ? "Create account"
-                : "Welcome back"}
+                : "Sign in to continue"}
         </h2>
+        {step > 0 && (
+          <div className="setup">
+            <small>STEP {step} OF 3</small>
+            <progress value={step} max="3" />
+          </div>
+        )}
         <form
           key={profile ? "profile" : signup ? "signup" : "login"}
           onSubmit={submit}
@@ -188,87 +224,104 @@ export function Account({ cities, selectCity }: Props) {
           <fieldset disabled={busy}>
             {profile ? (
               <>
-                <label>
-                  Delivery city
-                  <select name="city" defaultValue={profile.city}>
-                    {Array.from(new Set([...cities, profile.city])).map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Delivery address
-                  <input
-                    name="address"
-                    maxLength={500}
-                    placeholder="Flat, building and street"
-                    defaultValue={profile.address}
-                  />
-                </label>
-                <label>
-                  Diet
-                  <select name="diet" defaultValue={profile.diet}>
-                    <option value="veg">Vegetarian</option>
-                    <option value="jain">Jain</option>
-                    <option value="eggetarian">Eggetarian</option>
-                    <option value="nonveg">Non-vegetarian</option>
-                  </select>
-                </label>
-                <label>
-                  Allergens, separated by commas
-                  <input
-                    name="allergens"
-                    placeholder="Peanut, milk"
-                    defaultValue={profile.allergens.join(", ")}
-                  />
-                </label>
-                <label>
-                  Default budget (₹)
-                  <input
-                    name="budget"
-                    type="number"
-                    min={1}
-                    max={2147483647}
-                    required
-                    defaultValue={profile.budget}
-                  />
-                </label>
-                <p>
-                  Preferences are saved for future ordering. The menu still
-                  shows all dishes.
-                </p>
-                <button className="primary">Save preferences</button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    run(async () => {
-                      await api("auth/logout", "POST");
-                      setProfile(null);
-                      selectCity("Bengaluru", false);
-                      dialog.current?.close();
-                    })
-                  }
-                >
-                  Sign out
+                <div hidden={!!step && step !== 1}>
+                  <label>
+                    Delivery city
+                    <select name="city" defaultValue={profile.city}>
+                      {Array.from(new Set([...cities, profile.city])).map(
+                        (c) => (
+                          <option key={c}>{c}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  <label>
+                    Delivery address
+                    <input
+                      name="address"
+                      maxLength={500}
+                      placeholder="Flat, building and street"
+                      defaultValue={profile.address}
+                    />
+                  </label>
+                </div>
+                <div hidden={!!step && step !== 2}>
+                  <label>
+                    Diet
+                    <select name="diet" defaultValue={profile.diet}>
+                      <option value="veg">Vegetarian</option>
+                      <option value="jain">Jain</option>
+                      <option value="eggetarian">Eggetarian</option>
+                      <option value="nonveg">Non-vegetarian</option>
+                    </select>
+                  </label>
+                </div>
+                <div hidden={!!step && step !== 3}>
+                  <label>
+                    Allergens, separated by commas
+                    <input
+                      name="allergens"
+                      placeholder="Peanut, milk"
+                      defaultValue={profile.allergens.join(", ")}
+                    />
+                  </label>
+                  <label>
+                    Default budget (₹)
+                    <input
+                      name="budget"
+                      type="number"
+                      min={1}
+                      max={2147483647}
+                      required
+                      defaultValue={profile.budget}
+                    />
+                  </label>
+                  <p>
+                    Preferences are saved for future ordering. The menu still
+                    shows all dishes.
+                  </p>
+                </div>
+                <button className="primary">
+                  {step && step < 3 ? "Continue" : "Save preferences"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    run(async () => {
-                      await api("account/logout-all", "POST");
-                      signedOut();
-                    })
-                  }
-                >
-                  Sign out on all devices
-                </button>
-                {(profile.kind === "demo" || config.delete) && (
-                  <button type="button" onClick={() => setRemove(!remove)}>
-                    {profile.kind === "demo"
-                      ? "Delete demo data"
-                      : "Delete account"}
+                {step > 1 && (
+                  <button type="button" onClick={() => setStep(step - 1)}>
+                    Back
                   </button>
                 )}
+                <div hidden={step > 0}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      run(async () => {
+                        await api("auth/logout", "POST");
+                        setProfile(null);
+                        selectCity("Bengaluru", false);
+                        dialog.current?.close();
+                      })
+                    }
+                  >
+                    Sign out
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      run(async () => {
+                        await api("account/logout-all", "POST");
+                        signedOut();
+                      })
+                    }
+                  >
+                    Sign out on all devices
+                  </button>
+                  {(profile.kind === "demo" || config.delete) && (
+                    <button type="button" onClick={() => setRemove(!remove)}>
+                      {profile.kind === "demo"
+                        ? "Delete demo data"
+                        : "Delete account"}
+                    </button>
+                  )}
+                </div>
               </>
             ) : (
               <>
@@ -362,6 +415,9 @@ export function Account({ cities, selectCity }: Props) {
                     </button>
                   </>
                 )}
+                <p className="disclosure">
+                  Try a demo for one hour. No payment or real delivery.
+                </p>
                 <button type="button" onClick={() => authenticate("demo")}>
                   Try a demo account
                 </button>

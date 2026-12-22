@@ -282,3 +282,58 @@ header.guest nav {
     justify-content: center;
   }
 }
+.identity {
+  padding: clamp(19px, 4vw, 32px);
+  border-radius: 26px;
+  max-height: 90dvh;
+  width: min(440px, 94vw);
+}
+.identity .brandMark {
+  display: block;
+  width: 64px;
+  height: auto;
+  margin: 0 auto 12px;
+}
+.identity > small,
+.identity h2 {
+  display: block;
+  text-align: center;
+}
+.identity h2 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  margin: 10px auto 18px;
+}
+.identity .disclosure {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  margin: 18px 0 5px;
+}
+.identity .setup progress {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 6px auto 12px;
+}
+.identity :is(select, input:not([type="checkbox"])) {
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 10px 14px;
+}
+.identity .primary {
+  background: #b93608;
+  color: white;
+}
+dialog[open] {
+  animation: enterDialog 0.25s ease-out;
+}
+dialog::backdrop {
+  background: #24112466;
+  backdrop-filter: blur(7px);
+}
+@keyframes enterDialog {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+}

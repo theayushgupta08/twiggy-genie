@@ -36,13 +36,21 @@ function App() {
     localStorage.setItem("twiggy-theme", dark ? "dark" : "light");
   }, [dark]);
   const [signed, setSigned] = useState(false);
-  const [chat, setChat] = useState(!invite);
+  const [chat, setChat] = useState(
+    !invite && !["/explore", "/favourites"].includes(location.pathname),
+  );
+  const [ready, setReady] = useState(false);
+  function account() {
+    window.dispatchEvent(new Event("twiggy:account"));
+  }
   const [result, setResult] = useState("");
   const [data, setData] = useState<Catalogue>();
   const [failed, setFailed] = useState(false);
   const [city, setCity] = useState("Bengaluru");
   const saved = useSaved();
-  const [onlySaved, setOnlySaved] = useState(false);
+  const [onlySaved, setOnlySaved] = useState(
+    location.pathname === "/favourites",
+  );
   const [detail, setDetail] = useState<Dish>();
   const [venue, setVenue] = useState<Dish>();
   const [category, setCategory] = useState("");
@@ -111,6 +119,13 @@ function App() {
       (!rated || d.restaurant_rating >= 4) &&
       (!openOnly || d.is_open),
   );
+  useEffect(() => {
+    if (!signed) return;
+    if (location.pathname === "/orders") orders.open();
+    else if (["/cart", "/checkout"].includes(location.pathname)) basket.open();
+    else if (location.pathname === "/login")
+      window.history.replaceState(null, "", "/home");
+  }, [signed]);
   const cuisines = Array.from(
     new Set(data?.dishes.map((d) => d.cuisine)),
   ).sort();
@@ -151,6 +166,17 @@ function App() {
           <Account
             cities={data?.cities ?? []}
             selectCity={(c, user) => {
+              if (!ready) {
+                if (!user && location.pathname !== "/") account();
+                if (
+                  user &&
+                  ["/profile", "/onboarding", "/settings"].includes(
+                    location.pathname,
+                  )
+                )
+                  account();
+              }
+              setReady(true);
               setSigned(user);
               setCity(c);
               setSession((n) => n + 1);
@@ -167,7 +193,7 @@ function App() {
           <Landing
             start={(menu) => {
               setChat(!menu);
-              document.querySelector<HTMLButtonElement>(".account")?.click();
+              account();
             }}
           />
         ) : (
