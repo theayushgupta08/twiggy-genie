@@ -29,6 +29,18 @@ class Message(BaseModel):
     conversation_id: UUID | None = None
 
 
+def safe_failure(name, detail):
+    if name in {"preview_order", "approve_order", "place_order"}:
+        return "I couldn’t confirm that. Check Orders and review your cart before trying again."
+    if "allergen" in detail.lower():
+        return "I couldn’t verify the ingredients against your allergies. Let’s try another dish."
+    if "diet" in detail.lower():
+        return "This dish doesn’t match your diet. Let’s try another dish."
+    if "limit" in detail.lower():
+        return "That change would exceed your limit. Your cart is unchanged."
+    return "I couldn’t complete that step. Please check your cart and try again."
+
+
 class ToolFailure(Exception):
     pass
 
@@ -437,7 +449,7 @@ async def chat(body: Message, user: identity.User, request: Request):
                     trace.append(event)
                     await queue.put({"tool": event})
                     if result.isError:
-                        raise ToolFailure(result.content[0].text)
+                        raise ToolFailure(safe_failure(name, result.content[0].text))
                     return result.structuredContent
 
                 try:

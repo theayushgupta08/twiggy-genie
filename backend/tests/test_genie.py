@@ -218,3 +218,11 @@ def test_yes_after_cart_add_does_not_checkout():
 
     assert "Place this order" in asyncio.run(decide("no", state, only_preview, {}))
     assert state["pending"]["id"] == "new"
+
+
+def test_tool_details_are_never_forwarded():
+    from app.genie import safe_failure
+
+    for name in ["place_order", "search_restaurants", "add_to_cart"]:
+        for reason in ["Traceback: internal", "allergen: internal", "limit: internal"]:
+            assert "internal" not in safe_failure(name, reason)

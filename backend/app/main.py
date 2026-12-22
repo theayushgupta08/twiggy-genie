@@ -59,3 +59,13 @@ def tool_reference():
     return [
         tool.model_dump(mode="json", exclude_none=True) for tool in mcp_server.schemas()
     ]
+
+
+@app.exception_handler(Exception)
+async def unavailable(request, exc):
+    # Keep unexpected diagnostics in server logs, outside the browser response.
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Unable to complete the request."},
+        headers={"Cache-Control": "no-store"},
+    )

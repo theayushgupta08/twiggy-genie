@@ -1,3 +1,4 @@
+import { Notice, explain, friendly } from "./feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { UserRound, X } from "lucide-react";
 
@@ -22,7 +23,16 @@ async function api(path: string, method = "GET", data?: unknown) {
   });
   if (response.status === 401 && method === "GET") return null;
   const value = await response.json();
-  if (!response.ok) throw Error(value.detail || "Unable to complete request");
+  if (!response.ok)
+    throw new Notice(
+      path === "auth/login" && [400, 401, 403].includes(response.status)
+        ? "Check your email and password and try again."
+        : explain(
+            response.status,
+            value.detail,
+            "Please check the information you entered.",
+          ),
+    );
   return value;
 }
 
@@ -95,7 +105,7 @@ export function Account({ cities, selectCity }: Props) {
     try {
       await work();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Please try again");
+      setNotice(friendly(error, "We couldn’t finish that. Please try again."));
     } finally {
       setBusy(false);
     }

@@ -433,7 +433,7 @@ function App() {
                 </>
               )}
               <footer>
-                Sample dishes and illustrative photos · Orders are simulated.
+                Photos are for illustration. Check ingredients before ordering.
               </footer>
             </div>
           </>
