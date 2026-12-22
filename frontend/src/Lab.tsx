@@ -139,12 +139,6 @@ export function Evaluations() {
             Expand a case to see the provider and tool sequence.
           </p>
           <div className="switches">
-            <button
-              aria-pressed={file === "assessment"}
-              onClick={() => setFile("assessment")}
-            >
-              Assessment · 40
-            </button>
             <select
               aria-label="Category"
               value={category}
@@ -191,7 +185,9 @@ export function Evaluations() {
               <p>
                 {r.calls} calls · {r.tokens} tokens
               </p>
-              {!r.success && <p>{[...r.violations, ...r.errors].join(", ")}</p>}
+              {!r.success && (
+                <p>{[...new Set([...r.violations, ...r.errors])].join(", ")}</p>
+              )}
             </details>
           ))}
         </>
