@@ -3,6 +3,10 @@
 import re
 
 PROMPTS = {
+    "Where should we deliver your order?": (
+        "ऑर्डर कहाँ पहुँचाएँ?",
+        "Order kahan deliver karein?",
+    ),
     "I couldn't find a smoothie that fits. Here are other options.": (
         "ऐसी स्मूदी नहीं मिली। ये दूसरे विकल्प हैं।",
         "Aisi smoothie nahi mili. Ye doosre options hain.",

@@ -3,7 +3,7 @@ import { Notice, explain, friendly } from "./feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { UserRound, X } from "lucide-react";
 
-type Profile = {
+export type Profile = {
   kind: "demo" | "member" | "eval";
   city: string;
   address: string;
@@ -12,6 +12,8 @@ type Profile = {
   allergens: string[];
 };
 type Props = {
+  profile: Profile | null;
+  setProfile: (p: Profile | null) => void;
   cities: string[];
   selectCity: (city: string, signed: boolean) => void;
 };
@@ -37,9 +39,9 @@ async function api(path: string, method = "GET", data?: unknown) {
   return value;
 }
 
-export function Account({ cities, selectCity }: Props) {
+export function Account({ profile, setProfile, cities, selectCity }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
+
   const [config, setConfig] = useState({
     google: false,
     email: false,
@@ -229,7 +231,9 @@ export function Account({ cities, selectCity }: Props) {
           </div>
         )}
         <form
-          key={profile ? "profile" : signup ? "signup" : "login"}
+          key={
+            profile ? "profile" + profile.address : signup ? "signup" : "login"
+          }
           onSubmit={submit}
         >
           <fieldset disabled={busy}>

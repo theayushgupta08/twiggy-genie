@@ -151,6 +151,15 @@ def locked_cart(
         issues.append(f"Cart exceeds the explicit ₹{cap} limit.")
     if action in ("add", "set", "review") and issues:
         raise HTTPException(409, issues[0])
+    # Reviews, approvals and placement all pass through this profile lock.
+    # Evaluation tokens intentionally have no delivery address in their contract.
+    if (
+        action == "review"
+        and amounts
+        and profile.kind != "eval"
+        and not profile.address.strip()
+    ):
+        raise HTTPException(409, "Delivery address required.")
     if action not in ("view", "review"):
         conn.execute(db.previews.delete().where(db.previews.c.profile_id == uid))
         stmt = insert(c).values(profile_id=uid, revision=1, max_total_inr=cap)

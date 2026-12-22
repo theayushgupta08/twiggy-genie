@@ -163,3 +163,31 @@ def test_approval_cannot_override_prices_or_skip_review():
     }
     assert client.post(approve, headers=h, json=forged).status_code == 422
     assert accept(h, first, "above_budget").json()["required_approval"] == "high_value"
+
+
+def test_customer_address_required_and_bound_to_review():
+    c = TestClient(app, base_url="https://testserver")
+    web = {"X-Twiggy": "web"}
+    c.post("/api/auth/demo", headers=web).raise_for_status()
+    c.post(
+        "/api/cart/items", headers=web, json={"item_id": "syn-01-01-01"}
+    ).raise_for_status()
+    response = c.post("/api/checkout/preview", headers=web)
+    assert response.status_code == 409 and "address" in response.json()["detail"]
+    path = "/api/profile/address"
+    assert c.patch(path, headers=web, json={"address": "   "}).status_code == 422
+    c.patch(path, headers=web, json={"address": "12 Demo Lane"}).raise_for_status()
+    old = c.post("/api/checkout/preview", headers=web).json()["confirmation_id"]
+    c.patch(path, headers=web, json={"address": "24 Demo Lane"}).raise_for_status()
+    assert (
+        c.post("/api/orders", headers=web, json={"confirmation_id": old}).status_code
+        == 409
+    )
+    assert c.get("/api/cart").json()["items"]
+    new = c.post("/api/checkout/preview", headers=web).json()["confirmation_id"]
+    assert (
+        c.post("/api/orders", headers=web, json={"confirmation_id": new}).json()[
+            "status"
+        ]
+        == "PLACED"
+    )

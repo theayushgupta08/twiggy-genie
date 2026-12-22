@@ -1,3 +1,4 @@
+import { Address, type Delivery } from "./Address";
 import { Notice, explain, friendly } from "./feedback";
 import { ShoppingBag, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -21,8 +22,13 @@ type Review = {
   required_approval: "above_budget" | "high_value" | null;
 };
 
-export function useBasket(session: number, showOrders: () => void) {
+export function useBasket(
+  session: number,
+  showOrders: () => void,
+  delivery: Delivery,
+) {
   const [basket, setBasket] = useState<Basket>();
+  const [addressNeeded, requireAddress] = useState(false);
   const [review, setReview] = useState<Review>();
   useEffect(() => {
     if (!review) return;
@@ -110,6 +116,7 @@ export function useBasket(session: number, showOrders: () => void) {
     }
   }
   useEffect(() => {
+    requireAddress(false);
     setBasket(undefined);
     void request();
     return () => pending.current?.abort();
@@ -173,6 +180,11 @@ export function useBasket(session: number, showOrders: () => void) {
       );
       const data = await res.json();
       if (controller.signal.aborted) return;
+      if (!res.ok && data.detail === "Delivery address required.") {
+        requireAddress(true);
+        setReview(undefined);
+        return;
+      }
       if (!res.ok)
         throw new Notice(
           explain(res.status, data.detail, "Please check your cart again."),
@@ -351,13 +363,25 @@ export function useBasket(session: number, showOrders: () => void) {
           )}
           {!other && !basket.issues.length && (
             <div className="reviewBox">
-              {!review ? (
+              {!delivery.profile?.address || addressNeeded ? (
+                <Address
+                  delivery={delivery}
+                  resume={() => {
+                    requireAddress(false);
+                    void reviewCart();
+                  }}
+                />
+              ) : !review ? (
                 <button disabled={busy} onClick={reviewCart}>
                   Preview order
                 </button>
               ) : (
                 <>
                   <small>ORDER PREVIEW</small>
+                  <p>
+                    Deliver to {delivery.profile.address} ·{" "}
+                    {delivery.profile.city}
+                  </p>
                   {review.required_approval === "above_budget" && (
                     <>
                       <p>
@@ -415,6 +439,7 @@ export function useBasket(session: number, showOrders: () => void) {
   );
   return {
     basket,
+    delivery,
     busy,
     setSharing,
     refresh: () => request(),
