@@ -1,13 +1,13 @@
 # Embed Twiggy Genie
 
-[Try the live widget](https://twiggy-genie-seven.vercel.app/developers#widget) after signing in with a demo account in the same browser. Orders are demonstrations. There is no payment or dispatch.
+[Try the live widget](https://twiggy-genie-ag08.vercel.app/developers#widget) after signing in with a demo account in the same browser. Orders are demonstrations. There is no payment or dispatch.
 
 ## Option 1 • Hosted launcher
 
 For a separate website with no shared authentication, load the hosted script as a classic script. Clicking opens Twiggy in its own tab. This keeps the account, address and session on Twiggy. Only include third-party scripts you trust. A regular link to /genie on the hosted site works under strict CSP.
 
 ```html
-<script defer src="https://twiggy-genie-seven.vercel.app/genie-widget.js"></script>
+<script defer src="https://twiggy-genie-ag08.vercel.app/genie-widget.js"></script>
 <twiggy-genie theme="dark" side="left"></twiggy-genie>
 ```
 

@@ -19,6 +19,8 @@ Found by using the app as a customer, in rules mode on the v1 menu.
 | Importing the catalogue during live traffic could deadlock with a cart write | Both lock restaurants before dishes |
 | `/api/eval/token` rejected the supplied profiles because they have no budget | `budget` defaults to ₹500 for evaluators only |
 
+Documentation links pointed to a different Vercel project. They now use the deployment of this repository, https://twiggy-genie-ag08.vercel.app.
+
 MCP `search_restaurants` and `get_menu` also accept `exclude_allergens` and `max_spice`, so external assistants can enforce a stated allergy on the server.
 
 ## 22 December 2026

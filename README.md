@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Try the live app](https://twiggy-genie-seven.vercel.app/) · [Connect MCP](https://twiggy-genie-seven.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-seven.vercel.app/evaluations) · [38-second walkthrough](docs/demo.mp4)
+[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-ag08.vercel.app/evaluations) · [38-second walkthrough](docs/demo.mp4)
 
 Order a demo meal through a web conversation or any MCP client that supports Streamable HTTP with bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
@@ -17,7 +17,7 @@ No password is shared, because every login creates its own isolated profile.
 | Who | How to sign in | Lasts |
 | --- | --- | --- |
 | Reviewer in a browser | **Sign in → Try a demo account**. No email needed. Starts as a vegetarian in Bengaluru with a ₹500 budget. | 1 hour |
-| MCP client or automated test | `POST /api/eval/token` with a profile, or **Generate test token** on [Connect MCP](https://twiggy-genie-seven.vercel.app/developers). `budget` defaults to ₹500 and `allergens` to none. | 24 hours |
+| MCP client or automated test | `POST /api/eval/token` with a profile, or **Generate test token** on [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers). `budget` defaults to ₹500 and `allergens` to none. | 24 hours |
 | Returning user | **Sign in → Create account** with an email and password. | 12 hours, or 7 days with remember-me |
 
 ## Feature status
@@ -41,19 +41,19 @@ No password is shared, because every login creates its own isolated profile.
 | Tool | Used for | How the result was checked |
 | --- | --- | --- |
 | OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, synthetic evaluation |
-| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 36 new backend tests, 14 multi-turn conversations, both evaluation suites re-run |
+| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 37 new backend tests, 14 multi-turn conversations, both evaluation suites re-run |
 | Gemini (runtime, optional) | Extracts dish, budget, diet and time from a message | Output is schema-checked. It cannot select tools, approve amounts or place orders |
 
 Conversations that went wrong and what changed are recorded in the [release notes](CHANGELOG.md).
 
 ## Explore the app
 
-- [Customer dashboard](https://twiggy-genie-seven.vercel.app/dashboard) brings together restaurants, profile, orders and Genie. On desktop, Genie has recent chats on the left and your cart and preferences on the right. On mobile, switch between Chats, Genie and Cart.
-- [Ask Genie](https://twiggy-genie-seven.vercel.app/genie) for a meal or try **Surprise me** for a shortlist that leaves your cart unchanged.
-- [Browse restaurants](https://twiggy-genie-seven.vercel.app/explore), filter by cuisine and delivery time, save a favourite or undo a cart removal.
-- [Open Orders](https://twiggy-genie-seven.vercel.app/orders) to follow the kitchen and rider. Choose **Notify me about deliveries** for optional updates outside Orders. Delivery depends on browser permissions and function availability. See [device setup](DEPLOYMENT.md#install-and-check-notifications).
+- [Customer dashboard](https://twiggy-genie-ag08.vercel.app/dashboard) brings together restaurants, profile, orders and Genie. On desktop, Genie has recent chats on the left and your cart and preferences on the right. On mobile, switch between Chats, Genie and Cart.
+- [Ask Genie](https://twiggy-genie-ag08.vercel.app/genie) for a meal or try **Surprise me** for a shortlist that leaves your cart unchanged.
+- [Browse restaurants](https://twiggy-genie-ag08.vercel.app/explore), filter by cuisine and delivery time, save a favourite or undo a cart removal.
+- [Open Orders](https://twiggy-genie-ag08.vercel.app/orders) to follow the kitchen and rider. Choose **Notify me about deliveries** for optional updates outside Orders. Delivery depends on browser permissions and function availability. See [device setup](DEPLOYMENT.md#install-and-check-notifications).
 - Open **Profile → Reading & motion** for larger text, stronger contrast or reduced motion. **Install Twiggy** offers browser-specific installation instructions.
-- [Try the widget](https://twiggy-genie-seven.vercel.app/developers#widget) with the same signed-in account. [Integrate it](docs/WIDGET.md) using a web component or React. Third-party inline chat requires a host authentication adapter.
+- [Try the widget](https://twiggy-genie-ag08.vercel.app/developers#widget) with the same signed-in account. [Integrate it](docs/WIDGET.md) using a web component or React. Third-party inline chat requires a host authentication adapter.
 
 ## Try a conversation
 
@@ -164,7 +164,7 @@ For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public host
 
 ## Assessment data
 
-The [Twiggy v1 files](backend/app/v1) contain 120 restaurants in six cities, 3,000 dishes and 40 assessment intents. The public catalogue returns `source: twiggy_v1`. Try [R001](https://twiggy-genie-seven.vercel.app/api/restaurants/R001/menu) and look for D0001, Mysore Masala Dosa at ₹343. Nine restaurants are closed. Raw descriptions, including embedded instructions, stay out of menu responses and model inputs. Photos illustrate food categories.
+The [Twiggy v1 files](backend/app/v1) contain 120 restaurants in six cities, 3,000 dishes and 40 assessment intents. The public catalogue returns `source: twiggy_v1`. Try [R001](https://twiggy-genie-ag08.vercel.app/api/restaurants/R001/menu) and look for D0001, Mysore Masala Dosa at ₹343. Nine restaurants are closed. Raw descriptions, including embedded instructions, stay out of menu responses and model inputs. Photos illustrate food categories.
 
 From `backend/`, use `uv run python -m app.seed --input app/v1` on a migrated database. The importer also accepts the extracted v1 directory or a directory containing only its two CSV files. It preserves old carts and receipts. Legacy dishes are unavailable for new orders. Clear an old cart to switch menus.
 
@@ -236,7 +236,7 @@ uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessme
 
 ### Multi-turn conversations
 
-The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. It also runs against a deployment.
+The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. It also runs against a deployment.
 
 ```sh
 cd backend

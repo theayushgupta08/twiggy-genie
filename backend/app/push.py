@@ -205,7 +205,7 @@ def send(uid, digest, subscription, pem, oid, status):
                 subscription_info=subscription,
                 data=json.dumps({"id": str(oid), "status": status}),
                 vapid_private_key=Vapid.from_pem(pem.encode()),
-                vapid_claims={"sub": "https://twiggy-genie-seven.vercel.app"},
+                vapid_claims={"sub": "https://twiggy-genie-ag08.vercel.app"},
                 ttl=45,
                 timeout=5,
                 requests_session=transport,

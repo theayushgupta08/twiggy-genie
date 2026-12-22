@@ -283,3 +283,17 @@ def test_loose_model_exclusion_cannot_block_the_whole_menu(monkeypatch):
     # A described reaction is kept even though the menu cannot check it.
     plan, _ = asyncio.run(intent.interpret("order dosa, mushroom makes me sick"))
     assert "mushroom" in plan.exclude
+
+
+def test_model_mood_words_are_not_searched_as_a_dish(monkeypatch):
+    from app import intent
+
+    async def reply(model, key, body):
+        args = {"action": "suggest", "query": "light dinner"}
+        call = {"functionCall": {"name": "food_request", "args": args}}
+        return model, {"candidates": [{"content": {"parts": [call]}}]}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic")
+    monkeypatch.setattr(intent, "extract", reply)
+    plan, _ = asyncio.run(intent.interpret("what do you recommend for a light dinner?"))
+    assert plan.action == "suggest" and not plan.query

@@ -568,7 +568,7 @@ async def interpret(message):
                 setattr(data, field, getattr(local, field))
         # Generic modifiers belong in structured filters, never in a literal menu search.
         if not local.query and re.fullmatch(
-            r"(?:spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
+            r"(?:light|healthy|heavy|filling|tasty|good|nice|quick|a|for|spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
             data.query.strip().lower(),
         ):
             data.query = ""
