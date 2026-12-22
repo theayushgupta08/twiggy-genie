@@ -499,7 +499,11 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
             <button disabled={busy}>Permanently delete</button>
           </form>
         )}
-        {notice && <p role="alert">{notice}</p>}
+        {notice && (
+          <p role="alert" ref={(e) => e?.scrollIntoView({ block: "nearest" })}>
+            {notice}
+          </p>
+        )}
       </dialog>
     </>
   );

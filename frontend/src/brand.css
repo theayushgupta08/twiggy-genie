@@ -31,11 +31,11 @@ header.guest nav {
   width: auto;
   min-height: 42px;
   padding: 0 18px;
-  border-radius: 4px;
+  border-radius: 24px;
 }
 .identity {
   padding: clamp(19px, 4vw, 32px);
-  border-radius: 4px;
+  border-radius: var(--r);
   max-height: 90dvh;
   width: min(440px, 94vw);
 }
@@ -67,7 +67,7 @@ header.guest nav {
   margin: 6px auto 12px;
 }
 .identity :is(select, input:not([type="checkbox"])) {
-  border-radius: 4px;
+  border-radius: 24px;
   min-height: 46px;
   padding: 10px 14px;
 }
@@ -79,7 +79,7 @@ dialog[open] {
   animation: enterDialog 0.25s ease-out;
 }
 dialog::backdrop {
-  background: #0a1f1699;
+  background: #1f0a1599;
 }
 @keyframes enterDialog {
   from {

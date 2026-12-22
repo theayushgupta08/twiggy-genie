@@ -1,32 +1,36 @@
 :root {
-  --paper: #eef3ea;
+  --paper: #fdf8f5;
   --panel: #fff;
-  --ink: #10261c;
-  --muted: #4b6256;
-  --line: #c9d7cb;
-  --accent: #0b6b43;
-  --soft: #dfeadf;
-  --act: #0b6b43;
+  --ink: #2b1220;
+  --muted: #6a4d5b;
+  --line: #ecdce1;
+  --accent: #a01b54;
+  --soft: #ffeec8;
+  --act: #a01b54;
   --on-act: #fff;
-  --deep: #123d2b;
-  --leaf: #0f3f2b;
-  --turmeric: #f5b700;
+  --deep: #541437;
+  --mango: #ffc642;
+  --on-mango: #3d0e27;
+  --veg: #187a35;
   --alert: #b3261e;
+  --r: 18px;
   --shadow: none;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --paper: #0a1f16;
-  --panel: #112b20;
-  --ink: #eaf4ea;
-  --muted: #a9c3b4;
-  --line: #2c4d3d;
-  --accent: #f7c331;
-  --soft: #1b3b2d;
-  --act: #f7c331;
-  --on-act: #10261c;
-  --deep: #2c5a43;
-  --leaf: #06170f;
+  --paper: #190d14;
+  --panel: #26141e;
+  --ink: #faeff3;
+  --muted: #cfb5c1;
+  --line: #4d3041;
+  --accent: #ffc642;
+  --soft: #3c2230;
+  --act: #ffc642;
+  --on-act: #2b1220;
+  --deep: #82245a;
+  --mango: #64193f;
+  --on-mango: #ffeecb;
+  --veg: #7fd6a5;
   --alert: #ff9d92;
   color-scheme: dark;
 }
@@ -91,7 +95,7 @@ main {
 }
 .modes button {
   height: 42px;
-  border-radius: 4px;
+  border-radius: 24px;
 }
 .modes .theme {
   margin-left: auto;
@@ -134,7 +138,7 @@ dialog {
   max-width: none;
   gap: 0;
   padding: 0;
-  border-radius: 4px;
+  border-radius: var(--r);
   text-align: left;
   display: block;
   width: 100%;
@@ -161,7 +165,7 @@ aside .cartTitle {
 }
 aside details {
   padding: 15px;
-  border-radius: 4px;
+  border-radius: var(--r);
   background: var(--soft);
 }
 aside summary {
@@ -204,7 +208,7 @@ button[aria-pressed="true"] {
   background: linear-gradient(110deg, var(--soft), var(--panel), var(--soft));
   background-size: 200%;
   animation: shimmer 1.5s linear infinite;
-  border-radius: 4px;
+  border-radius: var(--r);
 }
 @keyframes shimmer {
   to {

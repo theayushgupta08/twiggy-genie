@@ -1,42 +1,38 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import "./brand.css";
-/* Each slip lists only the limits Genie's own parser reads from that sentence. */
-const slips = [
+import "./landing.css";
+/* Each card lists only the limits Genie's own parser reads from that sentence. */
+const requests = [
   {
     lang: "en",
     name: "English",
     say: "Something spicy and veg under ₹300, no peanuts, in 30 minutes",
-    rules: [
-      ["Diet", "Vegetarian"],
-      ["Spend", "Under ₹300"],
-      ["Leave out", "Peanuts"],
-      ["Arrive in", "30 min"],
-    ],
+    rules: ["Vegetarian", "Under ₹300", "No peanuts", "Within 30 min"],
   },
   {
     lang: "hi-Latn",
     name: "Hinglish",
     say: "200 ke andar veg dinner chahiye, 40 minute mein",
-    rules: [
-      ["Diet", "Vegetarian"],
-      ["Spend", "Up to ₹200"],
-      ["Arrive in", "40 min"],
-    ],
+    rules: ["Vegetarian", "Up to ₹200", "Within 40 min"],
   },
   {
     lang: "hi",
     name: "हिन्दी",
     say: "मुझे 250 से कम में जैन खाना चाहिए",
-    rules: [
-      ["Diet", "Jain"],
-      ["Spend", "Under ₹250"],
-    ],
+    rules: ["Jain", "Under ₹250"],
   },
 ];
-const rules = [
+/* Cuisines the menu really has, each with a photo that suits it. */
+const cravings = [
+  ["curry", "North Indian", "Suggest North Indian food"],
+  ["samosa", "Street food", "Suggest street food"],
+  ["ramen", "Chinese", "Suggest Chinese food"],
+  ["donuts", "Desserts", "Suggest desserts"],
+];
+const promises = [
   [
-    "Allergies stay on the ticket",
+    "Allergies are remembered",
     "Mention one once and it applies for the whole chat. If the menu can’t confirm a dish is safe, Genie won’t offer it.",
   ],
   [
@@ -57,45 +53,63 @@ export function Landing({
   const mcp = location.origin + "/mcp";
   return (
     <div className="landing">
-      <div className="pass">
-        <h1>Nothing cooks until you say so.</h1>
-        <p>
-          Tell Genie what you feel like eating. It writes the order up as a
-          ticket, checks it against your diet, allergies and budget, then waits
-          for your yes.
-        </p>
-        <div className="passActions">
-          <button onClick={() => start(false)}>Start an order</button>
-          <button onClick={() => start(true)}>Browse the menu</button>
+      <div className="hero">
+        <div className="heroText">
+          <h1>Tell Genie what you’re craving.</h1>
+          <p>
+            Say it in English, Hindi or Hinglish. Genie finds dishes that fit
+            your diet, allergies and budget, and waits for your yes before
+            ordering.
+          </p>
+          <div className="heroActions">
+            <button onClick={() => start(false)}>Start an order</button>
+            <button onClick={() => start(true)}>Browse the menu</button>
+          </div>
         </div>
-        <div className="orderRail" role="group" aria-label="Example requests">
-          {slips.map((s) => (
+        <div className="table" aria-hidden="true">
+          <img className="plate big" src="/food/curry.jpg" alt="" />
+          <img className="plate side" src="/food/ramen.jpg" alt="" />
+          <img className="plate small" src="/food/samosa.jpg" alt="" />
+        </div>
+      </div>
+      <div className="band">
+        <h2>What are you in the mood for?</h2>
+        <div className="cravings">
+          {cravings.map(([photo, name, request]) => (
+            <button key={name} onClick={() => start(false, request)}>
+              <img className="plate" src={"/food/" + photo + ".jpg"} alt="" />
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="band">
+        <h2>Say it your way</h2>
+        <div className="requests">
+          {requests.map((r) => (
             <button
-              className="slip"
-              key={s.lang}
-              onClick={() => start(false, s.say)}
+              className="request"
+              key={r.lang}
+              onClick={() => start(false, r.say)}
             >
-              <span className="slipTop">{s.name}</span>
-              <q lang={s.lang}>{s.say}</q>
-              <span className="slipRules">
-                {s.rules.map(([k, v]) => (
-                  <span key={k}>
-                    {k} <b>{v}</b>
-                  </span>
+              <span className="requestName">{r.name}</span>
+              <q lang={r.lang}>{r.say}</q>
+              <span className="understood">
+                {r.rules.map((rule) => (
+                  <span key={rule}>{rule}</span>
                 ))}
               </span>
-              <span className="stamp">Waiting for your yes</span>
-              <span className="slipUse">
+              <span className="requestUse">
                 Use this request <ArrowRight size={16} />
               </span>
             </button>
           ))}
         </div>
       </div>
-      <div className="houseRules">
-        <h2>House rules Genie can’t skip</h2>
+      <div className="promises">
+        <h2>Nothing is ordered until you say so</h2>
         <dl>
-          {rules.map(([title, text]) => (
+          {promises.map(([title, text]) => (
             <div key={title}>
               <dt>{title}</dt>
               <dd>{text}</dd>
@@ -103,7 +117,7 @@ export function Landing({
           ))}
         </dl>
       </div>
-      <div className="anywhere">
+      <div className="band anywhere">
         <div>
           <h2>Order from your own assistant</h2>
           <p>

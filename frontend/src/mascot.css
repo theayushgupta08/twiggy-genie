@@ -100,7 +100,7 @@
   padding: 6px 12px;
   min-height: 34px;
   font-size: 12px;
-  border-radius: 4px;
+  border-radius: 24px;
 }
 .stage .mascot {
   max-width: 175px;
@@ -136,7 +136,7 @@ button.genieFab {
   z-index: 3;
   background: var(--panel);
   border: 1px solid var(--line);
-  box-shadow: 0 9px 26px #10261c40;
+  box-shadow: 0 9px 26px #2b122040;
   height: 76px;
   width: 76px;
   padding: 6px;
@@ -221,7 +221,7 @@ button.genieFab {
 }
 .voice button {
   padding: 6px 9px;
-  border-radius: 4px;
+  border-radius: 24px;
   background: var(--soft);
   min-height: 32px;
   height: auto;
@@ -239,7 +239,7 @@ button.genieFab {
   width: 3px;
   background: var(--accent);
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--r);
   animation: breathe 0.42s alternate infinite;
 }
 @keyframes breathe {

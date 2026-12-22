@@ -21,17 +21,19 @@ import {
   Sun,
   Sparkles,
   Utensils,
+  House,
   IndianRupee,
 } from "lucide-react";
 import { filterMenu, type Catalogue } from "./menu";
-import "@fontsource-variable/anek-latin/wdth.css";
+import "@fontsource-variable/anek-latin/wght.css";
+import "@fontsource-variable/baloo-2/wght.css";
 import "@fontsource-variable/anek-devanagari/wght.css";
 import "./style.css";
 import "./theme.css";
 import "./shopping.css";
 import "./comfort.css";
 import "./workspace.css";
-import "./ticket.css";
+import "./fresh.css";
 
 function App() {
   const [dark, setDark] = useState(
@@ -256,6 +258,7 @@ function App() {
     setRated(false);
     setOpenOnly(false);
   }
+  const home = ["/dashboard", "/home"].includes(location.pathname);
   return (
     <>
       <header className={checking ? "checking" : signed ? "" : "guest"}>
@@ -346,13 +349,14 @@ function App() {
                 className="dashboardLink"
                 href="/dashboard"
                 onClick={dashboard}
+                aria-current={!chat && home ? "page" : undefined}
               >
-                Dashboard
+                <House size={17} /> Dashboard
               </a>
               <button aria-pressed={chat} onClick={summon}>
                 <Sparkles size={17} /> Ask Genie
               </button>
-              <button aria-pressed={!chat} onClick={explore}>
+              <button aria-pressed={!chat && !home} onClick={explore}>
                 <Utensils size={16} /> Explore menu
               </button>
               <button
@@ -409,10 +413,9 @@ function App() {
                 </div>
               ) : (
                 <>
-                  {["/dashboard", "/home"].includes(location.pathname) && (
+                  {home && (
                     <section className="dashHome">
                       <div>
-                        <small>YOUR DASHBOARD</small>
                         <h1>What’s on the menu?</h1>
                         <p>
                           {profile?.address
@@ -435,7 +438,6 @@ function App() {
                       </div>
                     </section>
                   )}
-                  <small>DISCOVER · {city.toUpperCase()}</small>
                   <h1>
                     Popular in <em>{city}</em>
                   </h1>
@@ -567,9 +569,12 @@ function App() {
               ) : (
                 <>
                   <p role="status">
-                    {dishes.length} dishes ·{" "}
-                    {new Set(dishes.map((d) => d.restaurant_id)).size}{" "}
-                    restaurants · ETAs to the city centre
+                    {dishes.length} {dishes.length === 1 ? "dish" : "dishes"} ·{" "}
+                    {venue
+                      ? venue.restaurant
+                      : new Set(dishes.map((d) => d.restaurant_id)).size +
+                        " restaurants"}{" "}
+                    · ETAs to the city centre
                   </p>
                   <section aria-label="Menu">
                     {dishes.slice(0, limit).map((d) => (

@@ -9,7 +9,7 @@
 .comfort {
   margin: 12px auto;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r);
   padding: 14px;
 }
 .comfort summary {
@@ -96,16 +96,16 @@ main.lab,
   flex-wrap: wrap;
 }
 :root[data-contrast="yes"] {
-  --ink: #04140c;
-  --muted: #23392e;
-  --accent: #064a2d;
-  --line: #5d7a69;
+  --ink: #1a0812;
+  --muted: #40252f;
+  --accent: #74103a;
+  --line: #80606f;
 }
 :root[data-contrast="yes"][data-theme="dark"] {
   --ink: white;
-  --muted: #f2f8ee;
-  --accent: #ffd85c;
-  --line: #9fc4b0;
+  --muted: #fff4f8;
+  --accent: #ffd76e;
+  --line: #d9b3c5;
 }
 :focus-visible {
   outline: 3px solid var(--accent);

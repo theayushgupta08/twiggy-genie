@@ -80,7 +80,7 @@ export function Chat({
   const [panel, setPanel] = useState<"chats" | "cart" | "chat">("chat");
   const [listening, listen] = useState(false);
   const [speaking, speak] = useState(false);
-  /* A request picked on the landing page waits here until it is sent. */
+  /* A request picked on the home page is shown here until it is sent. */
   const [draft, setDraft] = useState(
     () => sessionStorage.getItem("twiggy:request") || "",
   );
@@ -104,6 +104,13 @@ export function Chat({
       )
     : -1;
   const engaged = !!(busy || turns.length || listening || draft);
+  /* Choosing a request on the home page is asking for it: send it once here. */
+  useEffect(() => {
+    const chosen = sessionStorage.getItem("twiggy:request");
+    if (!chosen) return;
+    const timer = setTimeout(() => send(chosen), 200);
+    return () => clearTimeout(timer);
+  }, []);
   useEffect(() => {
     if (!active) {
       listen(false);
@@ -349,8 +356,8 @@ export function Chat({
           {!turns.length && !busy && !engaged && (
             <div className="welcome">
               <small>
-                GOOD{" "}
-                {hour < 12 ? "MORNING" : hour < 17 ? "AFTERNOON" : "EVENING"}
+                Good{" "}
+                {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}
               </small>
               <h1>
                 What’s the <em>order?</em>

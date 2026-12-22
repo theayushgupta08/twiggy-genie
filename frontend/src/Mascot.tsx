@@ -11,9 +11,9 @@ export function Mascot({ mood = "hello" }: { mood?: string }) {
       role="img"
       aria-label="Genie"
     >
-      <ellipse cx="52" cy="89" rx="30" ry="4" fill="#10261c" opacity=".2" />
+      <ellipse cx="52" cy="89" rx="30" ry="4" fill="#2b1220" opacity=".2" />
       <g className="hoverGenie">
-        <g stroke="#10261c">
+        <g stroke="#2b1220">
           <path className="wave" d="M24 60Q0 72 -2 44m-4 -4 4 5 5-7" />
           <path d="M80 60q20 10 20 1" />
           <use href="/genie.svg#bowl" />
@@ -30,7 +30,7 @@ export function Mascot({ mood = "hello" }: { mood?: string }) {
               cy="65"
               rx="6"
               ry="4"
-              fill="#10261c"
+              fill="#2b1220"
             />
           ) : mood === "unsure" ? (
             <path d="M46 66q6 -7 12 0" />
@@ -47,7 +47,7 @@ export function Mascot({ mood = "hello" }: { mood?: string }) {
               cx={x}
               cy="17"
               r="4"
-              fill="#0b6b43"
+              fill="#a01b54"
             />
           ))
         ) : (

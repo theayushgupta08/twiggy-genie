@@ -1,5 +1,5 @@
 // Cache only the offline fallback. Never cache profiles, chats, orders or auth.
-const cacheName = "twiggy-offline-v1";
+const cacheName = "twiggy-offline-v2";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches

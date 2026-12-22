@@ -7,7 +7,7 @@
   justify-content: center;
   gap: 7px;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 24px;
   color: var(--ink);
   background: var(--panel);
   padding: 0 15px;
@@ -25,7 +25,7 @@
   margin-bottom: 26px;
   background: linear-gradient(110deg, var(--soft), var(--panel));
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r);
   overflow-wrap: anywhere;
 }
 .dashHome h1 {
@@ -188,9 +188,9 @@ body:has(.geniePage) header nav {
 }
 .geniePage .composer {
   padding: 10px 10px 10px 16px;
-  border-radius: 4px;
+  border-radius: 24px;
   background: color-mix(in srgb, var(--paper) 50%, var(--panel));
-  box-shadow: 0 6px 22px #10261c0d;
+  box-shadow: 0 6px 22px #2b12200d;
 }
 .geniePage .composer input {
   background: transparent;
@@ -206,7 +206,7 @@ body:has(.geniePage) header nav {
   gap: 12px;
   margin-block: 12px;
   padding: 16px;
-  border-radius: 4px;
+  border-radius: var(--r);
   background: var(--soft);
 }
 .addressBox label {
@@ -224,7 +224,7 @@ body:has(.geniePage) header nav {
   width: 100%;
 }
 .addressBox input {
-  border-radius: 4px;
+  border-radius: 24px;
   padding: 12px;
   border: 1px solid var(--line);
   font-size: 16px;
@@ -355,7 +355,7 @@ body:has(.geniePage) .trackPill {
 }
 .trace details {
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r);
   padding: 4px 10px;
   background: var(--panel);
 }
