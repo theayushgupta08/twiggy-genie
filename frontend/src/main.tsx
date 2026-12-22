@@ -1,3 +1,4 @@
+import "./shopping.css";
 import { Install } from "./Alerts";
 import { Landing } from "./Landing";
 import { Developers } from "./Developers";
@@ -97,7 +98,32 @@ function App() {
   const [detail, setDetail] = useState<Dish>();
   const [venue, setVenue] = useState<Dish>();
   const [category, setCategory] = useState("");
+  useEffect(() => {
+    function restore() {
+      const path = location.pathname;
+      if (path.startsWith("/restaurant/")) {
+        setChat(false);
+        const id = path.slice(12);
+        setVenue(
+          data?.dishes.find((d) => encodeURIComponent(d.restaurant_id) === id),
+        );
+      } else if (path === "/explore") {
+        setChat(false);
+        setVenue(undefined);
+      }
+    }
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [data]);
   function choose(d?: Dish) {
+    if (!invite)
+      history.pushState(
+        null,
+        "",
+        d ? "/restaurant/" + encodeURIComponent(d.restaurant_id) : "/explore",
+      );
+    if (d) sessionStorage.setItem("last:" + city, d.restaurant_id);
     clear();
     setVenue(d);
     setLimit(30);
@@ -114,7 +140,7 @@ function App() {
     if (invite) {
       setResult(await contribute(d.id));
       document.querySelector(".invite")?.scrollIntoView();
-    } else basket.open(d.id, q);
+    } else basket.open(d.id, q, d);
   }
   const [query, setQuery] = useState("");
   const [veg, setVeg] = useState(false);
@@ -197,7 +223,10 @@ function App() {
               <select
                 aria-label="City"
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={(e) => {
+                  if (venue) choose();
+                  setCity(e.target.value);
+                }}
               >
                 {(data?.cities ?? [city]).map((c) => (
                   <option key={c}>{c}</option>
@@ -314,6 +343,22 @@ function App() {
                   <h1>
                     Popular in <em>{city}</em>
                   </h1>
+                  {data?.dishes
+                    .filter(
+                      (d) =>
+                        d.restaurant_id ===
+                        sessionStorage.getItem("last:" + city),
+                    )
+                    .slice(0, 1)
+                    .map((d) => (
+                      <button
+                        className="resumeMenu"
+                        key={d.id}
+                        onClick={() => choose(d)}
+                      >
+                        Back to {d.restaurant} →
+                      </button>
+                    ))}
                   <Restaurants
                     items={data?.dishes ?? []}
                     choose={choose}
@@ -321,11 +366,19 @@ function App() {
                   />
                 </>
               )}
+              <datalist id="quickResults">
+                {[...new Set(dishes.flatMap((d) => [d.restaurant, d.name]))]
+                  .slice(0, 10)
+                  .map((name) => (
+                    <option key={name} value={name} />
+                  ))}
+              </datalist>
               <div className="tools">
                 <label className="search">
                   <Search size={20} />
                   <input
                     type="search"
+                    list="quickResults"
                     placeholder="Search dishes or restaurants"
                     aria-label="Search dishes or restaurants"
                     value={query}

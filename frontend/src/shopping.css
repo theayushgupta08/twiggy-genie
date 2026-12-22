@@ -1,0 +1,80 @@
+.basket .bite {
+  float: left;
+  width: 64px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin: 5px 14px 0 0;
+}
+.basket .cartLine {
+  display: flow-root;
+  border-color: var(--line);
+  padding: 12px 0;
+}
+.basket .cartLine h4 {
+  gap: 8px;
+}
+.basket .cartLine span {
+  color: var(--accent);
+}
+.basket .receipt,
+.resumeMenu {
+  background: var(--soft);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  margin: 12px 0;
+}
+.basket .receipt button {
+  display: inline-flex;
+  margin: 6px 8px 0 0;
+  border-radius: 18px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.resumeMenu {
+  font-weight: 700;
+  color: var(--accent);
+}
+.basket .reviewBox {
+  border-radius: 22px;
+  padding: 14px;
+  background: var(--soft);
+}
+@supports (appearance: base-select) {
+  body select,
+  body select::picker(select) {
+    appearance: base-select;
+  }
+  body select::picker(select) {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 6px;
+    color: var(--ink);
+    background: var(--panel);
+    box-shadow: 0 12px 36px #321c3226;
+    margin-block: 5px;
+    max-height: min(50vh, 380px);
+    min-width: 160px;
+  }
+  body select option {
+    padding: 11px 14px;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  body select option:is(:focus, :hover, :checked) {
+    background: var(--soft);
+    color: var(--accent);
+  }
+  body select::picker-icon {
+    transition: transform 0.22s;
+    color: var(--accent);
+  }
+  body select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+  .location svg:last-child {
+    display: none;
+  }
+}
