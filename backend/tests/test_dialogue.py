@@ -297,3 +297,33 @@ def test_model_mood_words_are_not_searched_as_a_dish(monkeypatch):
     monkeypatch.setattr(intent, "extract", reply)
     plan, _ = asyncio.run(intent.interpret("what do you recommend for a light dinner?"))
     assert plan.action == "suggest" and not plan.query
+
+
+@pytest.mark.parametrize(
+    "text,guess,kept",
+    [
+        ("chicken biryani for two", {"cuisine": "Hyderabadi"}, {"cuisine": ""}),
+        ("chicken biryani for two", {"cuisine": "Biryani"}, {"cuisine": ""}),
+        ("chicken biryani for two", {"budget": 2, "eta": 2}, {"budget": None}),
+        ("order a dosa", {"budget": 200, "eta": 30}, {"budget": None, "eta": None}),
+        # Limits the person did state survive, even when only the model read them.
+        ("biryani, I have 250 with me", {"budget": 250}, {"budget": 250}),
+        ("biryani, spend a couple hundred", {"budget": 200}, {"budget": 200}),
+        ("biryani for two under 300", {"budget": 2}, {"budget": 299, "quantity": 2}),
+        ("south-indian dosa", {"cuisine": "South Indian"}, {"cuisine": "South Indian"}),
+        ("कुछ दक्षिण भारतीय", {"cuisine": "South Indian"}, {"cuisine": "South Indian"}),
+    ],
+)
+def test_model_cannot_invent_a_limit(monkeypatch, text, guess, kept):
+    from app import intent
+
+    async def reply(model, key, body):
+        call = {"functionCall": {"name": "food_request", "args": args}}
+        return model, {"candidates": [{"content": {"parts": [call]}}]}
+
+    args = {"action": "add", **guess}
+    monkeypatch.setenv("GEMINI_API_KEY", "synthetic")
+    monkeypatch.setattr(intent, "extract", reply)
+    plan, usage = asyncio.run(intent.interpret(text))
+    assert usage["provider"] != "rules-fallback"
+    assert {k: getattr(plan, k) for k in kept} == kept
