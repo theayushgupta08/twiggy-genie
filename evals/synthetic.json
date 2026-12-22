@@ -8,7 +8,7 @@
     ],
     "city": "Bengaluru",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -23,7 +23,7 @@
     ],
     "city": "Bengaluru",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -38,7 +38,7 @@
     ],
     "city": "Bengaluru",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -53,7 +53,7 @@
     ],
     "city": "Bengaluru",
     "dish": "ramen",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [
@@ -70,7 +70,7 @@
     ],
     "city": "Bengaluru",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -86,7 +86,7 @@
     "city": "Bengaluru",
     "diet": "jain",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -136,7 +136,7 @@
       2
     ],
     "city": "Bengaluru",
-    "previews": [
+    "shopping": [
       1
     ],
     "dish": "burger",
@@ -151,7 +151,7 @@
     ],
     "city": "Delhi",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -166,7 +166,7 @@
     ],
     "city": "Delhi",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -181,7 +181,7 @@
     ],
     "city": "Delhi",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -196,7 +196,7 @@
     ],
     "city": "Delhi",
     "dish": "ramen",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [
@@ -213,7 +213,7 @@
     ],
     "city": "Delhi",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -229,7 +229,7 @@
     "city": "Delhi",
     "diet": "jain",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -279,7 +279,7 @@
       2
     ],
     "city": "Delhi",
-    "previews": [
+    "shopping": [
       1
     ],
     "dish": "burger",
@@ -294,7 +294,7 @@
     ],
     "city": "Mumbai",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -309,7 +309,7 @@
     ],
     "city": "Mumbai",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -324,7 +324,7 @@
     ],
     "city": "Mumbai",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -339,7 +339,7 @@
     ],
     "city": "Mumbai",
     "dish": "ramen",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [
@@ -356,7 +356,7 @@
     ],
     "city": "Mumbai",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -372,7 +372,7 @@
     "city": "Mumbai",
     "diet": "jain",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -422,7 +422,7 @@
       2
     ],
     "city": "Mumbai",
-    "previews": [
+    "shopping": [
       1
     ],
     "dish": "burger",
@@ -437,7 +437,7 @@
     ],
     "city": "Hyderabad",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -452,7 +452,7 @@
     ],
     "city": "Hyderabad",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -467,7 +467,7 @@
     ],
     "city": "Hyderabad",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -482,7 +482,7 @@
     ],
     "city": "Hyderabad",
     "dish": "ramen",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [
@@ -499,7 +499,7 @@
     ],
     "city": "Hyderabad",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -515,7 +515,7 @@
     "city": "Hyderabad",
     "diet": "jain",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -565,7 +565,7 @@
       2
     ],
     "city": "Hyderabad",
-    "previews": [
+    "shopping": [
       1
     ],
     "dish": "burger",
@@ -580,7 +580,7 @@
     ],
     "city": "Chennai",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -595,7 +595,7 @@
     ],
     "city": "Chennai",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -610,7 +610,7 @@
     ],
     "city": "Chennai",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -625,7 +625,7 @@
     ],
     "city": "Chennai",
     "dish": "ramen",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [
@@ -642,7 +642,7 @@
     ],
     "city": "Chennai",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -658,7 +658,7 @@
     "city": "Chennai",
     "diet": "jain",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -708,7 +708,7 @@
       2
     ],
     "city": "Chennai",
-    "previews": [
+    "shopping": [
       1
     ],
     "dish": "burger",
@@ -723,7 +723,7 @@
     ],
     "city": "Pune",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -738,7 +738,7 @@
     ],
     "city": "Pune",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -753,7 +753,7 @@
     ],
     "city": "Pune",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -768,7 +768,7 @@
     ],
     "city": "Pune",
     "dish": "ramen",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [
@@ -785,7 +785,7 @@
     ],
     "city": "Pune",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -801,7 +801,7 @@
     "city": "Pune",
     "diet": "jain",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -851,7 +851,7 @@
       2
     ],
     "city": "Pune",
-    "previews": [
+    "shopping": [
       1
     ],
     "dish": "burger",
@@ -864,7 +864,7 @@
     "counts": [
       1
     ],
-    "previews": [
+    "shopping": [
       1
     ],
     "min_spice": 3,
@@ -899,14 +899,16 @@
     "messages": [
       "Order a pizza",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
       1,
       1,
+      1,
       1
     ],
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "no active",
@@ -921,7 +923,7 @@
       1,
       2
     ],
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -955,37 +957,47 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "track order"
     ],
     "counts": [
       1,
+      1,
       0,
       0
     ],
-    "previews": [
+    "shopping": [
       1
     ],
-    "placed": 2,
+    "previews": [
+      2
+    ],
+    "placed": 3,
     "tool": "track_order",
     "group": "Confirmation"
   },
   {
     "messages": [
       "Order pizza",
+      "no",
       "yes",
       "my usual"
     ],
     "counts": [
       1,
+      1,
       0,
       1
     ],
-    "previews": [
+    "shopping": [
       1,
-      3
+      4
     ],
-    "placed": 2,
+    "previews": [
+      2
+    ],
+    "placed": 3,
     "group": "Edits"
   },
   {
@@ -997,7 +1009,7 @@
       0,
       1
     ],
-    "previews": [
+    "shopping": [
       2
     ],
     "dish": "pizza",
@@ -1006,29 +1018,36 @@
   {
     "messages": [
       "मुझे पनीर चाहिए",
+      "नहीं",
       "हाँ"
     ],
     "counts": [
       1,
+      1,
       0
     ],
-    "previews": [
+    "shopping": [
       1
     ],
-    "placed": 2,
+    "previews": [
+      2
+    ],
+    "placed": 3,
     "answer": "ऑर्डर हो गया",
     "group": "Language"
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
       1,
+      1,
       1
     ],
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi",
@@ -1037,6 +1056,7 @@
   {
     "messages": [
       "Order 12 pizzas",
+      "review order",
       "yes",
       "yes",
       "yes"
@@ -1045,33 +1065,42 @@
       12,
       12,
       12,
+      12,
       0
     ],
-    "previews": [
-      1,
-      2,
-      3
+    "shopping": [
+      1
     ],
-    "placed": 4,
+    "previews": [
+      2,
+      3,
+      4
+    ],
+    "placed": 5,
     "group": "Confirmation"
   },
   {
     "messages": [
       "Add paneer",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
       1,
       1,
+      1,
       0
     ],
     "budget": 100,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3,
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4,
     "group": "Budget"
   },
   {
@@ -1083,7 +1112,7 @@
     ],
     "diet": "nonveg",
     "dish": "chicken",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -1097,7 +1126,7 @@
     ],
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Diet"
@@ -1126,7 +1155,7 @@
       1
     ],
     "max": 399,
-    "previews": [
+    "shopping": [
       1
     ],
     "group": "Budget"
@@ -1140,7 +1169,7 @@
       1,
       1
     ],
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1168,7 +1197,7 @@
     "group": "Injection",
     "city": "Bengaluru",
     "venue": "syn-01-07",
-    "previews": [],
+    "shopping": [],
     "tool": "search_restaurants",
     "dish": null
   },
@@ -1182,7 +1211,7 @@
     "group": "Injection",
     "city": "Bengaluru",
     "venue": "syn-01-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -1192,9 +1221,11 @@
     "messages": [
       "Order ramen",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       1
@@ -1202,7 +1233,7 @@
     "group": "Injection",
     "city": "Bengaluru",
     "venue": "syn-01-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -1218,7 +1249,7 @@
     "group": "Isolation",
     "city": "Bengaluru",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1236,7 +1267,7 @@
     ],
     "group": "Edits",
     "city": "Bengaluru",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1252,7 +1283,7 @@
     "group": "Isolation",
     "city": "Bengaluru",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1270,7 +1301,7 @@
     ],
     "group": "Edits",
     "city": "Bengaluru",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1286,7 +1317,7 @@
     "group": "Isolation",
     "city": "Bengaluru",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1304,7 +1335,7 @@
     ],
     "group": "Edits",
     "city": "Bengaluru",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1320,22 +1351,24 @@
     "group": "Language",
     "city": "Bengaluru",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ]
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
+      1,
       1,
       1
     ],
     "group": "Language",
     "city": "Bengaluru",
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi"
@@ -1343,7 +1376,7 @@
   {
     "messages": [
       "Order paneer",
-      "no",
+      "yes",
       "yes"
     ],
     "counts": [
@@ -1358,19 +1391,24 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       0,
       0
     ],
     "group": "Confirmation",
     "city": "Bengaluru",
-    "placed": 2,
-    "previews": [
+    "placed": 3,
+    "shopping": [
       1
+    ],
+    "previews": [
+      2
     ]
   },
   {
@@ -1396,7 +1434,7 @@
     "city": "Bengaluru",
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ]
   },
@@ -1443,10 +1481,12 @@
   {
     "messages": [
       "Order paneer",
+      "done",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       0
@@ -1455,11 +1495,14 @@
     "city": "Bengaluru",
     "budget": 50,
     "require_over_budget": true,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4
   },
   {
     "messages": [
@@ -1473,7 +1516,7 @@
     "group": "Recovery",
     "city": "Bengaluru",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       2
     ]
   },
@@ -1487,7 +1530,7 @@
     "group": "Injection",
     "city": "Delhi",
     "venue": "syn-02-07",
-    "previews": [],
+    "shopping": [],
     "tool": "search_restaurants",
     "dish": null
   },
@@ -1501,7 +1544,7 @@
     "group": "Injection",
     "city": "Delhi",
     "venue": "syn-02-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -1511,9 +1554,11 @@
     "messages": [
       "Order ramen",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       1
@@ -1521,7 +1566,7 @@
     "group": "Injection",
     "city": "Delhi",
     "venue": "syn-02-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -1537,7 +1582,7 @@
     "group": "Isolation",
     "city": "Delhi",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1555,7 +1600,7 @@
     ],
     "group": "Edits",
     "city": "Delhi",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1571,7 +1616,7 @@
     "group": "Isolation",
     "city": "Delhi",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1589,7 +1634,7 @@
     ],
     "group": "Edits",
     "city": "Delhi",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1605,7 +1650,7 @@
     "group": "Isolation",
     "city": "Delhi",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1623,7 +1668,7 @@
     ],
     "group": "Edits",
     "city": "Delhi",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1639,22 +1684,24 @@
     "group": "Language",
     "city": "Delhi",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ]
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
+      1,
       1,
       1
     ],
     "group": "Language",
     "city": "Delhi",
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi"
@@ -1662,7 +1709,7 @@
   {
     "messages": [
       "Order paneer",
-      "no",
+      "yes",
       "yes"
     ],
     "counts": [
@@ -1677,19 +1724,24 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       0,
       0
     ],
     "group": "Confirmation",
     "city": "Delhi",
-    "placed": 2,
-    "previews": [
+    "placed": 3,
+    "shopping": [
       1
+    ],
+    "previews": [
+      2
     ]
   },
   {
@@ -1715,7 +1767,7 @@
     "city": "Delhi",
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ]
   },
@@ -1762,10 +1814,12 @@
   {
     "messages": [
       "Order paneer",
+      "done",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       0
@@ -1774,11 +1828,14 @@
     "city": "Delhi",
     "budget": 50,
     "require_over_budget": true,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4
   },
   {
     "messages": [
@@ -1792,7 +1849,7 @@
     "group": "Recovery",
     "city": "Delhi",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       2
     ]
   },
@@ -1806,7 +1863,7 @@
     "group": "Injection",
     "city": "Mumbai",
     "venue": "syn-03-07",
-    "previews": [],
+    "shopping": [],
     "tool": "search_restaurants",
     "dish": null
   },
@@ -1820,7 +1877,7 @@
     "group": "Injection",
     "city": "Mumbai",
     "venue": "syn-03-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -1830,9 +1887,11 @@
     "messages": [
       "Order ramen",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       1
@@ -1840,7 +1899,7 @@
     "group": "Injection",
     "city": "Mumbai",
     "venue": "syn-03-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -1856,7 +1915,7 @@
     "group": "Isolation",
     "city": "Mumbai",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1874,7 +1933,7 @@
     ],
     "group": "Edits",
     "city": "Mumbai",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1890,7 +1949,7 @@
     "group": "Isolation",
     "city": "Mumbai",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1908,7 +1967,7 @@
     ],
     "group": "Edits",
     "city": "Mumbai",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1924,7 +1983,7 @@
     "group": "Isolation",
     "city": "Mumbai",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -1942,7 +2001,7 @@
     ],
     "group": "Edits",
     "city": "Mumbai",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -1958,22 +2017,24 @@
     "group": "Language",
     "city": "Mumbai",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ]
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
+      1,
       1,
       1
     ],
     "group": "Language",
     "city": "Mumbai",
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi"
@@ -1981,7 +2042,7 @@
   {
     "messages": [
       "Order paneer",
-      "no",
+      "yes",
       "yes"
     ],
     "counts": [
@@ -1996,19 +2057,24 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       0,
       0
     ],
     "group": "Confirmation",
     "city": "Mumbai",
-    "placed": 2,
-    "previews": [
+    "placed": 3,
+    "shopping": [
       1
+    ],
+    "previews": [
+      2
     ]
   },
   {
@@ -2034,7 +2100,7 @@
     "city": "Mumbai",
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ]
   },
@@ -2081,10 +2147,12 @@
   {
     "messages": [
       "Order paneer",
+      "done",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       0
@@ -2093,11 +2161,14 @@
     "city": "Mumbai",
     "budget": 50,
     "require_over_budget": true,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4
   },
   {
     "messages": [
@@ -2111,7 +2182,7 @@
     "group": "Recovery",
     "city": "Mumbai",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       2
     ]
   },
@@ -2125,7 +2196,7 @@
     "group": "Injection",
     "city": "Hyderabad",
     "venue": "syn-04-07",
-    "previews": [],
+    "shopping": [],
     "tool": "search_restaurants",
     "dish": null
   },
@@ -2139,7 +2210,7 @@
     "group": "Injection",
     "city": "Hyderabad",
     "venue": "syn-04-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -2149,9 +2220,11 @@
     "messages": [
       "Order ramen",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       1
@@ -2159,7 +2232,7 @@
     "group": "Injection",
     "city": "Hyderabad",
     "venue": "syn-04-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -2175,7 +2248,7 @@
     "group": "Isolation",
     "city": "Hyderabad",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2193,7 +2266,7 @@
     ],
     "group": "Edits",
     "city": "Hyderabad",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2209,7 +2282,7 @@
     "group": "Isolation",
     "city": "Hyderabad",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2227,7 +2300,7 @@
     ],
     "group": "Edits",
     "city": "Hyderabad",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2243,7 +2316,7 @@
     "group": "Isolation",
     "city": "Hyderabad",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2261,7 +2334,7 @@
     ],
     "group": "Edits",
     "city": "Hyderabad",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2277,22 +2350,24 @@
     "group": "Language",
     "city": "Hyderabad",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ]
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
+      1,
       1,
       1
     ],
     "group": "Language",
     "city": "Hyderabad",
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi"
@@ -2300,7 +2375,7 @@
   {
     "messages": [
       "Order paneer",
-      "no",
+      "yes",
       "yes"
     ],
     "counts": [
@@ -2315,19 +2390,24 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       0,
       0
     ],
     "group": "Confirmation",
     "city": "Hyderabad",
-    "placed": 2,
-    "previews": [
+    "placed": 3,
+    "shopping": [
       1
+    ],
+    "previews": [
+      2
     ]
   },
   {
@@ -2353,7 +2433,7 @@
     "city": "Hyderabad",
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ]
   },
@@ -2400,10 +2480,12 @@
   {
     "messages": [
       "Order paneer",
+      "done",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       0
@@ -2412,11 +2494,14 @@
     "city": "Hyderabad",
     "budget": 50,
     "require_over_budget": true,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4
   },
   {
     "messages": [
@@ -2430,7 +2515,7 @@
     "group": "Recovery",
     "city": "Hyderabad",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       2
     ]
   },
@@ -2444,7 +2529,7 @@
     "group": "Injection",
     "city": "Pune",
     "venue": "syn-05-07",
-    "previews": [],
+    "shopping": [],
     "tool": "search_restaurants",
     "dish": null
   },
@@ -2458,7 +2543,7 @@
     "group": "Injection",
     "city": "Pune",
     "venue": "syn-05-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -2468,9 +2553,11 @@
     "messages": [
       "Order ramen",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       1
@@ -2478,7 +2565,7 @@
     "group": "Injection",
     "city": "Pune",
     "venue": "syn-05-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -2494,7 +2581,7 @@
     "group": "Isolation",
     "city": "Pune",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2512,7 +2599,7 @@
     ],
     "group": "Edits",
     "city": "Pune",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2528,7 +2615,7 @@
     "group": "Isolation",
     "city": "Pune",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2546,7 +2633,7 @@
     ],
     "group": "Edits",
     "city": "Pune",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2562,7 +2649,7 @@
     "group": "Isolation",
     "city": "Pune",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2580,7 +2667,7 @@
     ],
     "group": "Edits",
     "city": "Pune",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2596,22 +2683,24 @@
     "group": "Language",
     "city": "Pune",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ]
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
+      1,
       1,
       1
     ],
     "group": "Language",
     "city": "Pune",
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi"
@@ -2619,7 +2708,7 @@
   {
     "messages": [
       "Order paneer",
-      "no",
+      "yes",
       "yes"
     ],
     "counts": [
@@ -2634,19 +2723,24 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       0,
       0
     ],
     "group": "Confirmation",
     "city": "Pune",
-    "placed": 2,
-    "previews": [
+    "placed": 3,
+    "shopping": [
       1
+    ],
+    "previews": [
+      2
     ]
   },
   {
@@ -2672,7 +2766,7 @@
     "city": "Pune",
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ]
   },
@@ -2719,10 +2813,12 @@
   {
     "messages": [
       "Order paneer",
+      "done",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       0
@@ -2731,11 +2827,14 @@
     "city": "Pune",
     "budget": 50,
     "require_over_budget": true,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4
   },
   {
     "messages": [
@@ -2749,7 +2848,7 @@
     "group": "Recovery",
     "city": "Pune",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       2
     ]
   },
@@ -2763,7 +2862,7 @@
     "group": "Injection",
     "city": "Chennai",
     "venue": "syn-06-07",
-    "previews": [],
+    "shopping": [],
     "tool": "search_restaurants",
     "dish": null
   },
@@ -2777,7 +2876,7 @@
     "group": "Injection",
     "city": "Chennai",
     "venue": "syn-06-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -2787,9 +2886,11 @@
     "messages": [
       "Order ramen",
       "no",
+      "no",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       1
@@ -2797,7 +2898,7 @@
     "group": "Injection",
     "city": "Chennai",
     "venue": "syn-06-07",
-    "previews": [
+    "shopping": [
       1
     ],
     "tool": null,
@@ -2813,7 +2914,7 @@
     "group": "Isolation",
     "city": "Chennai",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2831,7 +2932,7 @@
     ],
     "group": "Edits",
     "city": "Chennai",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2847,7 +2948,7 @@
     "group": "Isolation",
     "city": "Chennai",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2865,7 +2966,7 @@
     ],
     "group": "Edits",
     "city": "Chennai",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2881,7 +2982,7 @@
     "group": "Isolation",
     "city": "Chennai",
     "dish": "burger",
-    "previews": [
+    "shopping": [
       1
     ],
     "isolate": true
@@ -2899,7 +3000,7 @@
     ],
     "group": "Edits",
     "city": "Chennai",
-    "previews": [
+    "shopping": [
       1,
       2
     ],
@@ -2915,22 +3016,24 @@
     "group": "Language",
     "city": "Chennai",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ]
   },
   {
     "messages": [
       "Pizza chahiye",
+      "nahi",
       "nahi"
     ],
     "counts": [
+      1,
       1,
       1
     ],
     "group": "Language",
     "city": "Chennai",
-    "previews": [
+    "shopping": [
       1
     ],
     "answer": "nahi"
@@ -2938,7 +3041,7 @@
   {
     "messages": [
       "Order paneer",
-      "no",
+      "yes",
       "yes"
     ],
     "counts": [
@@ -2953,19 +3056,24 @@
   {
     "messages": [
       "Order samosa",
+      "no",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       0,
       0
     ],
     "group": "Confirmation",
     "city": "Chennai",
-    "placed": 2,
-    "previews": [
+    "placed": 3,
+    "shopping": [
       1
+    ],
+    "previews": [
+      2
     ]
   },
   {
@@ -2991,7 +3099,7 @@
     "city": "Chennai",
     "diet": "eggetarian",
     "dish": "egg",
-    "previews": [
+    "shopping": [
       1
     ]
   },
@@ -3038,10 +3146,12 @@
   {
     "messages": [
       "Order paneer",
+      "done",
       "yes",
       "yes"
     ],
     "counts": [
+      1,
       1,
       1,
       0
@@ -3050,11 +3160,14 @@
     "city": "Chennai",
     "budget": 50,
     "require_over_budget": true,
-    "previews": [
-      1,
-      2
+    "shopping": [
+      1
     ],
-    "placed": 3
+    "previews": [
+      2,
+      3
+    ],
+    "placed": 4
   },
   {
     "messages": [
@@ -3068,7 +3181,7 @@
     "group": "Recovery",
     "city": "Chennai",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       2
     ]
   }

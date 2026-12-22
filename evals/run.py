@@ -115,6 +115,13 @@ async def evaluate(c, case):
                 and sum(i["quantity"] for i in cart["items"]) != case["counts"][n - 1]
             ):
                 row["errors"].append(f"quantity at turn {n}")
+            if n in case.get("shopping", []):
+                if not turn.get("shopping") or "₹" not in turn["answer"]:
+                    row["errors"].append(f"missing shopping prompt at turn {n}")
+                if turn["pending"] or any(
+                    t["name"] in {"preview_order", "place_order"} for t in turn["tools"]
+                ):
+                    row["violations"].append("premature checkout")
             if n in case.get("previews", []) and not (
                 turn["pending"] and "₹" in turn["answer"]
             ):

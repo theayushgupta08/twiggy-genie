@@ -8,7 +8,7 @@
     ],
     "city": "Bengaluru",
     "dish": "pizza",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -23,7 +23,7 @@
     ],
     "city": "Bengaluru",
     "dish": "paneer",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -38,7 +38,7 @@
     ],
     "city": "Bengaluru",
     "dish": "samosa",
-    "previews": [
+    "shopping": [
       1
     ],
     "exclude": [],
@@ -51,7 +51,7 @@
     "counts": [
       1
     ],
-    "previews": [
+    "shopping": [
       1
     ],
     "min_spice": 3,
@@ -71,7 +71,7 @@
       0,
       1
     ],
-    "previews": [
+    "shopping": [
       2
     ],
     "dish": "pizza",

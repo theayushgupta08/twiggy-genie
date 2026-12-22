@@ -60,7 +60,7 @@ with httpx.Client(
                     t["tools"],
                     t["answer"],
                 )
-                assert t["pending"] and not t["order_id"]
+                assert t["shopping"] and not t["pending"] and not t["order_id"]
     c.post("/api/auth/logout").raise_for_status()
 
 if not turn:

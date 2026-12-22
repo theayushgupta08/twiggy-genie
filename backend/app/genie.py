@@ -150,6 +150,14 @@ def summary(cart):
     )
 
 
+def shopping(state, cart):
+    """This prompt never owns a checkout confirmation, even after edits."""
+    state.pop("pending", None)
+    state["shopping"] = True
+    state["cards"] = [{**i["dish"], "quantity": i["quantity"]} for i in cart["items"]]
+    return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\nWould you like to add anything else?"
+
+
 def preview(state, data):
     step = data["required_approval"]
     state["pending"] = {"id": data["confirmation_id"], "step": step}
@@ -158,7 +166,7 @@ def preview(state, data):
     question = {
         "above_budget": f"Above your ₹{cart['budget_inr']} budget. Approve an exception?",
         "high_value": "This exceeds ₹2,000. Approve this amount separately?",
-        None: "Place this simulated order?",
+        None: "Place this order?",
     }[step]
     return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\n{question} Reply yes or no."
 
@@ -167,7 +175,24 @@ async def decide(text, state, call, usage, prefs=None):
     phrase = text.strip().casefold().strip(" .!?।")
     options = state.pop("options", [])
     pending = state.pop("pending", None)
+    adding = state.pop("shopping", False)
+    negative = phrase in {"no", "no thanks", "nahi", "नहीं", "nothing else"}
+    if (adding and negative) or phrase in {
+        "review my order",
+        "review order",
+        "checkout",
+        "check out",
+        "done",
+        "i'm done",
+        "that's all",
+        "bas",
+        "बस",
+        "ऑर्डर दिखाओ",
+    }:
+        return preview(state, await call("preview_order"))
     if phrase in {"yes", "yes please", "confirm", "haan", "han", "हाँ", "हां", "जी हाँ"}:
+        if adding:
+            return "What else would you like to add?"
         if not pending:
             return "There is no active preview. What would you like to order?"
         if pending["step"]:
@@ -183,7 +208,7 @@ async def decide(text, state, call, usage, prefs=None):
         state.clear()
         state["order_id"] = order["order_id"]
         return f"Order placed · ₹{order['cart']['total_inr']}. Follow it in Orders."
-    if phrase in {"no", "no thanks", "nahi", "नहीं"}:
+    if negative:
         return "I didn't place an order. Your cart is unchanged."
     choice = re.fullmatch(r"add option ([123])", phrase)
     if choice:
@@ -191,12 +216,10 @@ async def decide(text, state, call, usage, prefs=None):
         index = int(choice[1]) - 1
         if index >= len(options):
             return "Those options have expired. Which dish would you like?"
-        await call("add_to_cart", **options[index])
-        return preview(state, await call("preview_order"))
+        return shopping(state, await call("add_to_cart", **options[index]))
     suggested = state.pop("suggested", None)
     if suggested and phrase in {"add it", "order it", "add karo", "जोड़ो"}:
-        await call("add_to_cart", **suggested)
-        return preview(state, await call("preview_order"))
+        return shopping(state, await call("add_to_cart", **suggested))
     cheaper = phrase in {
         "cheaper",
         "something cheaper",
@@ -249,8 +272,7 @@ async def decide(text, state, call, usage, prefs=None):
     if plan.action in {"quantity", "remove", "swap"}:
         if not lines and suggested and plan.action == "quantity":
             suggested["quantity"] = plan.quantity
-            await call("add_to_cart", **suggested)
-            return preview(state, await call("preview_order"))
+            return shopping(state, await call("add_to_cart", **suggested))
         selected = [
             line
             for line in lines
@@ -264,8 +286,10 @@ async def decide(text, state, call, usage, prefs=None):
             await call("remove_from_cart", item_id=old["id"])
             return "Removed " + old["name"] + "."
         if plan.action == "quantity":
-            await call("update_cart", item_id=old["id"], quantity=plan.quantity)
-            return preview(state, await call("preview_order"))
+            return shopping(
+                state,
+                await call("update_cart", item_id=old["id"], quantity=plan.quantity),
+            )
         plan.quantity = line["quantity"]
         plan.query = ""
         prior = state.get("search", {})
@@ -338,6 +362,8 @@ async def decide(text, state, call, usage, prefs=None):
         or (not plan.budget and not cart["max_total_inr"] and plan.query)
     ]
     if not dishes:
+        if lines and plan.action == "add":
+            return "No matching dish here. Would you like to keep shopping here or clear your cart to switch restaurants?"
         return (
             "No matching dish fits your constraints. Would you like a different dish?"
         )
@@ -376,10 +402,10 @@ async def decide(text, state, call, usage, prefs=None):
         return f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Choose a dish or say “add it” for the first option."
     params = dict(item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget)
     if plan.action == "swap":
-        await call("swap_cart_item", replace_id=old["id"], **params)
+        changed = await call("swap_cart_item", replace_id=old["id"], **params)
     else:
-        await call("add_to_cart", **params)
-    return preview(state, await call("preview_order"))
+        changed = await call("add_to_cart", **params)
+    return shopping(state, changed)
 
 
 @router.post("", dependencies=identity.browser)
@@ -433,6 +459,8 @@ async def chat(body: Message, user: identity.User, request: Request):
             "ms": round((monotonic() - started) * 1000),
             "order_id": state.get("order_id"),
             "pending": "pending" in state,
+            "shopping": bool(state.get("shopping")),
+            "approval": (state.get("pending") or {}).get("step"),
         }
         try:
             await run_in_threadpool(save, user.id, cid, turns + [turn], state, lease)
