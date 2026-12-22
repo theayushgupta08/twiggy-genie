@@ -1,5 +1,9 @@
 # Release notes
 
+## A second model provider
+
+Groq can now answer when Gemini is out of quota, down or returns something unusable, and `PRIMARY_MODEL` chooses which goes first. Both models fill in the same constraints, and the same rules check them. If both fail, the rules parser answers. Set `GROQ_API_KEY` to turn it on.
+
 ## Table Talk, and a dashboard that opens directly
 
 Hands-free is now **Table Talk**. It closed after about two seconds on phones whose speech engine ends quiet sessions early, or after any brief microphone fault. It now reconnects and waits 90 seconds in a quiet room. Unclear words can continue a conversation but can never approve or place an order.

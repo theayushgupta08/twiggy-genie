@@ -84,7 +84,7 @@ Open [the menu](http://localhost:5173), [API documentation](http://localhost:800
 
 ### Optional Gemini extraction
 
-Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. With no key, the deterministic parser works offline. The provider label, shown with technical details on, distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of assessment chats. Rules handle purchasing consent even with Gemini enabled.
+Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. Add `GROQ_API_KEY` for a second free provider: Groq is tried when Gemini is out of quota, down or returns something unusable. Set `PRIMARY_MODEL=groq` to reverse the order. With no key, or when both fail, the deterministic parser works offline. The provider label, shown with technical details on, distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of assessment chats. Rules handle purchasing consent even with Gemini enabled.
 
 ### Development without Docker
 

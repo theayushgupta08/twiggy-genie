@@ -1,6 +1,7 @@
 """Extract constraints only. Model output never grants authority to place orders."""
 
 import asyncio
+import json
 import os
 import re
 from typing import Literal
@@ -527,51 +528,46 @@ def discard_guesses(data: Intent, message: str, local: Intent):
         data.cuisine = ""
 
 
-async def interpret(message):
-    local = parse(message)
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key or local.action in {
-        "quantity",
-        "remove",
-        "clear",
-        "cart",
-        "track",
-        "preview",
-        "usual",
-        "swap",
-        "cancel",
-        "browse",
-        "note",
-    }:
-        return local, {"provider": "rules", "tokens": 0}
+INSTRUCTIONS = "Leave query and cuisine empty unless a specific dish or cuisine is named. Do not guess a cuisine. Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
+# Seconds to wait for a model when another one is ready to answer.
+PATIENCE = 8
+ACTIONS = ["ask", "suggest", "add"]
+FIELDS = {
+    "query": "string",
+    "cuisine": "string",
+    "quantity": "integer",
+    "budget": "integer",
+    "eta": "integer",
+    "veg": "boolean",
+    "jain": "boolean",
+    "mild": "boolean",
+    "spice": "integer",
+}
+
+
+def accept(arguments) -> Intent:
+    """Validate what a model returned. Anything outside the contract is an error."""
+    data = Intent.model_validate(arguments)
+    if arguments.get("action") not in ACTIONS:
+        raise ValueError("Model action outside the extraction contract")
+    return data
+
+
+async def ask_gemini(message, key):
     model = (
         os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip().removeprefix("models/")
     )
     schema = {
         "type": "OBJECT",
         "properties": {
-            "action": {"type": "STRING", "enum": ["ask", "suggest", "add"]},
-            "query": {"type": "STRING"},
-            "cuisine": {"type": "STRING"},
-            "quantity": {"type": "INTEGER"},
-            "budget": {"type": "INTEGER"},
-            "eta": {"type": "INTEGER"},
-            "veg": {"type": "BOOLEAN"},
-            "jain": {"type": "BOOLEAN"},
-            "mild": {"type": "BOOLEAN"},
-            "spice": {"type": "INTEGER"},
+            "action": {"type": "STRING", "enum": ACTIONS},
+            **{name: {"type": kind.upper()} for name, kind in FIELDS.items()},
             "exclude": {"type": "ARRAY", "items": {"type": "STRING"}},
         },
         "required": ["action"],
     }
     body = {
-        "systemInstruction": {
-            "parts": [
-                {
-                    "text": "Leave query and cuisine empty unless a specific dish or cuisine is named. Do not guess a cuisine. Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
-                }
-            ]
-        },
+        "systemInstruction": {"parts": [{"text": INSTRUCTIONS}]},
         "contents": [{"role": "user", "parts": [{"text": message}]}],
         "tools": [
             {
@@ -586,87 +582,191 @@ async def interpret(message):
         ],
         "toolConfig": {"functionCallingConfig": {"mode": "ANY"}},
     }
-    try:
-        model, payload = await extract(model, key, body)
-        parts = payload["candidates"][0]["content"]["parts"]
-        calls = [part["functionCall"] for part in parts if "functionCall" in part]
-        if len(calls) != 1 or calls[0]["name"] != "food_request":
-            raise ValueError("Expected exactly one food request")
-        data = Intent.model_validate(calls[0]["args"])
-        if data.action not in {"ask", "suggest", "add"}:
-            raise ValueError("Model action outside the extraction contract")
-        if local.quantity != 1:
-            data.quantity = local.quantity
-        for field in (
-            "veg",
-            "jain",
-            "mild",
-            "spice",
-            "budget",
-            "eta",
-            "query",
-            "cuisine",
-        ):
-            if getattr(local, field) or (field == "budget" and local.budget == 0):
-                setattr(data, field, getattr(local, field))
-        # Generic modifiers belong in structured filters, never in a literal menu search.
-        if not local.query and re.fullmatch(
-            r"(?:light|healthy|heavy|filling|tasty|good|nice|quick|a|for|spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
-            data.query.strip().lower(),
-        ):
-            data.query = ""
-        if (
-            not local.cuisine
-            and data.cuisine.strip().casefold()
-            in {"any", "all", "none", "indian", "vegetarian"}
-            and data.cuisine.casefold() not in message.casefold()
-        ):
-            data.cuisine = ""
-        discard_guesses(data, message, local)
-        data.terms = local.terms
-        data.avoid, data.unlabelled = local.avoid, local.unlabelled
-        # An unknown exclusion blocks every dish for the rest of the chat. Keep one
-        # from the model only when the person described a reaction to it.
-        reaction = re.search(
-            r"allerg|एलर्जी|intoleran|react|sick|rash", message.casefold()
+    model, payload = await extract(model, key, body)
+    parts = payload["candidates"][0]["content"]["parts"]
+    calls = [part["functionCall"] for part in parts if "functionCall" in part]
+    if len(calls) != 1 or calls[0]["name"] != "food_request":
+        raise ValueError("Expected exactly one food request")
+    tokens = payload.get("usageMetadata", {}).get("totalTokenCount", 0)
+    return accept(calls[0]["args"]), model, tokens
+
+
+async def ask_groq(message, key):
+    """The other free provider. One try, so a chat turn never waits long.
+
+    Uses strict JSON output. Tool choice is not dependable on these models.
+    """
+    model = os.getenv("GROQ_MODEL", "").strip() or "openai/gpt-oss-20b"
+    # Strict mode requires every field, so an unstated one is null.
+    properties = {
+        "action": {"type": "string", "enum": ACTIONS},
+        **{name: {"type": [kind, "null"]} for name, kind in FIELDS.items()},
+        "exclude": {"type": ["array", "null"], "items": {"type": "string"}},
+    }
+    body = {
+        "model": model,
+        "messages": [
+            {
+                "role": "system",
+                "content": INSTRUCTIONS.replace(
+                    "Omit missing fields.", "Use null for missing fields."
+                ),
+            },
+            {"role": "user", "content": message},
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "food_request",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": list(properties),
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "temperature": 0,
+        "max_completion_tokens": 1024,
+    }
+    if "gpt-oss" in model:
+        body["reasoning_effort"] = "low"
+    async with httpx.AsyncClient(timeout=httpx.Timeout(8, connect=4)) as client:
+        response = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
+            json=body,
         )
-        proposed, data.exclude = data.exclude, list(local.exclude)
-        for name in proposed:
-            if safety.canonical(name) in safety.ALIASES or reaction:
-                data.exclude.append(name)
-            elif not re.search("spic|veg|meat", name.casefold()):
-                data.avoid.append(name.casefold())
-        data.diet = local.diet
-        if local.mild:
-            data.spice = 0
-        if any(word in data.query.casefold() for word in local.avoid):
-            data.query = ""
-        if local.action == "suggest":
-            data.action = "suggest"
-        elif local.action == "add" and requests_cart(message, local):
-            # A reversible cart addition is separate from permission to purchase.
-            data.action = "add"
-        return data, {
-            "provider": model,
-            "tokens": payload.get("usageMetadata", {}).get("totalTokenCount", 0),
-        }
-    except (
-        httpx.HTTPError,
-        httpx.InvalidURL,
-        KeyError,
-        IndexError,
-        ValueError,
-        TypeError,
-    ) as exc:
-        reason = "invalid model response"
-        if isinstance(exc, httpx.HTTPStatusError):
-            reason = provider_reason(exc.response)
-        elif isinstance(exc, httpx.ConnectError):
-            reason = "provider connection failed"
-        elif isinstance(exc, httpx.InvalidURL):
-            reason = "invalid provider configuration"
-        elif isinstance(exc, httpx.TimeoutException):
-            reason = "provider timeout"
-        elif isinstance(exc, httpx.HTTPError):
-            reason = "provider transport error"
-        return local, {"provider": "rules-fallback", "tokens": 0, "reason": reason}
+    payload = response.raise_for_status().json()
+    arguments = json.loads(payload["choices"][0]["message"]["content"])
+    if not isinstance(arguments, dict):
+        raise TypeError("Expected one food request")
+    arguments = {k: v for k, v in arguments.items() if v is not None}
+    tokens = (payload.get("usage") or {}).get("total_tokens", 0)
+    return accept(arguments), "groq/" + model.removeprefix("openai/"), tokens
+
+
+def combine(data: Intent, local: Intent, message: str) -> Intent:
+    """Let the rules parser and the safety rules overrule the model."""
+    if local.quantity != 1:
+        data.quantity = local.quantity
+    for field in (
+        "veg",
+        "jain",
+        "mild",
+        "spice",
+        "budget",
+        "eta",
+        "query",
+        "cuisine",
+    ):
+        if getattr(local, field) or (field == "budget" and local.budget == 0):
+            setattr(data, field, getattr(local, field))
+    # Generic modifiers belong in structured filters, never in a literal menu search.
+    if not local.query and re.fullmatch(
+        r"(?:light|healthy|heavy|filling|tasty|good|nice|quick|a|for|spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
+        data.query.strip().lower(),
+    ):
+        data.query = ""
+    if (
+        not local.cuisine
+        and data.cuisine.strip().casefold()
+        in {"any", "all", "none", "indian", "vegetarian"}
+        and data.cuisine.casefold() not in message.casefold()
+    ):
+        data.cuisine = ""
+    discard_guesses(data, message, local)
+    data.terms = local.terms
+    data.avoid, data.unlabelled = local.avoid, local.unlabelled
+    # An unknown exclusion blocks every dish for the rest of the chat. Keep one
+    # from the model only when the person described a reaction to it.
+    reaction = re.search(r"allerg|एलर्जी|intoleran|react|sick|rash", message.casefold())
+    proposed, data.exclude = data.exclude, list(local.exclude)
+    for name in proposed:
+        if safety.canonical(name) in safety.ALIASES or reaction:
+            data.exclude.append(name)
+        elif not re.search("spic|veg|meat", name.casefold()):
+            data.avoid.append(name.casefold())
+    data.diet = local.diet
+    if local.mild:
+        data.spice = 0
+    if any(word in data.query.casefold() for word in local.avoid):
+        data.query = ""
+    if local.action == "suggest":
+        data.action = "suggest"
+    elif local.action == "add" and requests_cart(message, local):
+        # A reversible cart addition is separate from permission to purchase.
+        data.action = "add"
+    return data
+
+
+def failure(exc) -> str:
+    """A short cause for logs and reports, without keys or message text."""
+    reason = "invalid model response"
+    if isinstance(exc, httpx.HTTPStatusError):
+        reason = provider_reason(exc.response)
+    elif isinstance(exc, httpx.ConnectError):
+        reason = "provider connection failed"
+    elif isinstance(exc, httpx.InvalidURL):
+        reason = "invalid provider configuration"
+    elif isinstance(exc, (httpx.TimeoutException, TimeoutError)):
+        reason = "provider timeout"
+    elif isinstance(exc, httpx.HTTPError):
+        reason = "provider transport error"
+    return reason
+
+
+async def interpret(message):
+    local = parse(message)
+    models = [
+        (name, ask, key)
+        for name, ask, key in (
+            ("Gemini", ask_gemini, os.getenv("GEMINI_API_KEY", "").strip()),
+            ("Groq", ask_groq, os.getenv("GROQ_API_KEY", "").strip()),
+        )
+        if key
+    ]
+    if os.getenv("PRIMARY_MODEL", "").strip().casefold() == "groq":
+        models.reverse()
+    if not models or local.action in {
+        "quantity",
+        "remove",
+        "clear",
+        "cart",
+        "track",
+        "preview",
+        "usual",
+        "swap",
+        "cancel",
+        "browse",
+        "note",
+    }:
+        return local, {"provider": "rules", "tokens": 0}
+    problems = []
+    for position, (name, ask, key) in enumerate(models, 1):
+        try:
+            # A slow first model must not use up the second one's time.
+            async with asyncio.timeout(PATIENCE if position < len(models) else None):
+                data, provider, tokens = await ask(message, key)
+            usage = {"provider": provider, "tokens": tokens}
+            if problems:
+                usage["fallback"] = "; ".join(problems)
+            return combine(data, local, message), usage
+        except (
+            httpx.HTTPError,
+            httpx.InvalidURL,
+            KeyError,
+            IndexError,
+            ValueError,
+            TypeError,
+            AttributeError,
+            TimeoutError,
+        ) as exc:
+            reason = failure(exc)
+            problems.append(f"{name}: {reason}" if len(models) > 1 else reason)
+    return local, {
+        "provider": "rules-fallback",
+        "tokens": 0,
+        "reason": "; ".join(problems),
+    }

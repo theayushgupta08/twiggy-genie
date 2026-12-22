@@ -30,10 +30,13 @@ Import the repo root in Vercel, choose **Other**, use Node 24, and let vercel.js
 | MCP_ORIGINS | https://YOUR-DOMAIN |
 | GEMINI_API_KEY | Server-only Gemini key for a project with billing disabled. Omit for deterministic mode. |
 | GEMINI_MODEL | An available free-tier model with function calling, default gemini-2.5-flash |
+| GROQ_API_KEY | Optional server-only Groq key. Groq is tried when Gemini is out of quota, down or returns something unusable. |
+| GROQ_MODEL | Optional. A Groq model with strict JSON output, default openai/gpt-oss-20b |
+| PRIMARY_MODEL | Optional. `gemini` (default) or `groq`, the provider to try first |
 
 Replace YOUR-DOMAIN with the bare production hostname wherever it occurs. Leave COOKIE_SECURE at the secure default. The loopback host is used by the internal MCP transport. Keep origins and hosts explicit. Native MCP clients may omit Origin. Make the production URL accessible to evaluators without a Vercel login. Configure platform request limits for signup, demo, chat and evaluator endpoints before sharing widely. The evaluator contract intentionally creates accounts without email verification.
 
-The browser sends messages to the same origin. When Gemini is configured, raw ordering messages may go to Google. Use fictional data and check the provider's free-tier data terms. Browser speech recognition may use another external service.
+The browser sends messages to the same origin. When Gemini is configured, raw ordering messages may go to Google. With a Groq key, messages Gemini cannot answer go to Groq. Use fictional data and check the provider's free-tier data terms. Browser speech recognition may use another external service.
 
 ## 3. Verify after deployment
 

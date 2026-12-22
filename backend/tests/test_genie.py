@@ -1,5 +1,7 @@
 import asyncio
 
+import pytest
+
 from app.genie import decide
 from app.intent import parse
 
@@ -278,3 +280,137 @@ def test_surprise_keeps_limits_and_never_adds():
     assert "₹199" in first and "₹229" in second
     assert len(state["options"]) == 2
     assert not state.get("pending")
+
+
+def groq_reply(url, **arguments):
+    import json
+
+    import httpx
+
+    fields = dict.fromkeys(
+        "query cuisine quantity budget eta veg jain mild spice exclude".split()
+    )
+    content = json.dumps({**fields, **arguments})
+    return httpx.Response(
+        200,
+        json={
+            "choices": [{"message": {"content": content}}],
+            "usage": {"total_tokens": 55},
+        },
+        request=httpx.Request("POST", url),
+    )
+
+
+@pytest.fixture
+def two_models(monkeypatch):
+    """Both providers configured. Set `status` for Gemini or `groq` for Groq."""
+    import httpx
+
+    state = {"status": 429, "groq": None, "calls": []}
+
+    async def respond(self, url, **kwargs):
+        state["calls"].append("groq" if "groq" in url else "gemini")
+        request = httpx.Request("POST", url)
+        if "groq" in url:
+            assert kwargs["headers"] == {"Authorization": "Bearer second"}
+            schema = kwargs["json"]["response_format"]["json_schema"]
+            assert schema["strict"]
+            assert set(schema["schema"]["required"]) == set(
+                schema["schema"]["properties"]
+            )
+            if state["groq"]:
+                return httpx.Response(
+                    state["groq"], text="private diagnostic", request=request
+                )
+            return groq_reply(url, action="add", budget=999, veg=False)
+        if state["status"] != 200:
+            return httpx.Response(
+                state["status"], text="private diagnostic", request=request
+            )
+        call = {"name": "food_request", "args": {"action": "add"}}
+        part = {"candidates": [{"content": {"parts": [{"functionCall": call}]}}]}
+        return httpx.Response(200, json=part, request=request)
+
+    monkeypatch.setenv("GEMINI_API_KEY", "first")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-test")
+    monkeypatch.setenv("GROQ_API_KEY", "second")
+    monkeypatch.delenv("GROQ_MODEL", raising=False)
+    monkeypatch.delenv("PRIMARY_MODEL", raising=False)
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    return state
+
+
+def test_groq_answers_when_gemini_is_out_of_quota(two_models):
+    from app import intent
+
+    text = "Order two veggie burgers under ₹400 without peanuts"
+    plan, usage = asyncio.run(intent.interpret(text))
+    assert two_models["calls"] == ["gemini", "groq"]
+    assert usage == {
+        "provider": "groq/gpt-oss-20b",
+        "tokens": 55,
+        "fallback": "Gemini: provider limit",
+    }
+    # Stated limits overrule the second model exactly as they do the first.
+    assert plan.quantity == 2 and plan.veg and plan.budget == 399
+    assert "peanut" in plan.exclude
+
+
+def test_groq_is_not_called_when_gemini_answers(two_models):
+    from app import intent
+
+    two_models["status"] = 200
+    _, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert two_models["calls"] == ["gemini"] and usage["provider"] == "gemini-test"
+
+
+def test_rules_answer_when_both_models_fail(two_models):
+    from app import intent
+
+    two_models["groq"] = 429
+    plan, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert plan.action == "add"
+    assert usage["provider"] == "rules-fallback"
+    assert usage["reason"] == "Gemini: provider limit; Groq: provider limit"
+
+
+def test_groq_can_be_the_first_model(two_models, monkeypatch):
+    from app import intent
+
+    monkeypatch.setenv("PRIMARY_MODEL", "groq")
+    _, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert two_models["calls"] == ["groq"]
+    assert usage["provider"] == "groq/gpt-oss-20b"
+    two_models.update(groq=503, status=200, calls=[])
+    _, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert two_models["calls"] == ["groq", "gemini"]
+    assert usage["fallback"].startswith("Groq:")
+
+
+@pytest.mark.parametrize("content", ["[]", "not json", "{}", '{"action":"clear"}'])
+def test_malformed_groq_output_falls_back(two_models, monkeypatch, content):
+    import httpx
+
+    from app import intent
+
+    async def respond(self, url, **kwargs):
+        body = {"choices": [{"message": {"content": content}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.setattr(httpx.AsyncClient, "post", respond)
+    plan, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert usage["provider"] == "rules-fallback" and plan.action == "add"
+
+
+def test_slow_first_model_hands_over(two_models, monkeypatch):
+    from app import intent
+
+    async def hang(*args):
+        await asyncio.sleep(30)
+
+    monkeypatch.setattr(intent, "PATIENCE", 0.05)
+    monkeypatch.setattr(intent, "extract", hang)
+    _, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert usage["provider"] == "groq/gpt-oss-20b"
+    assert usage["fallback"] == "Gemini: provider timeout"
