@@ -200,6 +200,7 @@ def test_yes_after_cart_add_does_not_checkout():
     state = {"pending": {"step": None, "id": "stale"}}
     cart = {
         "total_inr": 200,
+        "budget_inr": 500,
         "eta_minutes": 20,
         "items": [{"dish": {"restaurant": "Cafe", "name": "Pizza"}, "quantity": 1}],
     }
