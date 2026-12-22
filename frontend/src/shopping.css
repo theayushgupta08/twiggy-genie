@@ -1,4 +1,5 @@
 .basket .bite {
+  position: static;
   float: left;
   width: 64px;
   height: 68px;

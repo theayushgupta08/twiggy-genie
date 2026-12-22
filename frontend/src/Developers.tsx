@@ -1,3 +1,4 @@
+import { GenieWidget } from "./GenieWidget";
 import { useEffect, useState } from "react";
 type Tool = {
   name: string;
@@ -88,8 +89,8 @@ export function Developers() {
       · <a href="/evaluations">Evaluation results</a>
       <h1>Connect to Twiggy MCP</h1>
       <p>
-        Try a simulated order from a client supporting Streamable HTTP and
-        bearer headers. No payment or real delivery is involved.
+        Try a demo order from a client supporting Streamable HTTP and bearer
+        headers. No payment or real delivery is involved.
       </p>
       <code>{endpoint}</code>
       <h2>1. Create a test user</h2>
@@ -173,6 +174,35 @@ export function Developers() {
           <pre>{JSON.stringify(t.outputSchema, null, 2)}</pre>
         </details>
       ))}
+      <section id="widget">
+        <h2>Embed Genie in your app</h2>
+        <p>
+          Open Ask Genie in the corner to try it with your signed-in account.
+          Copy the script and bowl icon to your public directory, then connect
+          the chat route to your own sign-in flow.
+        </p>
+        <pre>
+          {
+            '<script defer src="/genie-widget.js"></script>\n<twiggy-genie language="en" side="right"></twiggy-genie>'
+          }
+        </pre>
+        <a href="/genie-widget.js" download>
+          Download widget
+        </a>{" "}
+        ·{" "}
+        <a href="/genie.svg" download>
+          Get icon
+        </a>{" "}
+        ·{" "}
+        <a href="https://github.com/theayushgupta08/twiggy-genie/blob/main/docs/WIDGET.md">
+          Setup guide
+        </a>
+        <GenieWidget
+          theme={
+            document.documentElement.dataset.theme === "dark" ? "dark" : "light"
+          }
+        />
+      </section>
     </main>
   );
 }

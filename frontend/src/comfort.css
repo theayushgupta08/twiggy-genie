@@ -1,4 +1,7 @@
 .labLogo {
+  position: static;
+  height: 40px;
+  object-fit: contain;
   width: 40px;
   vertical-align: middle;
   margin-right: 5px;
