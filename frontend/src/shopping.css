@@ -78,3 +78,53 @@
     display: none;
   }
 }
+.moods {
+  display: flex;
+  overflow: auto;
+  max-width: 100%;
+  gap: 7px;
+  margin: 12px auto;
+  scrollbar-width: thin;
+}
+.moods button,
+.circleRoom button {
+  flex-shrink: 0;
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 8px 13px;
+  font-weight: 700;
+  min-height: 36px;
+}
+.moods button:first-child {
+  background: #41223b;
+  color: white;
+}
+.circleRoom {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin-block: 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.circleRoom div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.circleRoom b {
+  color: var(--accent);
+}
+.circleRoom small {
+  letter-spacing: 0;
+  line-height: 1.55;
+  color: var(--muted);
+}

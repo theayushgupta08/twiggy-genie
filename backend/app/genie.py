@@ -11,14 +11,14 @@ from uuid import UUID, uuid4
 
 import httpx
 import sqlalchemy as sa
-from fastapi import BackgroundTasks, APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import push, db, identity, intent, safety, language, preferences
+from . import db, identity, intent, language, preferences, push, safety
 
 router = APIRouter(prefix="/api/chat")
 table = db.chats
@@ -241,7 +241,20 @@ async def decide(text, state, call, usage, prefs=None):
         "sasta",
         "कुछ सस्ता",
     }
-    if cheaper:
+    surprise = phrase in {
+        "surprise me",
+        "something comforting",
+        "quick bite",
+        "bring the heat",
+    }
+    if surprise:
+        plan = intent.Intent(
+            action="suggest",
+            mild=phrase == "something comforting",
+            spice=3 if phrase == "bring the heat" else 0,
+            eta=30 if phrase == "quick bite" else None,
+        )
+    elif cheaper:
         previous = state.get("search")
         if not previous:
             return "Which dish would you like a cheaper option for?"
@@ -393,6 +406,12 @@ async def decide(text, state, call, usage, prefs=None):
             x["price_inr"],
         ),
     )
+    if phrase == "surprise me":
+        # Rotate amongst close matches only after the usual hard filters.
+        count = min(5, len(ranked))
+        offset = state.get("rotation", 0) % count
+        state["rotation"] = offset + 1
+        ranked = ranked[offset:count] + ranked[:offset] + ranked[count:]
     d = ranked[0]
     if plan.action in {"suggest", "add"}:
         state["search"] = plan.model_dump()

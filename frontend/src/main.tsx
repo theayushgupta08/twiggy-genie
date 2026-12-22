@@ -2,7 +2,7 @@ import { Install } from "./Alerts";
 import { Landing } from "./Landing";
 import { Developers } from "./Developers";
 import { Evaluations } from "./Lab";
-import { invite, contribute } from "./Extras";
+import { Room, invite, contribute } from "./Extras";
 import { Restaurants, Details, useSaved } from "./Discovery";
 import type { Dish } from "./menu";
 import { Chat } from "./Chat";
@@ -274,10 +274,13 @@ function App() {
         ) : (
           <>
             {invite && (
-              <p role="status" className="invite">
-                Group order · Sign in, then add from Explore menu. {result}{" "}
-                <a href="/">Leave group</a>
-              </p>
+              <div className="invite">
+                <p role="status">
+                  Group order · Add dishes from Explore menu. {result}{" "}
+                  <a href="/">Leave group</a>
+                </p>
+                <Room code={invite} />
+              </div>
             )}
             <div className="modes">
               <button aria-pressed={chat} onClick={summon}>

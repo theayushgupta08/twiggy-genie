@@ -227,3 +227,41 @@ def test_tool_details_are_never_forwarded():
     for name in ["place_order", "search_restaurants", "add_to_cart"]:
         for reason in ["Traceback: internal", "allergen: internal", "limit: internal"]:
             assert "internal" not in safe_failure(name, reason)
+
+
+def test_surprise_keeps_limits_and_never_adds():
+    state = {}
+
+    async def tools(name, **params):
+        if name == "view_cart":
+            return {
+                "items": [],
+                "total_inr": 0,
+                "budget_inr": 500,
+                "max_total_inr": 250,
+            }
+        assert name == "search_restaurants"
+        return {
+            "restaurants": [
+                {
+                    "dishes": [
+                        {
+                            "id": str(price),
+                            "name": "Pizza",
+                            "cuisine": "Italian",
+                            "price_inr": price,
+                            "rating": 4.5,
+                            "eta_minutes": 18,
+                            "restaurant": "Cafe",
+                        }
+                        for price in (199, 229, 299)
+                    ]
+                }
+            ]
+        }
+
+    first = asyncio.run(decide("Surprise me", state, tools, {}))
+    second = asyncio.run(decide("Surprise me", state, tools, {}))
+    assert "₹199" in first and "₹229" in second
+    assert len(state["options"]) == 2
+    assert not state.get("pending")

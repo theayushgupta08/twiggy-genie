@@ -91,3 +91,29 @@ def test_reorder_uses_owned_order_and_fresh_cart():
     assert client.post(path, headers=a).json()["total_inr"] == 229
     assert client.post(path, headers=a).status_code == 409
     assert client.post("/api/orders", headers=a, json=body).status_code == 409
+
+
+def test_room_privacy_and_rotation():
+    host, guest, stranger = account(), account(), account()
+    link = client.post("/api/groups", headers=host).json()
+    path = "/api/groups/room"
+    client.post(
+        "/api/groups/items", json=link | {"item_id": "syn-01-01-01"}, headers=guest
+    ).raise_for_status()
+    assert client.post(path, json=link | {"ready": True}, headers=guest).json() == {
+        "ready": True,
+        "items": 1,
+        "total": 229,
+    }
+    assert client.post(path, json=link, headers=stranger).json() == {
+        "ready": False,
+        "items": 0,
+        "total": 0,
+    }
+    assert client.post(path, json=link, headers=host).json() == {
+        "members": [{"name": "Guest 1", "ready": True, "items": 1, "total": 229}]
+    }
+    assert client.get("/api/chat", headers=host).json() == []
+    new = client.post("/api/groups", headers=host).json()
+    assert client.post(path, json=link, headers=guest).status_code == 404
+    assert client.post(path, json=new, headers=host).json() == {"members": []}
