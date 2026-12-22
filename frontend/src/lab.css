@@ -13,7 +13,7 @@ main.lab {
 }
 .lab h1 {
   font-size: clamp(30px, 5vw, 52px);
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
   margin: 35px 0 12px;
   line-height: 1.2;
   color: var(--ink);
@@ -39,14 +39,14 @@ main.lab {
   width: auto;
   max-width: 100%;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 10px 15px;
   background: var(--panel);
   font-size: 14px;
 }
 .lab button[aria-pressed="true"],
 .lab button:hover {
-  background: #421f3c;
+  background: var(--deep);
   color: white;
 }
 .lab .metrics {
@@ -59,7 +59,7 @@ main.lab {
   background: var(--panel);
   border: 1px solid var(--line);
   padding: 18px;
-  border-radius: 16px;
+  border-radius: 4px;
   font-size: 14px;
 }
 .lab .metrics b {
@@ -86,7 +86,7 @@ main.lab {
   white-space: pre-wrap;
   display: block;
   padding: 14px;
-  border-radius: 10px;
+  border-radius: 4px;
   line-height: 1.6;
   font-size: 13px;
   max-height: 420px;

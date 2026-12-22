@@ -31,7 +31,7 @@ export function Delivery({ order }: { order: Order }) {
         role="img"
         aria-label="Illustrated route to your door"
       >
-        <rect width="360" height="104" fill="#eee8db" rx="16" />
+        <rect width="360" height="104" fill="#e3eedf" rx="16" />
         <path
           d="M0 16H90V68H168V16H225V68H335M36 0V104M135 0V104M244 0V104M315 0V104M0 89H360"
           fill="none"
@@ -45,11 +45,11 @@ export function Delivery({ order }: { order: Order }) {
         <path
           d="M34 71H110V41H257V71H323"
           fill="none"
-          stroke="#a95e37"
+          stroke="#2c5a43"
           strokeDasharray="6 5"
           strokeWidth="3"
         />
-        <g fill="#362039" fontSize="11" fontWeight={700}>
+        <g fill="#10261c" fontSize="11" fontWeight={700}>
           <text x="14" y="94">
             Kitchen
           </text>
@@ -57,12 +57,12 @@ export function Delivery({ order }: { order: Order }) {
             Home
           </text>
         </g>
-        <circle cx="323" cy="71" r="7" fill="#362039" />
+        <circle cx="323" cy="71" r="7" fill="#10261c" />
         <g
           className="courier"
           style={{ transform: "translate(" + x + "px," + y + "px)" }}
         >
-          <circle r="13" fill="#bb3505" stroke="white" strokeWidth="2" />
+          <circle r="13" fill="#0b6b43" stroke="white" strokeWidth="2" />
           <g stroke="white" strokeWidth="1.5" fill="none">
             <circle cx="-5" cy="3" r="2.5" />
             <circle cx="6" cy="3" r="2.5" />

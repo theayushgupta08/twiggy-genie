@@ -16,7 +16,7 @@ aside button,
 .consent button {
   height: 38px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: 4px;
 }
 .genieGrid {
   display: grid;
@@ -25,9 +25,9 @@ aside button,
 }
 .conversation,
 aside {
-  background: white;
-  border: 1px solid #ebded3;
-  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
   padding: 22px;
 }
 .conversation {
@@ -61,7 +61,7 @@ aside {
 }
 .welcome p,
 aside p {
-  color: #715f6b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -94,8 +94,8 @@ aside p {
   max-width: 85%;
   margin: 10px 0 14px auto;
   padding: 10px 16px;
-  border-radius: 17px 17px 3px 17px;
-  background: #321c32;
+  border-radius: 4px 4px 3px 4px;
+  background: var(--deep);
   color: white;
 }
 .theirs p {
@@ -103,24 +103,24 @@ aside p {
 }
 .transcript details {
   font-size: 12px;
-  color: #715f6b;
+  color: var(--muted);
   line-height: 1.8;
 }
 summary {
   cursor: pointer;
 }
 .composer {
-  border: 1px solid #cebeb6;
+  border: 1px solid var(--line);
   padding: 9px 9px 9px 16px;
-  border-radius: 18px;
+  border-radius: 4px;
 }
 .composer:focus-within {
-  border-color: #ef510f;
+  border-color: var(--accent);
 }
 .composer button,
 .consent button:first-child {
-  background: #c74207;
-  color: white;
+  background: var(--act);
+  color: var(--on-act);
   height: 40px;
   padding: 0 10px;
 }
@@ -133,7 +133,7 @@ aside button {
   margin: 10px 0;
 }
 .transcript [role="alert"] {
-  color: #b23a04;
+  color: var(--alert);
 }
 @media (max-width: 800px) {
   .genieGrid {
@@ -179,9 +179,9 @@ aside button {
   border: none;
 }
 .invite {
-  background: #fff0df;
+  background: var(--soft);
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 4px;
 }
 aside details {
   margin: 16px 0;
@@ -212,14 +212,14 @@ aside {
   gap: 14px;
   margin: 8px 0;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 4px;
   padding: 12px;
   background: var(--panel);
 }
 .pick img {
   width: 86px;
   height: 86px;
-  border-radius: 12px;
+  border-radius: 4px;
   position: static;
   object-fit: cover;
 }
@@ -273,14 +273,14 @@ aside {
 .memory select {
   border: 1px solid var(--line);
   padding: 10px;
-  border-radius: 12px;
+  border-radius: 4px;
   width: 100%;
 }
 .voice .liveWords {
   flex: 0 0 100%;
   padding: 10px 14px;
   background: var(--soft);
-  border-radius: 16px 16px 4px 16px;
+  border-radius: 4px 4px 4px 4px;
   font-size: 16px;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -298,6 +298,6 @@ aside {
   animation: breathe 0.65s alternate infinite;
 }
 .voice button.voiceDone {
-  background: #a43108;
-  color: white;
+  background: var(--act);
+  color: var(--on-act);
 }

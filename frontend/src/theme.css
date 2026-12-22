@@ -1,29 +1,37 @@
 :root {
-  --paper: #fff9f2;
+  --paper: #eef3ea;
   --panel: #fff;
-  --ink: #321c32;
-  --muted: #735c61;
-  --line: #ebded5;
-  --accent: #cf4109;
-  --soft: #fff0df;
-  --shadow: 0 12px 32px #66321b08;
+  --ink: #10261c;
+  --muted: #4b6256;
+  --line: #c9d7cb;
+  --accent: #0b6b43;
+  --soft: #dfeadf;
+  --act: #0b6b43;
+  --on-act: #fff;
+  --deep: #123d2b;
+  --leaf: #0f3f2b;
+  --turmeric: #f5b700;
+  --alert: #b3261e;
+  --shadow: none;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --paper: #191319;
-  --panel: #261e26;
-  --ink: #fff4eb;
-  --muted: #d6bdba;
-  --line: #50404a;
-  --accent: #ff9964;
-  --soft: #3e2930;
-  --shadow: none;
+  --paper: #0a1f16;
+  --panel: #112b20;
+  --ink: #eaf4ea;
+  --muted: #a9c3b4;
+  --line: #2c4d3d;
+  --accent: #f7c331;
+  --soft: #1b3b2d;
+  --act: #f7c331;
+  --on-act: #10261c;
+  --deep: #2c5a43;
+  --leaf: #06170f;
+  --alert: #ff9d92;
   color-scheme: dark;
 }
 body {
-  background:
-    radial-gradient(ellipse 48% 35% at 20% 0, #ff9b501c, transparent),
-    var(--paper);
+  background: var(--paper);
   color: var(--ink);
   min-height: 100vh;
 }
@@ -54,7 +62,7 @@ button:active:not(:disabled) {
   transform: scale(0.97);
 }
 :focus-visible {
-  outline: 3px solid #f48b49;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 a,
@@ -83,7 +91,7 @@ main {
 }
 .modes button {
   height: 42px;
-  border-radius: 24px;
+  border-radius: 4px;
 }
 .modes .theme {
   margin-left: auto;
@@ -101,9 +109,7 @@ dialog {
 }
 .conversation {
   height: clamp(590px, 75dvh, 860px);
-  background:
-    radial-gradient(ellipse 48% 45% at 50% 30%, #fe914516, transparent),
-    var(--panel);
+  background: var(--panel);
 }
 .welcome {
   margin: 1% auto;
@@ -128,7 +134,7 @@ dialog {
   max-width: none;
   gap: 0;
   padding: 0;
-  border-radius: 18px;
+  border-radius: 4px;
   text-align: left;
   display: block;
   width: 100%;
@@ -148,21 +154,21 @@ dialog {
 aside .cartTitle {
   gap: 10px;
   justify-content: flex-start;
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
   margin: 0 0 14px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 18px;
 }
 aside details {
   padding: 15px;
-  border-radius: 15px;
+  border-radius: 4px;
   background: var(--soft);
 }
 aside summary {
   font-weight: 700;
 }
 .composer {
-  box-shadow: 0 5px 25px #91462b0d;
+  box-shadow: none;
   border-color: var(--line);
   background: var(--panel);
 }
@@ -176,13 +182,13 @@ aside summary {
 .mine,
 .basketButton,
 button[aria-pressed="true"] {
-  background: #392039;
+  background: var(--deep);
   color: #fff;
 }
 [data-theme="dark"] button[aria-pressed="true"],
 [data-theme="dark"] .basketButton,
 [data-theme="dark"] .mine {
-  background: #69334d;
+  background: var(--deep);
 }
 [data-theme="dark"] .reviewBox button {
   color: var(--ink);
@@ -198,7 +204,7 @@ button[aria-pressed="true"] {
   background: linear-gradient(110deg, var(--soft), var(--panel), var(--soft));
   background-size: 200%;
   animation: shimmer 1.5s linear infinite;
-  border-radius: 22px;
+  border-radius: 4px;
 }
 @keyframes shimmer {
   to {

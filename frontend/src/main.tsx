@@ -24,12 +24,14 @@ import {
   IndianRupee,
 } from "lucide-react";
 import { filterMenu, type Catalogue } from "./menu";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/anek-latin/wdth.css";
+import "@fontsource-variable/anek-devanagari/wght.css";
 import "./style.css";
 import "./theme.css";
 import "./shopping.css";
 import "./comfort.css";
 import "./workspace.css";
+import "./ticket.css";
 
 function App() {
   const [dark, setDark] = useState(
@@ -298,7 +300,8 @@ function App() {
       <main className={signed && chat && !invite ? "geniePage" : ""}>
         {!signed ? (
           <Landing
-            start={(menu) => {
+            start={(menu, request) => {
+              if (request) sessionStorage.setItem("twiggy:request", request);
               setChat(!menu);
               account();
             }}
