@@ -1,3 +1,4 @@
+import { Mascot } from "./Mascot";
 import { Notice, friendly } from "./feedback";
 import { Memory } from "./Memory";
 import { Group, Voice } from "./Extras";
@@ -83,11 +84,17 @@ function TraceList({ tools, provider }: { tools: Trace[]; provider?: string }) {
 }
 export function Chat({
   cart,
+  menu,
+  active,
   orders,
 }: {
   cart: ReturnType<typeof useBasket>;
   orders: () => void;
+  menu: () => void;
+  active: boolean;
 }) {
+  const [listening, listen] = useState(false);
+  const [speaking, speak] = useState(false);
   const [draft, setDraft] = useState("");
   const [history, setHistory] = useState<History[]>([]);
   const [id, setId] = useState("");
@@ -100,6 +107,21 @@ export function Chat({
   const bottom = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
   const last = turns.at(-1);
+  const engaged = !!(busy || turns.length || listening || draft);
+  useEffect(() => {
+    if (!active) {
+      listen(false);
+      speak(false);
+    }
+    function voice(e: Event) {
+      const mode = (e as CustomEvent<string>).detail;
+      listen(mode === "listen");
+      speak(mode === "speak");
+    }
+    window.addEventListener("genie:voice", voice);
+    return () => window.removeEventListener("genie:voice", voice);
+  }, [active]);
+
   async function load() {
     const r = await fetch("/api/chat");
     if (r.ok) setHistory(await r.json());
@@ -195,7 +217,42 @@ export function Chat({
   }
   return (
     <div className="genieGrid">
-      <div className="conversation">
+      <div className={"conversation" + (engaged ? " engaged" : "")}>
+        <div className="stage">
+          <Mascot
+            mood={
+              listening
+                ? "listening"
+                : speaking
+                  ? "speaking"
+                  : busy
+                    ? "thinking"
+                    : error
+                      ? "unsure"
+                      : last?.order_id
+                        ? "happy"
+                        : last?.pending
+                          ? "waiting"
+                          : "hello"
+            }
+          />
+          {engaged && (
+            <>
+              <b>
+                {listening
+                  ? "Listening…"
+                  : speaking
+                    ? "Speaking…"
+                    : busy
+                      ? "Thinking…"
+                      : last?.pending
+                        ? "Your call"
+                        : "Genie"}
+              </b>
+              <button onClick={menu}>Minimise</button>
+            </>
+          )}
+        </div>
         <div className="chatTools">
           <select
             aria-label="Recent chats"
@@ -226,9 +283,8 @@ export function Chat({
           </button>
         </div>
         <div className="transcript">
-          {!turns.length && !busy && (
+          {!turns.length && !busy && !engaged && (
             <div className="welcome">
-              <img className="genieMark" src="/genie.svg" alt="" />
               <small>
                 GOOD{" "}
                 {hour < 12 ? "MORNING" : hour < 17 ? "AFTERNOON" : "EVENING"}
@@ -245,6 +301,14 @@ export function Chat({
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+          {engaged && !turns.length && !busy && (
+            <div className="theirs">
+              <small>GENIE</small>
+              <p>
+                {listening ? "I’m listening…" : "What would you like today?"}
+              </p>
             </div>
           )}
           {turns.map((t, i) => (

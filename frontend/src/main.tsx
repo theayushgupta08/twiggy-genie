@@ -43,6 +43,48 @@ function App() {
   function account() {
     window.dispatchEvent(new Event("twiggy:account"));
   }
+  function summon() {
+    if (!signed) {
+      setChat(true);
+      account();
+      return;
+    }
+    setChat(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLInputElement>(".composer input")
+        ?.focus({ preventScroll: true }),
+    );
+  }
+  useEffect(() => {
+    let prev = -1000;
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.repeat ||
+        e.isComposing ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        document.querySelector("dialog[open]") ||
+        (e.target as HTMLElement)?.closest(
+          "input,textarea,select,button,[contenteditable=true],[role=button],a",
+        )
+      )
+        return;
+      if (e.code !== "Space") {
+        prev = -1000;
+        return;
+      }
+      if (e.timeStamp - prev < 380) {
+        e.preventDefault();
+        prev = -1000;
+        summon();
+      } else prev = e.timeStamp;
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [signed]);
   const [result, setResult] = useState("");
   const [data, setData] = useState<Catalogue>();
   const [failed, setFailed] = useState(false);
@@ -205,7 +247,7 @@ function App() {
               </p>
             )}
             <div className="modes">
-              <button aria-pressed={chat} onClick={() => setChat(true)}>
+              <button aria-pressed={chat} onClick={summon}>
                 <Sparkles size={17} /> Ask Genie
               </button>
               <button aria-pressed={!chat} onClick={() => setChat(false)}>
@@ -220,8 +262,24 @@ function App() {
               </button>
             </div>
             <div hidden={!chat}>
-              <Chat key={session} cart={basket} orders={orders.open} />
+              <Chat
+                active={chat}
+                menu={() => setChat(false)}
+                key={session}
+                cart={basket}
+                orders={orders.open}
+              />
             </div>
+            {!chat && (
+              <button
+                className="genieFab"
+                onClick={summon}
+                aria-label="Open Genie"
+                title="Press Space twice"
+              >
+                <img alt="" src="/genie.svg" />
+              </button>
+            )}
             <div hidden={chat}>
               {detail && (
                 <Details

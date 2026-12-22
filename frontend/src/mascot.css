@@ -1,0 +1,198 @@
+.mascot {
+  display: block;
+  width: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+.mascot * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hoverGenie {
+  animation: hoverGenie 3.5s ease-in-out infinite;
+}
+@keyframes hoverGenie {
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+.blink {
+  animation: blink 5s infinite;
+}
+@keyframes blink {
+  0%,
+  47%,
+  51%,
+  100% {
+    transform: scaleY(1);
+  }
+  49% {
+    transform: scaleY(0.1);
+  }
+}
+.hello .wave,
+.happy .wave {
+  transform-origin: 95% 85%;
+  animation: wave 0.55s ease-in-out alternate 6;
+}
+@keyframes wave {
+  to {
+    transform: rotate(24deg);
+  }
+}
+.steam {
+  animation: steam 2.4s ease-in-out alternate infinite;
+}
+@keyframes steam {
+  to {
+    transform: translateY(-4px) scale(0.94);
+    opacity: 0.62;
+  }
+}
+.talk {
+  animation: talk 0.18s ease-in-out alternate infinite;
+}
+@keyframes talk {
+  to {
+    transform: scaleY(0.26);
+  }
+}
+.ponder,
+.glint {
+  animation: ponder 0.72s alternate infinite ease-in-out;
+}
+@keyframes ponder {
+  to {
+    transform: translateY(-6px);
+    opacity: 0.4;
+  }
+}
+.listening .hoverGenie {
+  animation: hoverGenie 1.1s ease-in-out infinite;
+  rotate: -7deg;
+}
+.happy .hoverGenie {
+  animation: hoverGenie 0.6s ease-in-out infinite;
+}
+.conversation {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: padding 0.58s cubic-bezier(0.2, 0.75, 0.24, 1);
+}
+.conversation .stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  width: 135px;
+  transform: translateX(-50%);
+  transition:
+    left 0.58s,
+    top 0.58s,
+    width 0.58s,
+    transform 0.58s;
+}
+.stage button {
+  padding: 6px 12px;
+  min-height: 34px;
+  font-size: 12px;
+  border-radius: 18px;
+}
+.stage .mascot {
+  max-width: 175px;
+}
+.conversation:not(.engaged) .transcript {
+  margin-top: 120px;
+}
+.conversation.engaged {
+  padding-left: 27%;
+  background: linear-gradient(90deg, var(--soft) 24%, var(--panel) 24%);
+}
+.engaged .stage {
+  left: 12%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  width: 21%;
+}
+.engaged .transcript {
+  padding-inline: 2px 10px;
+}
+.consent {
+  flex-wrap: wrap;
+  margin-block: 10px;
+}
+.consent button {
+  height: auto;
+  min-height: 40px;
+}
+button.genieFab {
+  position: fixed;
+  bottom: 27px;
+  right: 4%;
+  z-index: 3;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 9px 26px #541a2740;
+  height: 76px;
+  width: 76px;
+  padding: 6px;
+  border-radius: 50%;
+}
+.genieFab img {
+  position: static;
+  width: 100%;
+  object-fit: contain;
+  animation: floatUp 3s infinite;
+}
+.landing .summonHint {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .landing .summonHint {
+    display: none;
+  }
+  .conversation .stage {
+    width: 94px;
+    top: 55px;
+  }
+  .conversation:not(.engaged) .transcript {
+    margin-top: 80px;
+  }
+  .conversation.engaged {
+    padding: 12px;
+    background: var(--panel);
+  }
+  .engaged .stage {
+    position: relative;
+    top: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    height: 52px;
+    flex-direction: row;
+    margin-bottom: 10px;
+  }
+  .engaged .stage svg {
+    width: 56px;
+  }
+  .engaged .stage button {
+    margin-left: auto;
+  }
+  button.genieFab {
+    height: 59px;
+    width: 59px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .consent button {
+    font-size: 13px;
+    flex: auto;
+    justify-content: center;
+  }
+}
+.composer input:focus-visible{outline:0}
+.mascot{pointer-events:none}
+@media(max-height:740px){.conversation:not(.engaged) .transcript{margin-top:68px}.conversation:not(.engaged) .stage{width:80px;top:60px}.welcome h1{font-size:32px}}

@@ -38,6 +38,7 @@ export function Landing({ start }: { start: (menu: boolean) => void }) {
               Explore restaurants <ArrowRight size={18} />
             </button>
           </div>
+          <p className="summonHint">Tip · Press Space twice to open Genie</p>
           <p className="cities">
             Bengaluru · Chennai · Delhi · Hyderabad · Mumbai · Pune
           </p>
