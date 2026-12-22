@@ -184,6 +184,7 @@ def shopping(state, cart):
     """This prompt never owns a checkout confirmation, even after edits."""
     state.pop("pending", None)
     state["shopping"] = True
+    state["venue"] = cart["items"][0]["dish"].get("restaurant_id")
     state["cards"] = [{**i["dish"], "quantity": i["quantity"]} for i in cart["items"]]
     return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\nWould you like to add anything else?"
 
@@ -205,11 +206,65 @@ def preview(state, data):
     return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\n{question} Reply yes or no."
 
 
+def option(dish, plan):
+    """A shown dish that a later reply can pick by position or by name."""
+    return dict(
+        item_id=dish["id"],
+        quantity=plan.quantity,
+        max_total_inr=plan.budget,
+        name=dish["name"],
+        restaurant=dish["restaurant"],
+        restaurant_id=dish.get("restaurant_id"),
+    )
+
+
+async def put(state, call, item):
+    params = {k: item[k] for k in ("item_id", "quantity", "max_total_inr")}
+    state["last_item"] = item["item_id"]
+    return await call("add_to_cart", **params)
+
+
+async def pick(state, call, picked):
+    """Add shown dishes, unless the cart already belongs to another restaurant."""
+    venues = {p.get("restaurant_id") for p in picked}
+    if len(venues) > 1:
+        return "Those dishes are from different restaurants, and one order can only come from one. Which one would you like?"
+    if venues != {state.get("venue")}:
+        lines = (await call("view_cart"))["items"]
+        if lines and lines[0]["dish"]["restaurant_id"] not in venues:
+            return dialogue.offer_switch(state, lines, picked[0])
+    for item in picked:
+        cart = await put(state, call, item)
+    return shopping(state, cart)
+
+
+async def switch_restaurant(state, call, item):
+    """Replace the cart. If the new dish cannot be added, put the old items back."""
+    before = (await call("view_cart"))["items"]
+    await call("clear_cart")
+    try:
+        return shopping(state, await put(state, call, item))
+    except ToolFailure:
+        for line in before:
+            await call(
+                "add_to_cart", item_id=line["dish"]["id"], quantity=line["quantity"]
+            )
+        raise
+
+
 async def decide(text, state, call, usage, prefs=None):
     phrase = text.strip().casefold().strip(" .!?।")
     pending = state.pop("pending", None)
     adding = state.pop("shopping", False)
-    if dialogue.QUESTION.match(phrase):
+    switch = state.pop("switch", None)
+    answer = dialogue.switch_reply(phrase, switch) if switch else None
+    if answer == "switch":
+        return await switch_restaurant(state, call, switch["to"])
+    if answer == "ask":
+        state["switch"] = switch
+        return dialogue.SWITCH
+    keeping = answer == "keep"
+    if not keeping and dialogue.QUESTION.match(phrase):
         # Answering a question must not throw away the decision it interrupts.
         answer = await dialogue.describe(state, call)
         if answer and pending:
@@ -219,8 +274,15 @@ async def decide(text, state, call, usage, prefs=None):
             state["shopping"] = True
         if answer:
             return answer
-    options = state.pop("options", [])
-    negative = phrase in {"no", "no thanks", "nahi", "नहीं", "nothing else"}
+    # Shown dishes stay selectable until a new search, so a second pick works.
+    options = state.get("options", [])
+    negative = not keeping and phrase in {
+        "no",
+        "no thanks",
+        "nahi",
+        "नहीं",
+        "nothing else",
+    }
     if pending and (negative or dialogue.DECLINE.match(phrase)):
         return "I didn't place an order. Your cart is unchanged."
     if (
@@ -261,18 +323,25 @@ async def decide(text, state, call, usage, prefs=None):
         return "I didn't place an order. Your cart is unchanged."
     if dialogue.SMALLTALK.match(phrase):
         return dialogue.HELP
-    choice = re.fullmatch(r"add option ([123])", phrase)
+    suggested = state.get("suggested")
+    if suggested and dialogue.ADD_IT.match(phrase):
+        state.pop("suggested")
+        return await pick(state, call, [suggested])
+    choice = None if keeping else dialogue.chosen(phrase, options)
     if choice:
-        state.pop("suggested", None)
-        index = int(choice[1]) - 1
-        if index >= len(options):
+        indexes, quantity = choice
+        if any(index >= len(options) for index in indexes):
             return "Those options have expired. Which dish would you like?"
-        state["last_item"] = options[index]["item_id"]
-        return shopping(state, await call("add_to_cart", **options[index]))
-    suggested = state.pop("suggested", None)
-    if suggested and phrase in {"add it", "order it", "add karo", "जोड़ो"}:
-        state["last_item"] = suggested["item_id"]
-        return shopping(state, await call("add_to_cart", **suggested))
+        state.pop("suggested", None)
+        return await pick(
+            state,
+            call,
+            [
+                {**options[i], "quantity": quantity or options[i]["quantity"]}
+                for i in indexes
+            ],
+        )
+    state.pop("suggested", None)
     cheaper = phrase in {
         "cheaper",
         "something cheaper",
@@ -280,6 +349,7 @@ async def decide(text, state, call, usage, prefs=None):
         "sasta",
         "कुछ सस्ता",
     }
+    more = not keeping and dialogue.MORE.search(phrase)
     surprise = phrase in {
         "surprise me",
         "something comforting",
@@ -287,7 +357,13 @@ async def decide(text, state, call, usage, prefs=None):
         "bring the heat",
     }
     category = None
-    if surprise:
+    if keeping:
+        # Carry on in the same kitchen with other dishes from its menu.
+        plan = intent.Intent(action="suggest")
+    elif more:
+        plan = intent.Intent.model_validate(state.get("search") or {})
+        plan.action = "suggest"
+    elif surprise:
         plan = intent.Intent(
             action="suggest",
             mild=phrase == "something comforting",
@@ -307,7 +383,10 @@ async def decide(text, state, call, usage, prefs=None):
         if plan.action in {"ask", "suggest", "add"}:
             if re.search(r"\bsmoothies?\b|स्मूदी", phrase):
                 category = "smoothie"
-            elif re.search(r"\b(desserts?|mithai)\b|मिठाई|डेज़र्ट|डेजर्ट", phrase):
+            elif re.search(
+                r"\b(desserts?|mithai|sweets|(?:something|some|kuch) (?:sweet|meetha))\b|मिठाई|मीठा|डेज़र्ट|डेजर्ट",
+                phrase,
+            ):
                 category = "dessert"
             if category:
                 plan.action = "suggest"
@@ -331,11 +410,7 @@ async def decide(text, state, call, usage, prefs=None):
     dialogue.remember(state, plan)
     if phrase in {"how much", "total", "what's my total", "what is my total"}:
         plan.action = "cart"
-    if (
-        plan.action == "ask"
-        and prefs
-        and phrase in {"suggest something", "recommend something", "what should i eat"}
-    ):
+    if plan.action == "ask" and dialogue.OPEN_ENDED.search(phrase):
         plan.action = "suggest"
     if plan.action == "ask":
         return "Which dish, cuisine or spice level would you like?"
@@ -496,7 +571,7 @@ async def decide(text, state, call, usage, prefs=None):
     total = cart["total_inr"] - (line["subtotal_inr"] if plan.action == "swap" else 0)
     cap = plan.budget or cart["max_total_inr"] or cart["budget_inr"]
 
-    def eligible(found, named):
+    def eligible(found, named, total=total):
         """Every hard rule, applied again here whatever the search returned."""
         return [
             d
@@ -516,28 +591,58 @@ async def decide(text, state, call, usage, prefs=None):
         ]
 
     named = bool(plan.query) and not category
-    dishes = eligible(dishes, named)
+    found = dishes
+    dishes = eligible(found, named)
+    if not dishes and lines and plan.action == "suggest" and not cheaper:
+        # A second dish may pass the saved budget. Review still asks for approval.
+        dishes = eligible(found, True)
+    if more:
+        dishes = [d for d in dishes if d["id"] not in state.get("seen", [])]
+        if not dishes:
+            state.pop("seen", None)
+            return "Those are all the dishes that fit. Would you like to change a limit or name a dish?"
     if not dishes and plan.action == "add" and len(plan.terms) > 1:
         several = await dialogue.add_together(
             text, plan, state, cart, args, eligible, call
         )
         if several:
             return several if isinstance(several, str) else shopping(state, several)
-    if not dishes and not lines and plan.query and not category and not cheaper:
+    if not dishes and lines and plan.action == "add" and plan.query and not category:
+        # This kitchen does not have it. If another one does, let the person choose.
+        result = await call(
+            "search_restaurants", **args, limit=20, max_price=plan.budget
+        )
+        elsewhere = eligible(
+            [d for r in result["restaurants"] for d in r["dishes"]], named, 0
+        )
+        if elsewhere:
+            best = min(elsewhere, key=lambda d: (d["eta_minutes"], -d["rating"]))
+            return dialogue.offer_switch(state, lines, option(best, plan))
+    if (
+        not dishes
+        and (plan.query or plan.cuisine)
+        and plan.action != "swap"
+        and not category
+        and not cheaper
+    ):
         venue = plan.query if re.search(r" \d+$", plan.query) else ""
         # Say that the dish is missing, then offer the nearest safe choices.
         # These are suggestions. Nothing enters the cart until one is chosen.
         for words in [*[[t] for t in reversed(plan.terms) if len(plan.terms) > 1], []]:
-            args.update(q="", dish_terms=words)
+            args.update(q="", cuisine="", dish_terms=words)
             dishes = eligible(await find_dishes(), True)
             if dishes:
                 plan.action, plan.query, plan.terms = "suggest", "", words
                 intro = (
                     f"I couldn't find an open {venue.title()} in your city. Another choice: "
-                    if venue
+                    if venue and not lines
+                    else "Your restaurant doesn't have that. The closest there: "
+                    if lines
                     else "No matching dish fits your request. The closest I found: "
                 )
                 break
+    if not dishes and keeping:
+        return shopping(state, cart)
     if not dishes:
         if lines and plan.action == "add":
             return "No matching dish here. Would you like to keep shopping here or clear your cart to switch restaurants?"
@@ -546,6 +651,14 @@ async def decide(text, state, call, usage, prefs=None):
         return (
             "No matching dish fits your constraints. Would you like a different dish?"
         )
+    if keeping:
+        intro = "Kept your order. Also from this restaurant: "
+    elif lines and plan.action == "suggest" and not intro:
+        intro = "From the restaurant in your cart: "
+    if lines and plan.action == "suggest":
+        # Suggest something new when the menu allows it.
+        ordered = {line["dish"]["id"] for line in lines}
+        dishes = [d for d in dishes if d["id"] not in ordered] or dishes
     ranked = sorted(
         dishes,
         key=lambda x: (
@@ -568,10 +681,9 @@ async def decide(text, state, call, usage, prefs=None):
         state["price"] = d["price_inr"]
     if plan.action == "suggest":
         choices = ranked[:3]
-        state["options"] = [
-            dict(item_id=x["id"], quantity=plan.quantity, max_total_inr=plan.budget)
-            for x in choices
-        ]
+        seen = state.get("seen", []) if more else []
+        state["seen"] = (seen + [x["id"] for x in choices])[-60:]
+        state["options"] = [option(x, plan) for x in choices]
         state["suggested"] = state["options"][0]
         state["cards"] = [
             {
@@ -589,6 +701,7 @@ async def decide(text, state, call, usage, prefs=None):
             + f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min.{dialogue.caution(plan)} Choose a dish or say “add it” for the first option."
         )
     params = dict(item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget)
+    state.pop("options", None)
     if plan.action == "swap":
         changed = await call("swap_cart_item", replace_id=old["id"], **params)
     else:
@@ -687,6 +800,13 @@ async def chat(
             "order_id": state.get("order_id"),
             "pending": "pending" in state,
             "shopping": bool(state.get("shopping")),
+            "choosing": bool(state.get("options")),
+            "switch": {
+                "from": state["switch"]["from"],
+                "to": state["switch"]["to"]["restaurant"],
+            }
+            if "switch" in state
+            else None,
             "approval": (state.get("pending") or {}).get("step"),
         }
         try:

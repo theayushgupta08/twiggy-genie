@@ -52,6 +52,17 @@ with sync_playwright() as runtime:
     button("Send message").click()
     expect(button("Review my order")).to_be_visible()
     expect(button("Place order")).to_have_count(0)
+    reply = page.locator(".theirs").last
+    for name in ("Copy reply", "Edit my message"):
+        expect(reply.get_by_role("button", name=name)).to_be_visible()
+    # Shoppers see what happened, never tool names or the model.
+    expect(reply.locator(".steps")).to_contain_text("Added to your cart")
+    expect(page.locator(".transcript")).not_to_contain_text("add_to_cart")
+    expect(page.locator(".transcript")).not_to_contain_text("Understood by")
+    # The page itself must not scroll away from the message box.
+    assert page.evaluate(
+        "document.documentElement.scrollHeight <= innerHeight && scrollY === 0"
+    )
     button("Add something else").click()
     expect(page.locator(".theirs").last).to_contain_text("What else")
     expect(button("Place order")).to_have_count(0)

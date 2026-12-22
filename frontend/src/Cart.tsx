@@ -49,7 +49,7 @@ export function useBasket(
     line: Basket["items"][number];
     cap: number | null;
   }>();
-  const [other, switching] = useState<Dish>();
+  const [other, switching] = useState<{ dish: Dish; quantity: number }>();
   async function request(
     method = "GET",
     item?: string,
@@ -107,6 +107,7 @@ export function useBasket(
         if (method === "DELETE" && line)
           undo({ line, cap: basket?.max_total_inr ?? null });
         setBasket(data);
+        return true;
       }
     } catch {
       if (!controller.signal.aborted)
@@ -235,7 +236,7 @@ export function useBasket(
       basket?.items.length &&
       dish.restaurant_id !== basket.items[0].dish.restaurant_id
     ) {
-      switching(dish);
+      switching({ dish, quantity });
       setReview(undefined);
       undo(undefined);
       setError("");
@@ -262,14 +263,22 @@ export function useBasket(
       <h2>Your cart</h2>
       {other && (
         <div className="receipt">
-          <b>Switch to {other.restaurant}?</b>
+          <b>Switch to {other.dish.restaurant}?</b>
           <p>
-            You can order from one kitchen at a time. Clearing your cart removes
-            every item. Then you can add {other.name} from the menu.
+            One order can only come from one restaurant. Your cart is from{" "}
+            {basket?.items[0]?.dish.restaurant}. Switching removes those items
+            and adds {other.dish.name}.
           </p>
           <button onClick={() => switching(undefined)}>Keep my cart</button>
-          <button disabled={busy} onClick={() => request("DELETE")}>
-            Clear and start over
+          <button
+            disabled={busy}
+            onClick={async () => {
+              const { dish, quantity } = other;
+              if (await request("DELETE"))
+                await request("POST", dish.id, quantity);
+            }}
+          >
+            Switch restaurant
           </button>
         </div>
       )}

@@ -508,6 +508,14 @@ def discard_guesses(data: Intent, message: str, local: Intent):
             and (not amounts or value == local.quantity)
         ):
             setattr(data, field, None)
+    # "Something spicy" with an invented "curry" would find nothing. The stated
+    # spice level is enough to search on.
+    if (
+        (local.spice or local.mild)
+        and not local.query
+        and not set(data.query.casefold().split()) & set(text.split())
+    ):
+        data.query = ""
     # A named dish is already searched by name, so an unstated cuisine only narrows it.
     # The model may also repeat the dish itself as a cuisine.
     cuisine = data.cuisine.casefold()

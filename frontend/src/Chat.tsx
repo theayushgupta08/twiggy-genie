@@ -2,6 +2,7 @@ import { Address } from "./Address";
 import { Voice } from "./Voice";
 import { Mascot } from "./Mascot";
 import { Notice, friendly } from "./feedback";
+import { ReplyActions, Steps, type Trace } from "./Reply";
 import { Memory } from "./Memory";
 import { Group } from "./Extras";
 import { useEffect, useState, useRef } from "react";
@@ -12,17 +13,12 @@ import {
   MessageCircle,
   SlidersHorizontal,
   Clock3,
+  Utensils,
 } from "lucide-react";
 import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import "./chat.css";
 
-type Trace = {
-  name: string;
-  ms: number;
-  ok: boolean;
-  args?: Record<string, unknown>;
-};
 type Turn = {
   needs_address?: boolean;
   language?: "en" | "hi" | "mixed";
@@ -39,8 +35,10 @@ type Turn = {
   pending: boolean;
   shopping?: boolean;
   approval?: string;
+  choosing?: boolean;
+  switch?: { from: string; to: string } | null;
   tools: Trace[];
-  usage: { provider: string; reason?: string };
+  usage: { provider: string; reason?: string; failed?: boolean };
   order_id?: string;
 };
 type History = { title: string; id: string };
@@ -59,22 +57,6 @@ const ideas = [
       : ["samosa", "Evening snack", "Suggest a veg snack under ₹200"],
   ["donuts", "Sweet treats", "Suggest a dessert under ₹300"],
 ];
-const actions: Record<string, string> = {
-  view_cart: "Checked your cart",
-  search_restaurants: "Found matching dishes",
-  get_menu: "Checked the menu",
-  add_to_cart: "Added to your cart",
-  update_cart: "Updated portions",
-  remove_from_cart: "Removed an item",
-  swap_cart_item: "Swapped a dish",
-  clear_cart: "Cleared your cart",
-  preview_order: "Prepared a review",
-  approve_order: "Checked your budget",
-  place_order: "Placed your order",
-  track_order: "Checked your delivery",
-  get_order_history: "Checked past orders",
-  cancel_order: "Cancelled an order",
-};
 /* Tools that change the cart, so the panel can follow along mid-reply. */
 const cartTools = new Set([
   "add_to_cart",
@@ -84,33 +66,6 @@ const cartTools = new Set([
   "clear_cart",
   "place_order",
 ]);
-/* Every MCP call is visible by default. Expand one to see its exact inputs. */
-function TraceList({ tools, provider }: { tools: Trace[]; provider?: string }) {
-  return tools.length ? (
-    <div className="trace" role="group" aria-label="Tool calls">
-      {tools.map((t, i) => (
-        <details key={i}>
-          <summary>
-            <span aria-hidden="true">{t.ok ? "✓" : "!"}</span>
-            <code>{t.name}</code>
-            <span>
-              {t.ok
-                ? actions[t.name] || "Checked your request"
-                : "Couldn’t complete this step"}
-            </span>
-            <small>{t.ms} ms</small>
-          </summary>
-          <pre>
-            {t.args && Object.keys(t.args).length
-              ? JSON.stringify(t.args, null, 2)
-              : "No inputs"}
-          </pre>
-        </details>
-      ))}
-      {provider && <small>Understood by {provider}</small>}
-    </div>
-  ) : null;
-}
 export function Chat({
   cart,
   menu,
@@ -137,9 +92,17 @@ export function Chat({
   const [trace, setTrace] = useState<Trace[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const bottom = useRef<HTMLDivElement>(null);
+  const [reading, setReading] = useState(-1);
+  const scroller = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
   const last = turns.at(-1);
+  // The newest suggestions stay open for a second pick after one is added.
+  const shown = last?.choosing
+    ? turns.reduce(
+        (newest, t, i) => (t.cards?.some((c) => c.option) ? i : newest),
+        -1,
+      )
+    : -1;
   const engaged = !!(busy || turns.length || listening || draft);
   useEffect(() => {
     if (!active) {
@@ -150,6 +113,7 @@ export function Chat({
       const mode = (e as CustomEvent<string>).detail;
       listen(mode === "listen");
       speak(mode === "speak");
+      if (mode !== "speak") setReading(-1);
     }
     window.addEventListener("genie:voice", voice);
     return () => window.removeEventListener("genie:voice", voice);
@@ -165,9 +129,26 @@ export function Chat({
     return () => request.current?.abort();
   }, []);
   useEffect(() => {
-    if (turns.length || busy)
-      bottom.current?.scrollIntoView({ block: "nearest" });
+    const box = scroller.current;
+    if (!box || (!turns.length && !busy)) return;
+    // Show a new reply from its first line. A decision needs its buttons in view.
+    const deciding = last?.pending || last?.shopping || last?.needs_address;
+    const start = [...box.querySelectorAll<HTMLElement>(".mine")].at(-1);
+    box.scrollTop =
+      !start || (deciding && !busy)
+        ? box.scrollHeight
+        : box.scrollTop +
+          start.getBoundingClientRect().top -
+          box.getBoundingClientRect().top -
+          8;
   }, [turns, busy, trace, panel, active]);
+  function read(index: number, text: string) {
+    const stop = reading === index;
+    window.dispatchEvent(
+      new CustomEvent("genie:read", { detail: stop ? "" : text }),
+    );
+    setReading(stop ? -1 : index);
+  }
   async function resume(value: string) {
     setBusy(true);
     setError("");
@@ -284,6 +265,9 @@ export function Chat({
         >
           <ShoppingBag size={16} /> Cart
         </button>
+        <button aria-label="Explore menu" onClick={() => menu()}>
+          <Utensils size={16} /> Menu
+        </button>
       </div>
       <aside className="threads" aria-label="Chat history">
         <button
@@ -361,7 +345,7 @@ export function Chat({
             </>
           )}
         </div>
-        <div className="transcript">
+        <div className="transcript" ref={scroller}>
           {!turns.length && !busy && !engaged && (
             <div className="welcome">
               <small>
@@ -412,8 +396,7 @@ export function Chat({
             <div key={i}>
               <div className="mine">{t.message}</div>
               <div className="theirs">
-                <small>GENIE</small>
-                <TraceList tools={t.tools} provider={t.usage.provider} />
+                <Steps tools={t.tools} provider={t.usage.provider} />
                 <p>{t.answer}</p>
                 {t.cards?.length ? (
                   <div className="picks">
@@ -425,8 +408,8 @@ export function Chat({
                             {d.restaurant} · ★ {d.rating}
                           </small>
                           <h3>
-                            {d.quantity} × {d.name} · ₹
-                            {d.quantity * d.price_inr}
+                            {d.quantity > 1 && d.quantity + " × "}
+                            {d.name} · ₹{d.quantity * d.price_inr}
                           </h3>
                           <span>
                             {d.jain ? "Jain · " : ""}
@@ -449,7 +432,7 @@ export function Chat({
                               : "No listed allergens. Check before ordering."}
                           </details>
                         </div>
-                        {d.option && i === turns.length - 1 && !busy && (
+                        {d.option && i === shown && !busy && (
                           <button
                             aria-label={"Choose " + d.name}
                             onClick={() => send("Add option " + d.option)}
@@ -461,6 +444,32 @@ export function Chat({
                     ))}
                   </div>
                 ) : null}
+                <ReplyActions
+                  text={t.answer}
+                  reading={reading === i && speaking}
+                  canRead={!busy && !last?.needs_address}
+                  read={() => read(i, t.answer)}
+                  edit={() => {
+                    setDraft(t.message);
+                    document
+                      .querySelector<HTMLInputElement>(
+                        '[aria-label="Message Genie"]',
+                      )
+                      ?.focus();
+                  }}
+                  again={
+                    i !== turns.length - 1 || busy
+                      ? undefined
+                      : t.usage.failed
+                        ? { label: "Try again", run: () => send(t.message) }
+                        : t.cards?.some((c) => c.option)
+                          ? {
+                              label: "Other options",
+                              run: () => send("Show other options"),
+                            }
+                          : undefined
+                  }
+                />
               </div>
             </div>
           ))}
@@ -468,13 +477,23 @@ export function Chat({
             <>
               <div className="mine">{message}</div>
               <div role="status">
-                <TraceList tools={trace} />
+                <Steps tools={trace} />
                 {partial || "Genie is checking…"}
               </div>
             </>
           )}
           {last?.order_id && (
             <LiveOrder key={last.order_id} id={last.order_id} open={orders} />
+          )}
+          {!busy && last?.switch && (
+            <div className="consent">
+              <button onClick={() => send("Keep my order")}>
+                Keep {last.switch.from}
+              </button>
+              <button onClick={() => send("Switch restaurant")}>
+                Switch to {last.switch.to}
+              </button>
+            </div>
           )}
           {!busy && last?.shopping && (
             <div className="consent">
@@ -520,7 +539,6 @@ export function Chat({
             </p>
           )}
           {error && <p role="alert">{error}</p>}
-          <div ref={bottom} />
         </div>
         {!last?.needs_address && (
           <Voice
@@ -534,14 +552,17 @@ export function Chat({
             active={active && panel === "chat"}
             busy={busy}
             turn={turns.length}
+            names={(turns[shown]?.cards ?? []).map((c) => c.name)}
             stage={
               last?.pending
                 ? last.approval
                   ? "approval"
                   : "placement"
-                : last?.shopping
-                  ? "shopping"
-                  : "search"
+                : last?.switch
+                  ? "switch"
+                  : last?.shopping
+                    ? "shopping"
+                    : "search"
             }
             cart={() => cart.open()}
             send={send}

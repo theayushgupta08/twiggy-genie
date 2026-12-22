@@ -3,6 +3,30 @@
 import re
 
 PROMPTS = {
+    "Those are all the dishes that fit. Would you like to change a limit or name a dish?": (
+        "इतनी ही डिश मिलीं। सीमा बदलें या कोई डिश बताएँ?",
+        "Bas itni hi dishes mili. Limit badlein ya koi dish batayein?",
+    ),
+    "One order can only come from one restaurant. Switch and remove your current items, or keep them?": (
+        "एक ऑर्डर एक ही रेस्टोरेंट से हो सकता है। मौजूदा डिश हटाकर बदलें, या उन्हें रखें?",
+        "Ek order ek hi restaurant se ho sakta hai. Purani dish hatakar switch karein, ya unhe rakhein?",
+    ),
+    "Those dishes are from different restaurants, and one order can only come from one. Which one would you like?": (
+        "ये डिश अलग रेस्टोरेंट की हैं, और एक ऑर्डर एक ही से हो सकता है। कौन सी चाहिए?",
+        "Ye dishes alag restaurants ki hain, aur ek order ek hi se ho sakta hai. Kaunsi chahiye?",
+    ),
+    "Kept your order. Also from this restaurant:": (
+        "आपका ऑर्डर रखा है। इसी रेस्टोरेंट से:",
+        "Aapka order rakha hai. Isi restaurant se:",
+    ),
+    "From the restaurant in your cart:": (
+        "आपके कार्ट वाले रेस्टोरेंट से:",
+        "Aapke cart wale restaurant se:",
+    ),
+    "Your restaurant doesn't have that. The closest there:": (
+        "इस रेस्टोरेंट में वह नहीं है। सबसे मिलता-जुलता:",
+        "Is restaurant mein wo nahi hai. Sabse milta-julta:",
+    ),
     "Where should we deliver your order?": (
         "ऑर्डर कहाँ पहुँचाएँ?",
         "Order kahan deliver karein?",
@@ -106,6 +130,13 @@ def localize(text, language):
     if language == "hi":
         text = re.sub(r"(\d+) min\b", r"\1 मिनट", text)
     text = re.sub(r" at (?=[^\n]+ · ₹)", " — ", text)
+    text = re.sub(
+        r"Your cart is from ([^\n]+?)\. ([^\n]+) is from ([^\n]+)\.",
+        r"आपका कार्ट \1 का है। \2 \3 से है।"
+        if language == "hi"
+        else r"Aapka cart \1 ka hai. \2 \3 se hai.",
+        text,
+    )
     for original, alternatives in PROMPTS.items():
         text = text.replace(original, alternatives[language == "mixed"])
     return re.sub(

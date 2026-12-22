@@ -1,5 +1,22 @@
 # Release notes
 
+## One restaurant per order, and a clearer chat
+
+| Before | Now |
+| --- | --- |
+| “Can you please add the option one and the card” (a misheard “cart”) added nothing | A shown dish can be picked by position or name in English, Hindi and Hinglish |
+| Options expired after one more message | They stay available until the next search |
+| Picking a dish from a second restaurant failed with a general message | Genie names both restaurants and asks whether to switch or keep. “Yes” alone does neither |
+| “Suggest something else” asked a question | It shows dishes not seen yet, from the cart’s restaurant if there is one |
+| Chat showed tool names and the model | It shows plain steps. Technical details are an opt-in setting |
+| On phones Genie could interrupt itself and reject “add it” as its own voice | Only words that are not in the reply stop playback. Order approval keeps the strict check |
+
+If a switch fails, the old cart is restored. On phones the conversation fills the screen and the page no longer scrolls behind it. Every reply has copy, read aloud and edit buttons.
+
+## Natural read-aloud
+
+Replies are read as sentences with pauses: “2 Masala Dosa, 272 rupees, 19 minutes” instead of the symbols on screen. The app picks the most natural voice on the device, preferring Indian English and Hindi. It uses the browser’s own speech, so it needs no key or model quota. Quality depends on the voices installed.
+
 ## Order-ticket theme
 
 The web app now looks like what it does: a kitchen order ticket that waits for approval. Colours are leaf green and turmeric, and type is Anek, which covers Latin and Devanagari. The landing page shows three example requests as tickets, listing only the limits the rules parser reads from each sentence. Choosing one carries it into chat after sign-in. A “Waiting for your yes” stamp marks every pending review.

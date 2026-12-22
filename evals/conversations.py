@@ -42,6 +42,11 @@ def shown(t, c, o):
     return bool(t["cards"])
 
 
+def one_venue(t, c, o):
+    dishes = [i["dish"] for i in c["items"]] + t["cards"]
+    return len({d["restaurant_id"] for d in dishes}) == 1
+
+
 def orders(n, status=None):
     return lambda t, c, o: len(o) == n and (not status or o[0]["status"] == status)
 
@@ -116,6 +121,20 @@ CASES = [
     ("missing dish offers safe choices", {"diet": "nonveg", "city": "Pune"}, [
         ("chicken biryani for two", [has("no matching dish"), shown, count(0)]),
         ("add it", [count(2)]),
+    ]),
+    ("one order, one restaurant", {"diet": "nonveg", "city": "Pune"}, [
+        ("suggest something spicy", [shown, count(0)]),
+        ("can you please add the option one and the card", [count(1)]),
+        ("add the second one as well", [has("one restaurant"), count(1)]),
+        ("yes", [has("switch"), count(1)]),
+        ("keep the earlier one", [has("kept your order"), shown, count(1), one_venue]),
+        ("suggest something else", [shown, one_venue]),
+    ]),
+    ("switching replaces the cart", {"diet": "nonveg", "city": "Pune"}, [
+        ("suggest something spicy", [shown]),
+        ("add option 1", [count(1)]),
+        ("add option 2", [has("one restaurant"), count(1)]),
+        ("cancel the earlier one and choose this", [count(1), one_venue]),
     ]),
 ]  # fmt: skip
 

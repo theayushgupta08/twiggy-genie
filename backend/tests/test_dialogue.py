@@ -327,3 +327,160 @@ def test_model_cannot_invent_a_limit(monkeypatch, text, guess, kept):
     plan, usage = asyncio.run(intent.interpret(text))
     assert usage["provider"] != "rules-fallback"
     assert {k: getattr(plan, k) for k in kept} == kept
+
+
+SHOWN = [
+    {
+        "item_id": id,
+        "quantity": 1,
+        "max_total_inr": None,
+        "name": name,
+        "restaurant": venue,
+        "restaurant_id": venue,
+    }
+    for id, name, venue in [
+        ("A1", "Chilli Paneer (Regular)", "Cafe One"),
+        ("B1", "Rogan Josh (Special)", "Grill Two"),
+        ("A2", "Kung Pao Chicken (Combo)", "Cafe One"),
+    ]
+]
+
+
+@pytest.mark.parametrize(
+    "text,picked",
+    [
+        # Heard on a phone: "cart" arrives as "and the card".
+        ("can you please add the option one and the card", [0]),
+        ("option two", [1]),
+        ("add the third one as well", [2]),
+        ("pehla wala add kar do", [0]),
+        ("दूसरा वाला जोड़ो", [1]),
+        ("add option 1 and 3", [0, 2]),
+        ("add kung pao chicken", [2]),
+        ("rogan josh please", [1]),
+        ("option 3 to my cart", [2]),
+        ("not the first one", None),
+        ("is the second one spicy", None),
+        ("first add a pizza", None),
+        ("chilli paneer without onion", None),
+        ("suggest something else", None),
+        ("add one more", None),
+        ("I want rice for two", None),
+    ],
+)
+def test_shown_dishes_are_picked_by_position_or_name(text, picked):
+    found = dialogue.chosen(text, SHOWN)
+    assert (found and found[0]) == picked
+
+
+def test_quantity_of_a_shown_dish():
+    assert dialogue.chosen("add two of the second one", SHOWN) == ([1], 2)
+
+
+class Kitchen:
+    """A cart that enforces one restaurant, like the real service."""
+
+    def __init__(self, fail=()):
+        self.lines, self.calls, self.fail = [], [], fail
+
+    async def __call__(self, name, **kwargs):
+        from app.genie import ToolFailure
+
+        self.calls.append(name)
+        if name == "clear_cart":
+            self.lines = []
+        elif name == "add_to_cart":
+            if kwargs["item_id"] in self.fail:
+                raise ToolFailure("Closed.")
+            shown = next(o for o in SHOWN if o["item_id"] == kwargs["item_id"])
+            row = dish(
+                shown["item_id"],
+                name=shown["name"],
+                restaurant=shown["restaurant"],
+                restaurant_id=shown["restaurant_id"],
+            )
+            assert all(d["restaurant_id"] == row["restaurant_id"] for d in self.lines)
+            self.lines.append(row)
+        elif name == "get_menu":
+            assert kwargs["restaurant_id"] == "Cafe One"
+            return {
+                "dishes": [dish("A9", restaurant_id="Cafe One", restaurant="Cafe One")]
+            }
+        elif name != "view_cart":
+            raise AssertionError("Unexpected tool " + name)
+        return cart(*self.lines)
+
+
+def test_a_second_restaurant_needs_a_choice():
+    kitchen, state = Kitchen(), {"options": SHOWN}
+    say("add the first one", state, kitchen)
+    answer = say("add option 2", state, kitchen)
+    assert "Your cart is from Cafe One" in answer and "from Grill Two" in answer
+    assert [d["id"] for d in kitchen.lines] == ["A1"]
+    # "Yes" names neither side, so it must not empty the cart.
+    assert "Switch" in say("yes", state, kitchen)
+    assert [d["id"] for d in kitchen.lines] == ["A1"] and "switch" in state
+    say("cancel the earlier one and choose this", state, kitchen)
+    assert [d["id"] for d in kitchen.lines] == ["B1"] and "switch" not in state
+
+
+def test_keeping_the_order_offers_the_same_restaurant():
+    kitchen, state = Kitchen(), {"options": SHOWN}
+    say("add option 1", state, kitchen)
+    say("add option 2", state, kitchen)
+    answer = say("keep the earlier item and discard this new one", state, kitchen)
+    assert "Kept your order" in answer
+    assert [d["id"] for d in kitchen.lines] == ["A1"]
+    assert {c["restaurant_id"] for c in state["cards"]} == {"Cafe One"}
+
+
+def test_failed_switch_restores_the_old_cart():
+    from app.genie import ToolFailure
+
+    kitchen, state = Kitchen(fail={"B1"}), {"options": SHOWN}
+    say("add option 1", state, kitchen)
+    say("add option 2", state, kitchen)
+    with pytest.raises(ToolFailure):
+        say("switch", state, kitchen)
+    assert [d["id"] for d in kitchen.lines] == ["A1"]
+
+
+@pytest.mark.parametrize(
+    "text,reading",
+    [
+        ("switch restaurant", "switch"),
+        ("remove the earlier item and choose this one", "switch"),
+        ("don't switch", "keep"),
+        ("no", "keep"),
+        ("cancel the new one", "keep"),
+        ("keep the new one", "switch"),
+        ("purana rakho", "keep"),
+        ("yes", "ask"),
+        ("ok", "ask"),
+        ("show me dosa", None),
+    ],
+)
+def test_switch_replies(text, reading):
+    switch = {"from": "X Cafe", "to": {"restaurant": "Y Cafe"}}
+    assert dialogue.switch_reply(text, switch) == reading
+
+
+@pytest.mark.parametrize(
+    "text,idea",
+    [
+        ("can you suggest something for dinner", True),
+        ("i am hungry", True),
+        ("order something", False),
+    ],
+)
+def test_open_ended_requests(text, idea):
+    assert bool(dialogue.OPEN_ENDED.search(text)) == idea
+
+
+def test_invented_dish_is_dropped_from_a_spicy_request():
+    from app import intent
+
+    text = "hi actually I was craving for something spicy"
+    guess = intent.Intent(action="suggest", query="curry", spice=3)
+    intent.discard_guesses(guess, text, intent.parse(text))
+    assert guess.query == "" and guess.spice == 3
