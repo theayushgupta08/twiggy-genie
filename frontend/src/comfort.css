@@ -166,3 +166,113 @@ main.lab,
     padding-inline: 5px;
   }
 }
+/* Keep the native keyboard interaction and constrain long chat titles. */
+.chatTools select {
+  max-width: min(55%, 19rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.35;
+}
+@supports (appearance: base-select) {
+  .location select {
+    appearance: base-select;
+    padding-right: 4px;
+  }
+  .chatTools select {
+    appearance: auto;
+  }
+  .chatTools select::picker(select) {
+    appearance: auto;
+  }
+}
+.chatTools {
+  margin-bottom: 6px;
+}
+.moods {
+  width: fit-content;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+@media (min-width: 901px) and (max-height: 960px) {
+  .conversation:not(.engaged) .transcript {
+    margin-top: 96px;
+    padding-block: 6px;
+  }
+  .conversation:not(.engaged) .stage {
+    top: 60px;
+    width: 105px;
+  }
+  .welcome h1 {
+    font-size: clamp(32px, 4vw, 46px);
+    margin: 4px auto;
+  }
+  .welcome p {
+    margin: 6px auto;
+  }
+  .ideas {
+    margin: 14px auto 0;
+  }
+  .ideas img {
+    height: clamp(70px, 9vh, 90px);
+  }
+  .ideas span {
+    padding: 9px 12px;
+  }
+  .moods button {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 900px) {
+  .welcome .ideas {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 2px;
+    scrollbar-width: thin;
+    gap: 10px;
+  }
+  .welcome .ideas button {
+    flex: none;
+    width: 44%;
+    display: block;
+    scroll-snap-align: start;
+    min-width: 134px;
+  }
+  .welcome .ideas img {
+    width: 100%;
+    height: clamp(54px, 8vh, 78px);
+  }
+  .welcome .ideas span {
+    display: block;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .chatTools select {
+    font-size: 13px;
+  }
+  .welcome .moods button {
+    font-size: 12px;
+  }
+  .welcome .moods {
+    margin-block: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .trackPill {
+    top: 8px;
+    bottom: auto;
+    position: sticky;
+    display: flex;
+    margin: 8px auto;
+    transform: none;
+    left: auto;
+    max-width: 90vw;
+  }
+  .trackPill:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .trackPill + main {
+    padding-top: 6px;
+  }
+}

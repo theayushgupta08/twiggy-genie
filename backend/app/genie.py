@@ -52,7 +52,10 @@ async def connect(token):
     if os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1":
         from .main import app
 
-        transport = httpx.ASGITransport(app=app)
+        async def embedded(scope, receive, send):
+            await app({**scope, "twiggy.embedded": True}, receive, send)
+
+        transport = httpx.ASGITransport(app=embedded)
         url = "http://127.0.0.1:8000/mcp"
     async with httpx.AsyncClient(
         transport=transport,
@@ -476,7 +479,10 @@ async def chat(
                     await queue.put({"tool": event})
                     if result.isError:
                         raise ToolFailure(safe_failure(name, result.content[0].text))
-                    if name == "place_order":
+                    if (
+                        name == "place_order"
+                        and os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1"
+                    ):
                         background.add_task(
                             push.follow, user, result.structuredContent["order_id"]
                         )

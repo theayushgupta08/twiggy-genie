@@ -52,8 +52,12 @@ function App() {
       account();
       return;
     }
+    if (!invite && !chat) history.pushState(null, "", "/genie");
     setChat(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const calm =
+      matchMedia("(prefers-reduced-motion:reduce)").matches ||
+      document.documentElement.dataset.motion === "yes";
+    window.scrollTo({ top: 0, behavior: calm ? "instant" : "smooth" });
     requestAnimationFrame(() =>
       document
         .querySelector<HTMLInputElement>(".composer input")
@@ -108,15 +112,32 @@ function App() {
         setVenue(
           data?.dishes.find((d) => encodeURIComponent(d.restaurant_id) === id),
         );
+      } else if (path === "/genie") {
+        setChat(true);
       } else if (path === "/explore") {
         setChat(false);
         setVenue(undefined);
       }
     }
-    restore();
-    window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
+    function back() {
+      if (!invite && ["/", "/home"].includes(location.pathname)) setChat(true);
+      else restore();
+    }
+    if (location.pathname.startsWith("/restaurant/")) restore();
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
   }, [data]);
+  function explore() {
+    if (chat && !invite)
+      history.pushState(
+        null,
+        "",
+        venue
+          ? "/restaurant/" + encodeURIComponent(venue.restaurant_id)
+          : "/explore",
+      );
+    setChat(false);
+  }
   function choose(d?: Dish) {
     if (!invite)
       history.pushState(
@@ -286,7 +307,7 @@ function App() {
               <button aria-pressed={chat} onClick={summon}>
                 <Sparkles size={17} /> Ask Genie
               </button>
-              <button aria-pressed={!chat} onClick={() => setChat(false)}>
+              <button aria-pressed={!chat} onClick={explore}>
                 <Utensils size={16} /> Explore menu
               </button>
               <button
@@ -304,8 +325,8 @@ function App() {
                   if (vegetarian) {
                     choose();
                     setVeg(true);
-                  }
-                  setChat(false);
+                    setChat(false);
+                  } else explore();
                 }}
                 key={session}
                 cart={basket}

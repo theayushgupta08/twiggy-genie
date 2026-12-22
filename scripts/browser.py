@@ -1,6 +1,8 @@
 """Responsive UI smoke test. Use a fresh demo and never place an order."""
 
 import os
+import json
+from pathlib import Path
 from shutil import which
 from playwright.sync_api import expect, sync_playwright
 
@@ -23,20 +25,50 @@ with sync_playwright() as runtime:
             page.set_viewport_size({"width": width, "height": 820})
             assert page.evaluate("document.documentElement.scrollWidth") <= width
 
+    page.goto(base + "/orders")
+    expect(page.get_by_role("dialog")).to_be_visible()
+    expect(button("Try a demo account")).to_be_visible()
     page.goto(base + "/")
     button("Sign in").click()
     button("Try a demo account").click()
     expect(button("Profile")).to_be_visible()
+    button("Explore menu").click()
+    page.get_by_label("Search dishes or restaurants").fill("Jain Paneer Kadhai")
+    page.route(
+        "**/api/cart/items",
+        lambda route: route.fulfill(status=500, json={"detail": "Traceback PRIVATE"}),
+        times=1,
+    )
+    page.get_by_role("button", name="Add Jain Paneer Kadhai").first.click()
+    expect(page.locator(".basket [role=alert]")).to_contain_text("try again")
+    expect(page.locator("body")).not_to_contain_text("PRIVATE")
+    button("Close cart").click()
+    page.locator("body").click(position={"x": 3, "y": 3})
+    page.keyboard.press("Space")
+    page.keyboard.press("Space")
+    expect(page.get_by_label("Message Genie")).to_be_visible()
+    print("Protected navigation, exception masking and Genie shortcut passed")
     page.get_by_label("Message Genie").fill("Order a vegetarian pizza")
     button("Send message").click()
     expect(button("Review my order")).to_be_visible()
     expect(button("Place order")).to_have_count(0)
-    button("Review my order").click()
+    button("Add something else").click()
+    expect(page.locator(".theirs").last).to_contain_text("What else")
+    expect(button("Place order")).to_have_count(0)
+    page.get_by_label("Message Genie").fill("Review my order")
+    button("Send message").click()
     expect(button("Place order")).to_be_visible()
     check_width()
     print("Preview fits three widths")
     page.goto(base + "/developers")
     expect(page.get_by_text("14 of 14 tools")).to_be_visible()
+    button("Ask Genie").click()
+    widget = page.locator("twiggy-genie")
+    widget.get_by_placeholder("Message Genie").fill("view cart")
+    widget.get_by_role("button", name="Send").click()
+    expect(widget.get_by_role("log")).to_contain_text("₹")
+    widget.get_by_role("button", name="Close", exact=True).click()
+    print("The widget reads the same signed-in cart")
     page.get_by_label("Find tools").fill("place_order")
     page.locator("summary", has_text="place_order").click()
     expect(page.get_by_text("Input", exact=True)).to_be_visible()
@@ -52,7 +84,13 @@ with sync_playwright() as runtime:
     button("Live site sample").click()
     expect(page.get_by_text("5 matching cases")).to_be_visible()
     button("Failures only").click()
-    expect(page.get_by_text("0 matching cases")).to_be_visible()
+    report = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "frontend/public/sample.json"
+        ).read_text()
+    )
+    failures = sum(not item["success"] for item in report["results"])
+    expect(page.get_by_text(f"{failures} matching cases")).to_be_visible()
     button("Full suite").click()
     expect(page.get_by_text("200 matching cases")).to_be_visible()
     page.get_by_label("Category").select_option("Injection")

@@ -8,4 +8,7 @@ Use fictional details only. This public assessment simulates checkout. The synth
 - Public evaluator registration is intentional. Per-worker limits slow bursts but do not coordinate across serverless instances. Keep provider billing disabled and monitor usage. Review retention with the dry-run command in DEPLOYMENT.md.
 - The optional language model receives user messages. Speech recognition may use browser vendor services. Saved favourites and ratings remain on the device and may be visible to other users of that browser.
 
+- Push permissions belong to a browser origin. Subscription credentials and generated VAPID private keys must stay in the private database. Never expose conversation state via PostgREST. Only generic status messages appear on the lock screen. Disable alerts before leaving a shared browser.
+- The widget runs with the privileges of its host page. Review and pin its source. Keep upstream credentials on the server and reset the widget on account changes. Treat all DOM events as untrusted.
+
 For a suspected vulnerability, use GitHub private vulnerability reporting if enabled or contact the repository owner privately. Provide a minimal reproduction with synthetic data, UTC time and request ID. Do not test against another person's account.
