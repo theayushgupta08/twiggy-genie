@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic, Volume2, Square } from "lucide-react";
+import { AudioLines, ArrowUp, Mic, Volume2, Square } from "lucide-react";
 import { overlapsReply } from "./echo";
 import { command } from "./commands";
 
@@ -11,6 +11,9 @@ type SpeechWindow = {
 const speech = window as SpeechWindow;
 const Recognizer = speech.SpeechRecognition || speech.webkitSpeechRecognition;
 type Props = {
+  text: string;
+  language?: "en" | "hi" | "mixed";
+  submit: () => void;
   active: boolean;
   busy: boolean;
   reply: string;
@@ -26,7 +29,11 @@ function animate(mode: string) {
   window.dispatchEvent(new CustomEvent("genie:voice", { detail: mode }));
 }
 export function Voice(props: Props) {
-  const [lang, language] = useState("en-IN");
+  const lang =
+    props.language === "hi" ||
+    (!props.language && navigator.language.startsWith("hi"))
+      ? "hi-IN"
+      : "en-IN";
   const [auto, setAuto] = useState(false);
   const [mode, setMode] = useState("");
   const [notice, show] = useState("");
@@ -244,17 +251,6 @@ export function Voice(props: Props) {
           Done speaking
         </button>
       )}
-      {Recognizer && (
-        <select
-          disabled={!!mode || auto}
-          aria-label="Voice language"
-          value={lang}
-          onChange={(e) => language(e.target.value)}
-        >
-          <option value="en-IN">English</option>
-          <option value="hi-IN">हिन्दी</option>
-        </select>
-      )}
       {auto && mode === "speak" && (
         <button className="voiceDone" onClick={cutIn}>
           <Mic size={15} />
@@ -267,26 +263,6 @@ export function Voice(props: Props) {
         </button>
       ) : (
         <>
-          {Recognizer && (
-            <>
-              <button disabled={props.busy} onClick={listen}>
-                <Mic size={16} />
-                Speak
-              </button>
-              {window.speechSynthesis && (
-                <button
-                  disabled={props.busy}
-                  onClick={() => {
-                    enabled.current = true;
-                    setAuto(true);
-                    listen();
-                  }}
-                >
-                  Hands-free
-                </button>
-              )}
-            </>
-          )}
           {props.reply && window.speechSynthesis && (
             <button disabled={props.busy} onClick={() => say(props.reply)}>
               <Volume2 size={16} />
@@ -307,7 +283,7 @@ export function Voice(props: Props) {
                 ? "Voice on"
                 : "")}
       </span>
-      {Recognizer && !caption && mode !== "speak" && (
+      {Recognizer && !caption && mode === "listen" && (
         <span className="hint">
           Say “{hint}”
           {mode === "listen" && (
@@ -319,6 +295,65 @@ export function Voice(props: Props) {
           )}
         </span>
       )}
+      <form
+        className="composer"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (props.text.trim()) props.submit();
+        }}
+      >
+        <input
+          value={props.text}
+          maxLength={1000}
+          aria-label="Message Genie"
+          placeholder="Ask Genie for a dish…"
+          onChange={(e) => {
+            if (mode || auto) stop();
+            show("");
+            props.draft(e.target.value);
+          }}
+        />
+        {Recognizer && !mode && !auto && (
+          <button
+            type="button"
+            title="Speak"
+            aria-label="Speak"
+            disabled={props.busy}
+            onClick={listen}
+          >
+            <Mic size={20} />
+          </button>
+        )}
+        {props.text.trim() ? (
+          <button
+            type="submit"
+            disabled={props.busy}
+            aria-label="Send message"
+            title="Send message"
+          >
+            <ArrowUp size={22} />
+          </button>
+        ) : (
+          Recognizer &&
+          window.speechSynthesis &&
+          !mode &&
+          !auto && (
+            <button
+              type="button"
+              title="Hands-free"
+              aria-label="Hands-free"
+              disabled={props.busy}
+              onClick={() => {
+                enabled.current = true;
+                setAuto(true);
+                listen();
+              }}
+            >
+              <AudioLines size={21} />
+            </button>
+          )
+        )}
+      </form>
     </div>
   );
 }

@@ -250,6 +250,7 @@ async def decide(text, state, call, usage, prefs=None):
         "quick bite",
         "bring the heat",
     }
+    category = None
     if surprise:
         plan = intent.Intent(
             action="suggest",
@@ -267,6 +268,30 @@ async def decide(text, state, call, usage, prefs=None):
     else:
         plan, metrics = await intent.interpret(text)
         usage.update(metrics)
+        if plan.action in {"ask", "suggest", "add"}:
+            if re.search(r"\bsmoothies?\b|स्मूदी", phrase):
+                category = "smoothie"
+            elif re.search(r"\b(desserts?|mithai)\b|मिठाई|डेज़र्ट|डेजर्ट", phrase):
+                category = "dessert"
+            if category:
+                plan.action = "suggest"
+                plan.query = category
+                if plan.cuisine.casefold().rstrip("s") == category:
+                    plan.cuisine = ""
+            elif re.search(
+                r"\b(anything|whatever|kuch bhi|show me something|available on (?:your |the )?menu)\b|कुछ भी|कुछ .*दिखाओ",
+                phrase,
+            ):
+                plan.action = "suggest"
+                if not plan.terms and plan.query.casefold() in {
+                    "menu",
+                    "available",
+                    "whatever",
+                    "anything",
+                    "any",
+                    "something",
+                }:
+                    plan.query = ""
     if phrase in {"how much", "total", "what's my total", "what is my total"}:
         plan.action = "cart"
     if (
@@ -357,18 +382,33 @@ async def decide(text, state, call, usage, prefs=None):
         min_spice=plan.spice,
         max_eta=plan.eta,
     )
-    if plan.action == "swap" or lines or plan.action == "usual":
-        rid = (
-            lines[0]["dish"]["restaurant_id"]
-            if lines
-            else saved[0]["dish"]["restaurant_id"]
+
+    async def find_dishes():
+        if plan.action == "swap" or lines or plan.action == "usual":
+            rid = (
+                lines[0]["dish"]["restaurant_id"]
+                if lines
+                else saved[0]["dish"]["restaurant_id"]
+            )
+            return (await call("get_menu", restaurant_id=rid, **args))["dishes"]
+        else:
+            matches = await call(
+                "search_restaurants", **args, limit=20, max_price=plan.budget
+            )
+            return [d for r in matches["restaurants"] for d in r["dishes"]]
+
+    dishes = await find_dishes()
+    intro = ""
+    if category and not dishes:
+        # Retry only the missing category. Retain the restaurant, other terms
+        # and all dietary, allergy, price, spice and delivery limits.
+        args["q"] = plan.query = ""
+        dishes = await find_dishes()
+        intro = (
+            "I couldn't find a smoothie that fits. Here are other options. "
+            if category == "smoothie"
+            else "I couldn't find a dessert that fits. Here are other options. "
         )
-        dishes = (await call("get_menu", restaurant_id=rid, **args))["dishes"]
-    else:
-        matches = await call(
-            "search_restaurants", **args, limit=20, max_price=plan.budget
-        )
-        dishes = [d for r in matches["restaurants"] for d in r["dishes"]]
     if plan.action == "swap":
         dishes = [
             d
@@ -391,7 +431,12 @@ async def decide(text, state, call, usage, prefs=None):
         d
         for d in dishes
         if total + plan.quantity * d["price_inr"] <= cap
-        or (not plan.budget and not cart["max_total_inr"] and plan.query)
+        or (
+            not plan.budget
+            and not cart["max_total_inr"]
+            and plan.query
+            and not category
+        )
     ]
     if not dishes:
         if lines and plan.action == "add":
@@ -437,7 +482,10 @@ async def decide(text, state, call, usage, prefs=None):
             }
             for idx, x in enumerate(choices)
         ]
-        return f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Choose a dish or say “add it” for the first option."
+        return (
+            intro
+            + f"{d['name']} at {d['restaurant']} · ₹{d['price_inr']} · {d['eta_minutes']} min. Choose a dish or say “add it” for the first option."
+        )
     params = dict(item_id=d["id"], quantity=plan.quantity, max_total_inr=plan.budget)
     if plan.action == "swap":
         changed = await call("swap_cart_item", replace_id=old["id"], **params)
@@ -499,6 +547,7 @@ async def chat(
         state["language"] = lang
         answer = language.localize(answer, lang)
         turn = {
+            "language": lang,
             "cards": state.pop("cards", []),
             "message": body.message,
             "answer": answer,
