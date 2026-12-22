@@ -144,7 +144,7 @@ article {
   overflow: hidden;
   background: var(--panel);
   border-radius: var(--r);
-  box-shadow: 0 5px 16px #17291b0a;
+  box-shadow: 0 5px 16px #2b12200a;
   border: 1px solid var(--line);
 }
 .photo {
@@ -168,7 +168,7 @@ img {
   font-weight: 800;
 }
 .green {
-  color: #187a35;
+  color: var(--veg);
 }
 .brown {
   color: #a33611;
@@ -248,7 +248,7 @@ dialog {
   color: inherit;
 }
 dialog::backdrop {
-  background: #0c1a0f99;
+  background: #1f0a1599;
 }
 dialog h2 {
   font-size: 26px;

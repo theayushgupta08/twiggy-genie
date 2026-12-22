@@ -1,8 +1,8 @@
 # Release notes
 
-## A fresh green look
+## A mango and beetroot look
 
-The site has a new design: lettuce and basil greens, round plates of food, softer shapes and rounded Baloo 2 headings. The home page now starts with food and offers cuisines the menu has. On phones, every signed-in page has one header row and a tab bar with icons, and the filters scroll sideways. Dashboard is marked as the current page when you are on it. Light and dark themes both changed.
+The site has a new design: mango yellow and beetroot pink in place of green, round plates of food, softer shapes and rounded Baloo 2 headings. The home page now starts with food and offers cuisines the menu has; choosing one asks Genie straight away. On phones, every signed-in page has one header row and a tab bar with icons, and the filters scroll sideways. Dashboard is marked as the current page when you are on it. Light and dark themes both changed.
 
 ## A second model provider
 

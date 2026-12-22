@@ -96,16 +96,16 @@ main.lab,
   flex-wrap: wrap;
 }
 :root[data-contrast="yes"] {
-  --ink: #04140c;
-  --muted: #28392a;
-  --accent: #0c4a1e;
-  --line: #5b7359;
+  --ink: #1a0812;
+  --muted: #40252f;
+  --accent: #74103a;
+  --line: #80606f;
 }
 :root[data-contrast="yes"][data-theme="dark"] {
   --ink: white;
-  --muted: #f3f8ec;
-  --accent: #ffd85c;
-  --line: #a9cda0;
+  --muted: #fff4f8;
+  --accent: #ffd76e;
+  --line: #d9b3c5;
 }
 :focus-visible {
   outline: 3px solid var(--accent);

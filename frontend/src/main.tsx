@@ -569,9 +569,12 @@ function App() {
               ) : (
                 <>
                   <p role="status">
-                    {dishes.length} dishes ·{" "}
-                    {new Set(dishes.map((d) => d.restaurant_id)).size}{" "}
-                    restaurants · ETAs to the city centre
+                    {dishes.length} {dishes.length === 1 ? "dish" : "dishes"} ·{" "}
+                    {venue
+                      ? venue.restaurant
+                      : new Set(dishes.map((d) => d.restaurant_id)).size +
+                        " restaurants"}{" "}
+                    · ETAs to the city centre
                   </p>
                   <section aria-label="Menu">
                     {dishes.slice(0, limit).map((d) => (

@@ -8,7 +8,7 @@ Order a demo meal through a web conversation or any MCP client that supports Str
 
 [Reviewer walkthrough](docs/WALKTHROUGH.md) · [Mobile view](docs/mobile.png)
 
-![The Twiggy Genie landing page: plates of food on a green background, with cuisines to choose from](docs/landing.png)
+![The Twiggy Genie landing page: plates of food on a mango background, with cuisines to choose from](docs/landing.png)
 
 ![A vegetarian meal preview in Genie with a cart and explicit confirmation](docs/chat.png)
 

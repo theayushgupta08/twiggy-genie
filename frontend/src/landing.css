@@ -1,14 +1,14 @@
-/* Public page: a lettuce-green table with plates of food on it. */
+/* Public page: a mango-yellow table with plates of food on it. */
 body:has(.landing) main {
   width: 100%;
   padding-top: 0;
 }
 body:has(.landing) header {
   border: 0;
-  background: var(--lettuce);
+  background: var(--mango);
 }
 body:has(.landing) header :is(.wordmark, .wordmark b) {
-  color: var(--on-lettuce);
+  color: var(--on-mango);
 }
 .landing {
   overflow-x: clip;
@@ -20,7 +20,7 @@ body:has(.landing) header :is(.wordmark, .wordmark b) {
   aspect-ratio: 1;
   height: auto;
   border: clamp(5px, 0.8vw, 11px) solid #fff;
-  box-shadow: 0 10px 26px #1a3a1433;
+  box-shadow: 0 10px 26px #4a103033;
 }
 .hero {
   display: grid;
@@ -29,8 +29,8 @@ body:has(.landing) header :is(.wordmark, .wordmark b) {
   gap: clamp(20px, 4vw, 64px);
   padding: clamp(20px, 3vw, 44px) max(4%, calc((100% - 1150px) / 2))
     clamp(48px, 6vw, 84px);
-  background: var(--lettuce);
-  color: var(--on-lettuce);
+  background: var(--mango);
+  color: var(--on-mango);
   border-radius: 0 0 clamp(28px, 5vw, 64px) clamp(28px, 5vw, 64px);
 }
 .hero h1 {
@@ -56,16 +56,16 @@ body:has(.landing) header :is(.wordmark, .wordmark b) {
   min-height: 54px;
   padding: 0 28px;
   font-size: 17px;
-  border: 2px solid var(--on-lettuce);
+  border: 2px solid var(--on-mango);
   background: transparent;
-  color: var(--on-lettuce);
+  color: var(--on-mango);
 }
 .heroActions button:first-child {
-  background: var(--on-lettuce);
-  color: var(--lettuce);
+  background: var(--on-mango);
+  color: var(--mango);
 }
 .hero :focus-visible {
-  outline-color: var(--on-lettuce);
+  outline-color: var(--on-mango);
 }
 .table {
   position: relative;
@@ -128,7 +128,7 @@ body:has(.landing) header :is(.wordmark, .wordmark b) {
 .cravings .plate {
   width: 100%;
   border-width: 6px;
-  box-shadow: 0 5px 16px #1a3a1426;
+  box-shadow: 0 5px 16px #4a103026;
   transition: transform 0.3s;
 }
 .cravings button:hover .plate {
@@ -189,7 +189,7 @@ button.request {
   margin: clamp(48px, 6vw, 84px) auto 0;
   padding: clamp(28px, 4.5vw, 60px) clamp(20px, 3.5vw, 44px);
   border-radius: 32px;
-  background: #14532d;
+  background: #541437;
   color: #fff;
 }
 .promises dl {
@@ -199,7 +199,7 @@ button.request {
   margin: 0;
 }
 .promises dt {
-  color: #d3ee9b;
+  color: #ffd36b;
   font-size: 20px;
   font-weight: 700;
 }

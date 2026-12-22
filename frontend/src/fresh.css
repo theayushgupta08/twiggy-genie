@@ -1,4 +1,4 @@
-/* Fresh kitchen theme: lettuce and basil greens, round plates, rounded type. */
+/* Mango and beetroot theme: warm yellow, deep pink, round plates, rounded type. */
 h1,
 h2,
 h3,
@@ -20,15 +20,15 @@ small {
   margin: 6px 0 14px;
   padding: 5px 13px 4px;
   border-radius: 20px;
-  background: var(--lettuce);
-  color: var(--on-lettuce);
+  background: var(--mango);
+  color: var(--on-mango);
   font-size: 15px;
   font-weight: 700;
 }
 /* Signed-in workspace */
 .dashHome {
-  background: var(--lettuce);
-  color: var(--on-lettuce);
+  background: var(--mango);
+  color: var(--on-mango);
   border: 0;
 }
 .dashHome :is(h1, p, small) {
@@ -67,9 +67,6 @@ small {
 .basket > .primary {
   background: transparent;
   color: var(--ink);
-}
-[data-theme="dark"] .photo .green {
-  color: #7fd6a5;
 }
 [data-theme="dark"] .photo .brown {
   color: #ffb199;
@@ -403,8 +400,8 @@ header .ordersButton {
   border-color: transparent;
 }
 .guest .account {
-  background: var(--on-lettuce);
-  color: var(--lettuce);
+  background: var(--on-mango);
+  color: var(--mango);
 }
 .modes button,
 .modes .dashboardLink {
@@ -442,7 +439,7 @@ section[aria-label="Menu"] article {
   transition: box-shadow 0.2s;
 }
 section[aria-label="Menu"] article:hover {
-  box-shadow: 0 12px 30px #1a3a1424;
+  box-shadow: 0 12px 30px #4a103024;
 }
 .photo {
   overflow: hidden;
@@ -489,8 +486,8 @@ footer,
   color: var(--accent);
 }
 .transcript .mine {
-  background: var(--lettuce);
-  color: var(--on-lettuce);
+  background: var(--mango);
+  color: var(--on-mango);
 }
 .dashHome {
   padding: clamp(18px, 3vw, 34px);
@@ -575,8 +572,8 @@ dialog {
   .filterBar {
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin-inline: -4.4vw;
-    padding-inline: 4.4vw;
+    margin-inline: -4vw;
+    padding-inline: 4vw;
     scrollbar-width: none;
   }
   .filterBar :is(button, select) {
@@ -634,4 +631,36 @@ dialog.detail {
   width: 40px;
   height: 40px;
   padding: 0;
+}
+.identity fieldset > div:not([hidden]) {
+  display: grid;
+  gap: 14px;
+}
+:root[data-reading="yes"] body header .account {
+  gap: 6px;
+}
+.search input:focus-visible {
+  outline: 0;
+}
+.search:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 360px) {
+  body header:not(.guest) nav {
+    gap: 3px;
+  }
+  body header:not(.guest) .location select {
+    max-width: 104px;
+    padding-inline: 2px;
+  }
+  main:not(.geniePage) .modes {
+    grid-template-columns: repeat(3, 1fr) 40px;
+    gap: 2px;
+    padding-inline: 6px;
+  }
+  main:not(.geniePage) .modes :is(button, .dashboardLink) {
+    font-size: 12px;
+    white-space: nowrap;
+  }
 }

@@ -54,7 +54,7 @@
     padding: 6px;
     color: var(--ink);
     background: var(--panel);
-    box-shadow: 0 12px 36px #17291b26;
+    box-shadow: 0 12px 36px #2b122026;
     margin-block: 5px;
     max-height: min(50vh, 380px);
     min-width: 160px;

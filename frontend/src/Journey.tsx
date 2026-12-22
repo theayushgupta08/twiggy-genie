@@ -33,7 +33,7 @@ function Scene({ index }: { index: number }) {
       viewBox="0 0 220 122"
       aria-hidden="true"
       fill="none"
-      stroke="#17291b"
+      stroke="#2b1220"
       strokeWidth="3.4"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -43,7 +43,7 @@ function Scene({ index }: { index: number }) {
         cy="109"
         rx="70"
         ry="5"
-        fill="#8fb59d"
+        fill="#d9a3b8"
         opacity=".29"
         stroke="none"
       />
@@ -77,24 +77,24 @@ function Scene({ index }: { index: number }) {
             strokeWidth="10"
           />
           <g className="seal">
-            <circle cx="144" cy="79" r="24" fill="#187a35" />
+            <circle cx="144" cy="79" r="24" fill="#a01b54" />
             <path d="m133 78 8 9 15-17" stroke="white" strokeWidth="5" />
           </g>
         </>
       )}
       {index === 2 && (
         <>
-          <g className="mist" stroke="#187a35">
+          <g className="mist" stroke="#a01b54">
             <path d="M82 46q9-9 0-16t0-17M105 41q10-7 0-16t0-15M127 45q8-8 0-15t0-14" />
           </g>
-          <path d="M57 103h103M66 90h80v13H66Z" fill="#2c6335" />
+          <path d="M57 103h103M66 90h80v13H66Z" fill="#7a2450" />
           <g className="toss">
             <path d="M57 64q4 26 22 26h48q16-1 22-26Z" fill="#f5b700" />
-            <path d="m149 67 39-18q7-2 3-9t-10-3l-33 22" fill="#17291b" />
+            <path d="m149 67 39-18q7-2 3-9t-10-3l-33 22" fill="#2b1220" />
             <path d="M56 63h94" strokeWidth="6" />
           </g>
           <g className="foodFlip">
-            <path d="M70 53q3-14 15-5l-4 10Z" fill="#4c9f6e" />
+            <path d="M70 53q3-14 15-5l-4 10Z" fill="#c2437b" />
             <circle cx="100" cy="50" r="7" fill="#e4572e" />
             <path d="m120 46 9 6-10 8-6-5Z" fill="#e4572e" />
           </g>
@@ -114,25 +114,25 @@ function Scene({ index }: { index: number }) {
             </g>
             <path
               d="M50 83q0-28 32-26l25 21h21l12-32h10l11 24q-16 0-20 17H59Z"
-              fill="#187a35"
+              fill="#a01b54"
             />
             <rect x="49" y="30" width="37" height="29" rx="6" fill="#f5b700" />
             <path
               d="M94 61q-3-23 12-28t21 14l16-2m-36 14 12 2 3 13"
-              fill="#5fb79a"
+              fill="#e58aae"
               strokeWidth="7"
             />
             <circle cx="117" cy="23" r="14" fill="#ffddb1" />
             <path d="M101 24q-1-16 15-17t18 15Z" fill="#f5b700" />
-            <circle cx="124" cy="29" r="1" fill="#17291b" />
+            <circle cx="124" cy="29" r="1" fill="#2b1220" />
           </g>
         </>
       )}
       {index === 4 && (
         <>
           <path d="M65 54v51h90V54l-45-38Z" fill="#fdf3c9" />
-          <path d="m54 61 56-47 56 47" stroke="#187a35" strokeWidth="10" />
-          <path d="M94 104V59h32v45" fill="#2c6335" />
+          <path d="m54 61 56-47 56 47" stroke="#a01b54" strokeWidth="10" />
+          <path d="M94 104V59h32v45" fill="#7a2450" />
           <path d="M136 75h33l4 30h-40Z" fill="#f5b700" />
           <path d="M145 77q0-18 14 0" />
           {Array.from({ length: 16 }, (_, i) => (
@@ -140,7 +140,7 @@ function Scene({ index }: { index: number }) {
               className="confetti"
               key={i}
               style={{ animationDelay: i * 0.09 + "s" }}
-              stroke={["#e4572e", "#329d74", "#f5b700"][i % 3]}
+              stroke={["#e4572e", "#c2437b", "#f5b700"][i % 3]}
               d={`M${i * 13 + 8} ${(i * 17) % 37}l4 6`}
             />
           ))}
