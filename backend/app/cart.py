@@ -134,13 +134,18 @@ def locked_cart(
         else:
             amounts[item_id] = quantity
     if action in ("add", "set", "review"):
-        # Hold shared locks on availability and prices through the write.
-        conn.execute(
+        # Hold shared locks on availability and prices through the write. Lock
+        # restaurants first, as the catalogue importer does, to avoid a deadlock.
+        venues = sa.select(db.items.c.restaurant_id).where(db.items.c.id.in_(amounts))
+        for query in (
+            sa.select(db.restaurants.c.id)
+            .where(db.restaurants.c.id.in_(venues))
+            .order_by(db.restaurants.c.id),
             sa.select(db.items.c.id)
-            .join(db.restaurants)
             .where(db.items.c.id.in_(amounts))
-            .with_for_update(read=True)
-        ).all()
+            .order_by(db.items.c.id),
+        ):
+            conn.execute(query.with_for_update(read=True)).all()
     dishes = menu_rows(conn, Filters(), item_ids=list(amounts)) if amounts else []
     if len(dishes) != len(amounts):
         raise HTTPException(404, "Unknown menu item.")
