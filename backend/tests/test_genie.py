@@ -401,3 +401,16 @@ def test_malformed_groq_output_falls_back(two_models, monkeypatch, content):
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     plan, usage = asyncio.run(intent.interpret("Order pizza"))
     assert usage["provider"] == "rules-fallback" and plan.action == "add"
+
+
+def test_slow_first_model_hands_over(two_models, monkeypatch):
+    from app import intent
+
+    async def hang(*args):
+        await asyncio.sleep(30)
+
+    monkeypatch.setattr(intent, "PATIENCE", 0.05)
+    monkeypatch.setattr(intent, "extract", hang)
+    _, usage = asyncio.run(intent.interpret("Order pizza"))
+    assert usage["provider"] == "groq/gpt-oss-20b"
+    assert usage["fallback"] == "Gemini: provider timeout"

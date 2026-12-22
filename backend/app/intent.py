@@ -529,6 +529,8 @@ def discard_guesses(data: Intent, message: str, local: Intent):
 
 
 INSTRUCTIONS = "Leave query and cuisine empty unless a specific dish or cuisine is named. Do not guess a cuisine. Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
+# Seconds to wait for a model when another one is ready to answer.
+PATIENCE = 8
 ACTIONS = ["ask", "suggest", "add"]
 FIELDS = {
     "query": "string",
@@ -708,7 +710,7 @@ def failure(exc) -> str:
         reason = "provider connection failed"
     elif isinstance(exc, httpx.InvalidURL):
         reason = "invalid provider configuration"
-    elif isinstance(exc, httpx.TimeoutException):
+    elif isinstance(exc, (httpx.TimeoutException, TimeoutError)):
         reason = "provider timeout"
     elif isinstance(exc, httpx.HTTPError):
         reason = "provider transport error"
@@ -742,9 +744,11 @@ async def interpret(message):
     }:
         return local, {"provider": "rules", "tokens": 0}
     problems = []
-    for name, ask, key in models:
+    for position, (name, ask, key) in enumerate(models, 1):
         try:
-            data, provider, tokens = await ask(message, key)
+            # A slow first model must not use up the second one's time.
+            async with asyncio.timeout(PATIENCE if position < len(models) else None):
+                data, provider, tokens = await ask(message, key)
             usage = {"provider": provider, "tokens": tokens}
             if problems:
                 usage["fallback"] = "; ".join(problems)
@@ -757,6 +761,7 @@ async def interpret(message):
             ValueError,
             TypeError,
             AttributeError,
+            TimeoutError,
         ) as exc:
             reason = failure(exc)
             problems.append(f"{name}: {reason}" if len(models) > 1 else reason)
