@@ -1,3 +1,4 @@
+import { Install } from "./Alerts";
 import { Landing } from "./Landing";
 import { Developers } from "./Developers";
 import { Evaluations } from "./Lab";
@@ -230,6 +231,7 @@ function App() {
       </header>
       {orders.panel}
       {orders.pill}
+      {orders.toast}
       {basket.panel}
       <main>
         {!signed ? (
@@ -504,6 +506,7 @@ function App() {
           </>
         )}
         <div className="proof">
+          <Install />
           <a href="/developers">Connect MCP</a>
           <a href="/evaluations">Evaluation results</a>
         </div>

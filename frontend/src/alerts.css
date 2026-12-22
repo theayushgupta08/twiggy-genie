@@ -1,0 +1,31 @@
+.alerts {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.alerts button,
+.install button {
+  font-size: 13px;
+  padding: 8px 14px;
+  min-height: 40px;
+  width: auto;
+  border-radius: 30px;
+  gap: 8px;
+}
+.install p {
+  max-width: 35ch;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.update {
+  position: fixed;
+  right: 16px;
+  top: 20px;
+  z-index: 8;
+  max-width: 92%;
+  height: auto;
+  padding: 16px;
+  gap: 8px;
+  box-shadow: 0 5px 24px #4820242b;
+  animation: enterDialog 0.35s;
+  border-radius: 16px;
+}

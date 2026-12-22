@@ -181,7 +181,7 @@ TOOLS = {
         "Cancel your order on request before preparation starts.",
         Reference,
         orders.Order,
-        lambda u, p: orders.cancel(u, p.order_id),
+        lambda u, p: orders.read_order(u, p.order_id, True),
     ),
 }
 
