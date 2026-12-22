@@ -25,15 +25,26 @@ def test_embedded_streamable_http(monkeypatch):
         if line.startswith("data: ")
     ]
     turn = events[-1]["turn"]
-    assert turn["pending"]
+    assert turn["shopping"] and not turn["pending"]
     assert turn["usage"]["provider"] == "rules"
     assert [event["tool"]["name"] for event in events if "tool" in event] == [
         "view_cart",
         "search_restaurants",
         "add_to_cart",
-        "preview_order",
     ]
     assert "".join(e.get("delta", "") for e in events) == turn["answer"]
+    review = client.post(
+        "/api/chat",
+        json={"message": "review my order", "conversation_id": events[0]["id"]},
+        headers=headers,
+    )
+    reviewed = [
+        json.loads(line[6:])
+        for line in review.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    assert reviewed[-1]["turn"]["pending"]
+    assert [e["tool"]["name"] for e in reviewed if "tool" in e] == ["preview_order"]
     assert client.get("/api/orders", headers=headers).json()["orders"] == []
 
 
