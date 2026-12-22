@@ -6,12 +6,12 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import BackgroundTasks, APIRouter, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db
+from . import db, push
 from .cart import Cart, locked_cart
 from .identity import User, browser
 from .review import consume
@@ -47,6 +47,12 @@ def stage(seconds: float) -> Status:
 
 
 @router.post("", dependencies=browser)
+def submit(user: User, body: Placement, background: BackgroundTasks) -> Order:
+    order = place(user, body)
+    background.add_task(push.follow, user, order.order_id)
+    return order
+
+
 def place(user: User, body: Placement) -> Order:
     with db.engine().begin() as conn:
         cart = consume(conn, user.id, body.confirmation_id)
@@ -108,8 +114,10 @@ def track(user: User, order_id: UUID) -> Order:
 
 
 @router.post("/{order_id}/cancel", dependencies=browser)
-def cancel(user: User, order_id: UUID) -> Order:
-    return read_order(user, order_id, True)
+def cancel(user: User, order_id: UUID, background: BackgroundTasks) -> Order:
+    result = read_order(user, order_id, True)
+    background.add_task(push.follow, user, order_id, True)
+    return result
 
 
 class History(BaseModel):

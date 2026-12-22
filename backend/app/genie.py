@@ -11,14 +11,14 @@ from uuid import UUID, uuid4
 
 import httpx
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import BackgroundTasks, APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db, identity, intent, safety, language, preferences
+from . import push, db, identity, intent, safety, language, preferences
 
 router = APIRouter(prefix="/api/chat")
 table = db.chats
@@ -426,7 +426,9 @@ async def decide(text, state, call, usage, prefs=None):
 
 
 @router.post("", dependencies=identity.browser)
-async def chat(body: Message, user: identity.User, request: Request):
+async def chat(
+    body: Message, user: identity.User, request: Request, background: BackgroundTasks
+):
     token = request.headers.get("authorization", "").partition(" ")[
         2
     ] or request.cookies.get(identity.COOKIE)
@@ -455,6 +457,10 @@ async def chat(body: Message, user: identity.User, request: Request):
                     await queue.put({"tool": event})
                     if result.isError:
                         raise ToolFailure(safe_failure(name, result.content[0].text))
+                    if name == "place_order":
+                        background.add_task(
+                            push.follow, user, result.structuredContent["order_id"]
+                        )
                     return result.structuredContent
 
                 try:
@@ -496,6 +502,7 @@ async def chat(body: Message, user: identity.User, request: Request):
 
     return StreamingResponse(
         stream(),
+        background=background,
         media_type="text/event-stream",
         headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
     )

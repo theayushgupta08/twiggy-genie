@@ -12,6 +12,7 @@ from . import (
     mcp_server,
     orders,
     preferences,
+    push,
     review,
 )
 from .hosting import RewriteQuery
@@ -22,6 +23,7 @@ app.add_middleware(RewriteQuery)
 app.add_middleware(Diagnostics)
 app.include_router(identity.router)
 app.include_router(account.router)
+app.include_router(push.router)
 
 
 app.include_router(catalogue.router)

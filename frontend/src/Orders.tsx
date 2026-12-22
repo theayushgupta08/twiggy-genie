@@ -1,3 +1,4 @@
+import { useAlerts } from "./Alerts";
 import { explain } from "./feedback";
 import { useEffect, useState, useRef } from "react";
 import { Journey, labels } from "./Journey";
@@ -89,6 +90,16 @@ export function useOrders(
     setActive(true);
     ref.current?.showModal();
   }
+  const alerts = useAlerts(signed, session, active, rows, open);
+  const deepLink = new URLSearchParams(location.search).get("order");
+  useEffect(() => {
+    if (active && deepLink && rows.length)
+      ref.current
+        ?.querySelectorAll(".receipt")
+        [rows.findIndex((o) => o.order_id === deepLink)]?.scrollIntoView({
+          block: "start",
+        });
+  }, [active, deepLink, rows.length]);
   const [rebuilding, setRebuilding] = useState(false);
   async function reorder(id: string) {
     setRebuilding(true);
@@ -144,6 +155,7 @@ export function useOrders(
   }
   return {
     open,
+    toast: alerts.toast,
     active,
     rows,
     pill:
@@ -178,6 +190,7 @@ export function useOrders(
         </button>
         <small>TWIGGY GENIE</small>
         <h2>Your orders</h2>
+        {alerts.controls}
         {error && <p role="alert">{error}</p>}
         {!rows.length && !error && <p>No recent orders.</p>}
         {rows.map((o) => (
