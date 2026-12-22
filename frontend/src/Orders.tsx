@@ -25,17 +25,23 @@ export function useOrders(
 ) {
   const ref = useRef<HTMLDialogElement>(null);
   const [rows, setRows] = useState<Order[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState("");
   const [version, setVersion] = useState(0);
   useEffect(() => {
     setRows([]);
+    setLoaded(false);
     setActive(false);
     ref.current?.close();
   }, [session]);
   useEffect(() => {
-    const changed = () => setVersion((v) => v + 1);
+    const changed = () => {
+      // The list is out of date until the new order arrives.
+      setLoaded(false);
+      setVersion((v) => v + 1);
+    };
     window.addEventListener("twiggy:placed", changed);
     return () => window.removeEventListener("twiggy:placed", changed);
   }, []);
@@ -60,6 +66,7 @@ export function useOrders(
           const sorted: Order[] = data.orders;
           sorted.sort((a, b) => Number(live(b)) - Number(live(a)));
           setRows(sorted);
+          setLoaded(true);
           setError("");
           if (
             data.orders.some((o: Order) =>
@@ -192,7 +199,11 @@ export function useOrders(
         <h2>Your orders</h2>
         {alerts.controls}
         {error && <p role="alert">{error}</p>}
-        {!rows.length && !error && <p>No recent orders.</p>}
+        {!rows.length && !error && (
+          <p role="status">
+            {loaded ? "No recent orders." : "Loading your orders…"}
+          </p>
+        )}
         {rows.map((o) => (
           <div className="receipt" key={o.order_id}>
             {o === rows[activeRows.length] && <small>PAST ORDERS</small>}
