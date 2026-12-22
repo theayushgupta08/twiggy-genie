@@ -1,7 +1,8 @@
+import { Voice } from "./Voice";
 import { Mascot } from "./Mascot";
 import { Notice, friendly } from "./feedback";
 import { Memory } from "./Memory";
-import { Group, Voice } from "./Extras";
+import { Group } from "./Extras";
 import { useEffect, useState, useRef } from "react";
 import { ArrowUp, Plus, ShoppingBag } from "lucide-react";
 import type { Dish } from "./menu";
@@ -90,7 +91,7 @@ export function Chat({
 }: {
   cart: ReturnType<typeof useBasket>;
   orders: () => void;
-  menu: () => void;
+  menu: (veg?: boolean) => void;
   active: boolean;
 }) {
   const [listening, listen] = useState(false);
@@ -148,13 +149,13 @@ export function Chat({
       setBusy(false);
     }
   }
-  async function send(text: string) {
+  async function send(text: string, spoken?: string) {
     if (!text.trim() || busy) return;
     const ctrl = new AbortController();
     request.current = ctrl;
     setError("");
     setDraft("");
-    setMessage(text);
+    setMessage(spoken || text);
     setBusy(true);
     setTrace([]);
     setPartial("");
@@ -190,7 +191,10 @@ export function Chat({
           if (event.tool) setTrace((old) => [...old, event.tool]);
           if (event.turn) {
             complete = true;
-            setTurns((old) => [...old, event.turn]);
+            setTurns((old) => [
+              ...old,
+              { ...event.turn, message: spoken || text },
+            ]);
           }
         }
       }
@@ -249,7 +253,7 @@ export function Chat({
                         ? "Your call"
                         : "Genie"}
               </b>
-              <button onClick={menu}>Minimise</button>
+              <button onClick={() => menu()}>Minimise</button>
             </>
           )}
         </div>
@@ -412,7 +416,26 @@ export function Chat({
           {error && <p role="alert">{error}</p>}
           <div ref={bottom} />
         </div>
-        <Voice draft={setDraft} reply={last?.answer || ""} />
+        <Voice
+          draft={setDraft}
+          reply={last?.answer || ""}
+          menu={menu}
+          orders={orders}
+          active={active}
+          busy={busy}
+          turn={turns.length}
+          stage={
+            last?.pending
+              ? last.approval
+                ? "approval"
+                : "placement"
+              : last?.shopping
+                ? "shopping"
+                : "search"
+          }
+          cart={() => cart.open()}
+          send={send}
+        />
         <form
           className="composer"
           onSubmit={(e) => {
