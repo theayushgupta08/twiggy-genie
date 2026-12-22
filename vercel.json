@@ -73,6 +73,10 @@
     {
       "source": "/favourites",
       "destination": "/index.html"
+    },
+    {
+      "source": "/restaurant/:id",
+      "destination": "/index.html"
     }
   ],
   "headers": [

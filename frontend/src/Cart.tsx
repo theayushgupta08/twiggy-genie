@@ -39,7 +39,19 @@ export function useBasket(session: number, showOrders: () => void) {
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<AbortController | null>(null);
-  async function request(method = "GET", item?: string, quantity?: number) {
+  const [removed, undo] = useState<{
+    line: Basket["items"][number];
+    cap: number | null;
+  }>();
+  const [other, switching] = useState<Dish>();
+  async function request(
+    method = "GET",
+    item?: string,
+    quantity?: number,
+    cap?: number | null,
+  ) {
+    switching(undefined);
+    undo(undefined);
     setReview(undefined);
     pending.current?.abort();
     const controller = new AbortController();
@@ -65,7 +77,11 @@ export function useBasket(session: number, showOrders: () => void) {
         },
         body:
           method === "POST"
-            ? JSON.stringify({ item_id: item, quantity: quantity ?? 1 })
+            ? JSON.stringify({
+                item_id: item,
+                quantity: quantity ?? 1,
+                max_total_inr: cap,
+              })
             : method === "PATCH"
               ? JSON.stringify({ quantity })
               : undefined,
@@ -80,7 +96,12 @@ export function useBasket(session: number, showOrders: () => void) {
         setError(
           explain(res.status, data.detail, "Could not update your cart."),
         );
-      else setBasket(data);
+      else {
+        const line = basket?.items.find((i) => i.dish.id === item);
+        if (method === "DELETE" && line)
+          undo({ line, cap: basket?.max_total_inr ?? null });
+        setBasket(data);
+      }
     } catch {
       if (!controller.signal.aborted)
         setError("Cart unavailable. Please try again.");
@@ -195,8 +216,19 @@ export function useBasket(session: number, showOrders: () => void) {
       setBusy(false);
     }
   }
-  function open(item?: string, quantity = 1) {
+  function open(item?: string, quantity = 1, dish?: Dish) {
     dialog.current?.showModal();
+    if (
+      dish &&
+      basket?.items.length &&
+      dish.restaurant_id !== basket.items[0].dish.restaurant_id
+    ) {
+      switching(dish);
+      setReview(undefined);
+      undo(undefined);
+      setError("");
+      return;
+    }
     void request(item ? "POST" : "GET", item, quantity);
   }
   const count = basket?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
@@ -216,6 +248,36 @@ export function useBasket(session: number, showOrders: () => void) {
       </button>
       <small>TWIGGY GENIE</small>
       <h2>Your cart</h2>
+      {other && (
+        <div className="receipt">
+          <b>Switch to {other.restaurant}?</b>
+          <p>
+            You can order from one kitchen at a time. Clearing your cart removes
+            every item. Then you can add {other.name} from the menu.
+          </p>
+          <button onClick={() => switching(undefined)}>Keep my cart</button>
+          <button disabled={busy} onClick={() => request("DELETE")}>
+            Clear and start over
+          </button>
+        </div>
+      )}
+      {removed && (
+        <div className="receipt" role="status">
+          Removed {removed.line.dish.name}
+          <button
+            onClick={() =>
+              request(
+                "POST",
+                removed.line.dish.id,
+                removed.line.quantity,
+                removed.cap,
+              )
+            }
+          >
+            Undo
+          </button>
+        </div>
+      )}
       {error && <p role="alert">{error}</p>}
       {busy && <p role="status">Updating…</p>}
       {!busy && !error && !count && (
@@ -226,6 +288,11 @@ export function useBasket(session: number, showOrders: () => void) {
           <h3>{basket.items[0].dish.restaurant}</h3>
           {basket.items.map(({ dish, quantity, subtotal_inr }) => (
             <div className="cartLine" key={dish.id}>
+              <img
+                className="bite"
+                alt=""
+                src={"/food/" + dish.photo + ".jpg"}
+              />
               <h4>
                 {dish.name}
                 <span>₹{subtotal_inr}</span>
@@ -282,7 +349,7 @@ export function useBasket(session: number, showOrders: () => void) {
           {basket.max_total_inr !== null && (
             <p>Cart limit ₹{basket.max_total_inr}</p>
           )}
-          {!basket.issues.length && (
+          {!other && !basket.issues.length && (
             <div className="reviewBox">
               {!review ? (
                 <button disabled={busy} onClick={reviewCart}>
@@ -355,6 +422,7 @@ export function useBasket(session: number, showOrders: () => void) {
     panel,
     button: (
       <button
+        key={count}
         className="basketButton"
         aria-label={"Cart, " + count + " items"}
         disabled={busy}
