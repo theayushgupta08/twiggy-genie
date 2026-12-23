@@ -347,7 +347,7 @@ function App() {
               />
             )}
             {signed && (
-              <div hidden={landing}>
+              <div className="signedIn" hidden={landing}>
                 {invite && (
                   <div className="invite">
                     <p role="status">

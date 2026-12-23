@@ -1,3 +1,7 @@
+/* Everything behind sign-in. Takes no part in layout, so main lays it out. */
+.signedIn:not([hidden]) {
+  display: contents;
+}
 .panelTabs button,
 .addressBox button {
   display: inline-flex;
@@ -46,7 +50,7 @@ body:has(.geniePage) header nav {
   height: 36px;
   min-height: 36px;
 }
-.geniePage > div:has(> .genieGrid):not([hidden]) {
+.geniePage > .signedIn > div:has(> .genieGrid):not([hidden]) {
   flex: 1;
   min-height: 0;
 }
