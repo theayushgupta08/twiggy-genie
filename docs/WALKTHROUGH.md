@@ -33,7 +33,7 @@ The fix is in [restrictions.py](../backend/app/restrictions.py) and [dialogue.py
 
 ## 6. Inspect the evidence
 
-Open [the evaluation dashboard](https://twiggy-genie-ag08.vercel.app/evaluations). Filter by Isolation, then expand one case. The runner attempts to read that chat using another token and checks that the second cart is empty. Compare the provider labels in the smaller live sample.
+Open the [evaluation reports](../evals/reports). In `benchmark.json`, look at a case in the Isolation group. The runner attempts to read that chat using another token and checks that the second cart is empty. `live-assessment.json` lists which provider answered each turn on the live site.
 
 A test design lesson came from Mumbai. The first expanded run expected a budget override for a ₹100 profile ordering paneer, but the menu contained an eligible ₹84 paneer samosa. The first affirmative response correctly placed it. The override scenarios now use ₹50 and independently check that the cart exceeds the budget before interpreting the approval sequence.
 

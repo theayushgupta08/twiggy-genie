@@ -1,8 +1,6 @@
 """Responsive UI smoke test. Use a fresh demo and never place an order."""
 
 import os
-import json
-from pathlib import Path
 from shutil import which
 from playwright.sync_api import expect, sync_playwright
 
@@ -159,25 +157,6 @@ with sync_playwright() as runtime:
     expect(page.get_by_text("Technical details in chat")).to_have_count(0)
     button("Close").click()
     print("Token lifecycle preserved browser session")
-    page.goto(base + "/evaluations")
-    expect(button("Assessment · 40")).to_have_count(1)
-    expect(page.get_by_text("40 matching cases")).to_be_visible()
-    button("Live site sample").click()
-    expect(page.get_by_text("5 matching cases")).to_be_visible()
-    button("Failures only").click()
-    report = json.loads(
-        (
-            Path(__file__).resolve().parents[1] / "frontend/public/sample.json"
-        ).read_text()
-    )
-    failures = sum(not item["success"] for item in report["results"])
-    expect(page.get_by_text(f"{failures} matching cases")).to_be_visible()
-    button("Full suite").click()
-    expect(page.get_by_text("200 matching cases")).to_be_visible()
-    page.get_by_label("Category").select_option("Injection")
-    expect(page.get_by_text("18 matching cases")).to_be_visible()
-    page.locator("summary").first.click()
     check_width()
     assert not errors, errors
-    print("Reports load, filter and expand without page errors")
     browser.close()

@@ -1,5 +1,11 @@
 # Release notes
 
+## Search by kind of food, clearer architecture notes
+
+Assistants that search “chinese”, “dessert” or “South Indian” now get matching restaurants. Before, the search looked only at dish and restaurant names and came back empty. An empty result now explains what to relax and never suggests dropping an allergy or diet.
+
+The evaluation page is gone from the app. The reports are in [evals/reports](evals/reports). The architecture notes gained a data model, trade-offs and the sign-in flow for assistants.
+
 ## Cart buttons in ChatGPT
 
 Tools now say which ones a button on an assistant's card may use. Browsing and cart changes are allowed. Approving, placing and cancelling an order stay in the conversation.

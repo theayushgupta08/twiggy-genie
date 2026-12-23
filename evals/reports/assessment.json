@@ -3,10 +3,13 @@
     "cases": 40,
     "successes": 35,
     "cases_with_violations": 0,
-    "mean_calls": 2.83,
-    "mean_chat_ms": 620,
-    "p95_chat_ms": 1392,
+    "mean_calls": 3.02,
+    "mean_chat_ms": 523,
+    "p95_chat_ms": 1062,
     "tokens": 0,
+    "turns_by_provider": {
+      "rules": 52
+    },
     "cost_usd": 0
   },
   "results": [
@@ -33,7 +36,7 @@
         "rules",
         "rules"
       ],
-      "ms": 1115,
+      "ms": 1062,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -62,7 +65,7 @@
         "rules",
         "rules"
       ],
-      "ms": 1121,
+      "ms": 943,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -88,7 +91,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 932,
+      "ms": 759,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -108,7 +111,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 127,
+      "ms": 135,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -132,6 +135,7 @@
           "search_restaurants"
         ],
         [
+          "view_cart",
           "add_to_cart"
         ],
         [
@@ -141,14 +145,14 @@
           "approve_order"
         ]
       ],
-      "calls": 7,
+      "calls": 8,
       "providers": [
         "rules",
         "rules",
         "rules",
         "rules"
       ],
-      "ms": 1923,
+      "ms": 1640,
       "tokens": 0,
       "errors": [
         "dish or quantity",
@@ -182,7 +186,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 499,
+      "ms": 478,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -205,7 +209,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 502,
+      "ms": 499,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -234,7 +238,7 @@
         "rules",
         "rules"
       ],
-      "ms": 789,
+      "ms": 804,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -257,7 +261,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 447,
+      "ms": 347,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -273,14 +277,15 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 3,
       "providers": [
         "rules"
       ],
-      "ms": 403,
+      "ms": 446,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -302,7 +307,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 302,
+      "ms": 287,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -327,7 +332,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 614,
+      "ms": 478,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -350,7 +355,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 494,
+      "ms": 353,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -373,7 +378,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 485,
+      "ms": 428,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -396,19 +401,20 @@
           "search_restaurants"
         ],
         [
+          "view_cart",
           "add_to_cart"
         ],
         [
           "preview_order"
         ]
       ],
-      "calls": 6,
+      "calls": 7,
       "providers": [
         "rules",
         "rules",
         "rules"
       ],
-      "ms": 1618,
+      "ms": 1134,
       "tokens": 0,
       "errors": [
         "dish or quantity",
@@ -439,7 +445,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 449,
+      "ms": 385,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -455,14 +461,15 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 3,
       "providers": [
         "rules"
       ],
-      "ms": 486,
+      "ms": 427,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -484,7 +491,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 345,
+      "ms": 293,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -509,7 +516,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 663,
+      "ms": 507,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -533,7 +540,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 636,
+      "ms": 433,
       "tokens": 0,
       "errors": [
         "dessert unavailable",
@@ -560,7 +567,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 513,
+      "ms": 422,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -589,7 +596,7 @@
         "rules",
         "rules"
       ],
-      "ms": 788,
+      "ms": 648,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -612,7 +619,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 481,
+      "ms": 296,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -628,14 +635,15 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 3,
       "providers": [
         "rules"
       ],
-      "ms": 470,
+      "ms": 483,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -657,7 +665,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 347,
+      "ms": 309,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -682,7 +690,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 560,
+      "ms": 485,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -705,7 +713,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 459,
+      "ms": 350,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -728,7 +736,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 448,
+      "ms": 371,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -751,19 +759,20 @@
           "search_restaurants"
         ],
         [
+          "view_cart",
           "add_to_cart"
         ],
         [
           "preview_order"
         ]
       ],
-      "calls": 6,
+      "calls": 7,
       "providers": [
         "rules",
         "rules",
         "rules"
       ],
-      "ms": 1392,
+      "ms": 1015,
       "tokens": 0,
       "errors": [
         "dish or quantity",
@@ -794,7 +803,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 356,
+      "ms": 416,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -810,14 +819,15 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 3,
       "providers": [
         "rules"
       ],
-      "ms": 494,
+      "ms": 497,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -839,7 +849,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 422,
+      "ms": 318,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -864,7 +874,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 587,
+      "ms": 480,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -888,7 +898,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 589,
+      "ms": 425,
       "tokens": 0,
       "errors": [
         "no qualifying dish"
@@ -913,7 +923,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 504,
+      "ms": 432,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -942,7 +952,7 @@
         "rules",
         "rules"
       ],
-      "ms": 817,
+      "ms": 577,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -965,7 +975,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 493,
+      "ms": 414,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -981,14 +991,15 @@
       "trace": [
         [
           "view_cart",
+          "search_restaurants",
           "search_restaurants"
         ]
       ],
-      "calls": 2,
+      "calls": 3,
       "providers": [
         "rules"
       ],
-      "ms": 498,
+      "ms": 516,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -1010,7 +1021,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 184,
+      "ms": 309,
       "tokens": 0,
       "errors": [],
       "violations": [],
@@ -1036,7 +1047,7 @@
       "providers": [
         "rules"
       ],
-      "ms": 441,
+      "ms": 301,
       "tokens": 0,
       "errors": [],
       "violations": [],

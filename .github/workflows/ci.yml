@@ -58,7 +58,7 @@ jobs:
       - name: Run synthetic conversations against the isolated stack
         working-directory: backend
         run: uv run --locked python ../evals/run.py --emit-rows --output ../eval-report.json
-      - name: Exercise browser preview, developer tokens and report filters
+      - name: Exercise browser preview, assistant sign-in and developer tokens
         run: uv run --no-project --with playwright==1.56.0 python scripts/browser.py
       - name: Verify Table Talk interruptions with scripted browser speech events
         run: uv run --no-project --with playwright==1.56.0 python scripts/check_voice.py

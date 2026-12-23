@@ -3,7 +3,6 @@ import { Landing } from "./Landing";
 import { Developers } from "./Developers";
 import { Connect } from "./Connect";
 import { dragStrips } from "./drag";
-import { Evaluations } from "./Lab";
 import { Room, invite, contribute } from "./Extras";
 import { Restaurants, Details, useSaved } from "./Discovery";
 import type { Dish } from "./menu";
@@ -684,7 +683,6 @@ function App() {
         <div className="proof">
           <Install />
           <a href="/developers">Connect MCP</a>
-          <a href="/evaluations">Evaluation results</a>
         </div>
       </main>
     </>
@@ -695,8 +693,6 @@ createRoot(document.getElementById("root")!).render(
     <Developers />
   ) : location.pathname === "/connect" ? (
     <Connect />
-  ) : location.pathname === "/evaluations" ? (
-    <Evaluations />
   ) : (
     <App />
   ),

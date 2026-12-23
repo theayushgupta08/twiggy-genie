@@ -1,4 +1,5 @@
 import { TechnicalDetails } from "./Comfort";
+import "./lab.css";
 import { GenieWidget } from "./GenieWidget";
 import { useEffect, useState } from "react";
 type Tool = {
@@ -87,8 +88,7 @@ export function Developers() {
     <main className="lab">
       <a href="/">
         <img className="labLogo" alt="" src="/genie.svg" /> Twiggy Genie
-      </a>{" "}
-      · <a href="/evaluations">Evaluation results</a>
+      </a>
       <h1>Order from your own assistant</h1>
       <p>
         Give your assistant this address, then sign in when it opens Genie. No

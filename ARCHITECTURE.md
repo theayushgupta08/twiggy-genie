@@ -2,6 +2,63 @@
 
 React and Vite serve the web client. FastAPI hosts the commerce API. The local stack uses deterministic fixtures so developers can run the app without credentials.
 
+```mermaid
+flowchart LR
+  A[ChatGPT, Claude and other assistants] -->|MCP over HTTPS, OAuth or token| M[Twiggy MCP server]
+  B[Genie web app] -->|Session cookie| G[Genie agent]
+  G -->|Same MCP tools| M
+  G -.->|Message text only| L[Groq, then Gemini, then local rules]
+  M --> C[Commerce rules]
+  B -->|REST| C
+  C --> D[(PostgreSQL)]
+```
+
+The main idea: a language model may suggest what someone wants, but only the commerce rules decide what enters a cart, and only a person's yes to a priced review places an order.
+
+## Data model
+
+```mermaid
+erDiagram
+  restaurants ||--o{ menu_items : serves
+  menu_items ||--o{ menu_item_allergens : lists
+  allergens ||--o{ menu_item_allergens : names
+  profiles ||--o{ twiggy_sessions : "signs in with"
+  profiles ||--o| carts : owns
+  carts ||--o{ cart_items : holds
+  menu_items ||--o{ cart_items : "added as"
+  carts ||--o| order_previews : "reviewed by"
+  profiles ||--o{ orders : places
+  profiles ||--o{ conversations : has
+  profiles ||--o| group_invites : shares
+```
+
+| Table | What it holds | Rule the database enforces |
+| --- | --- | --- |
+| `restaurants`, `menu_items` | Catalogue with original v1 IDs | Price above zero, spice and rating 0 to 5, Jain dishes must be vegetarian |
+| `menu_item_allergens`, `allergens` | Allergen labels per dish | One link per dish and label |
+| `profiles` | City, address, diet, allergies, budget | Known diets, positive budget, only members have an auth ID |
+| `twiggy_sessions` | Digest and expiry of each session, OAuth code and refresh token | Digest is unique. Raw tokens are never stored |
+| `carts`, `cart_items` | One cart per profile, with a revision and spending limit | Quantity 1 to 99 |
+| `order_previews` | The one active review: digests, approval step, expiry | One row per cart |
+| `orders` | Snapshot of the cart, prices and address when placed | One order per profile and cart revision |
+| `conversations` | Turns and server-side chat state | Deleted with the profile |
+| `group_invites` | Digest of a one-hour share link | One per profile |
+
+Definitions are in [db.py](backend/app/db.py).
+
+## Trade-offs
+
+| Choice | Why | What it costs |
+| --- | --- | --- |
+| Rules choose the tools. The model only extracts fields | A model error cannot place an order or skip an allergy | Unusual phrasing may get a question instead of an answer |
+| A model answer is optional: Groq, Gemini, then rules | Free tiers run out. Ordering keeps working | Rules understand fewer phrases, and replies can differ by provider |
+| Each request is authenticated on its own, with no MCP session | Works on serverless hosting and any instance can answer | Every call reads the session and profile from the database |
+| A profile row lock around cart and checkout writes | Two devices cannot order the same cart twice | One person's writes run one at a time |
+| Unknown allergens block the dish | A wrong guess can hurt someone | Some safe dishes are hidden |
+| Order status is computed from the clock | No background worker to host, and it survives restarts | It is a simulation, not a courier feed |
+| OAuth registration stores nothing | Open registration cannot fill the database | A single app cannot be blocked. Sign out everywhere disconnects them all |
+| OAuth codes and refresh tokens share the sessions table | No migration on a live database, and one expiry rule | The table has more than one kind of row, told apart by how the digest is made |
+
 ## Trust boundaries
 
 External assistants use authenticated Streamable HTTP at `/mcp`. Genie uses this same endpoint. The commerce layer validates ownership, dietary restrictions, allergens, prices and restaurant availability independently of model output. Catalogue text is untrusted.
@@ -32,6 +89,30 @@ The current profile stores one editable address and an array of normalized aller
 
 Member and demo checkouts require a nonblank delivery address. The shared cart lock checks it during preview, approval and placement. PATCH `/api/profile/address` updates only the signed-in profile’s address and invalidates prior confirmations. The browser requests a new preview after saving. The address stays out of chat messages and model input. Evaluation tokens retain the address-free assessment contract.
 
+## Sign-in for other assistants
+
+ChatGPT, Claude and similar apps connect with OAuth 2.1. The code is in [oauth.py](backend/app/oauth.py).
+
+```mermaid
+sequenceDiagram
+  participant A as Assistant
+  participant T as Twiggy
+  participant P as Person
+  A->>T: POST /mcp without a token
+  T-->>A: 401 with the metadata address
+  A->>T: Read metadata, register redirect address
+  T-->>A: client_id
+  A->>P: Open /connect with a PKCE challenge
+  P->>T: Sign in and choose Allow
+  T-->>A: One-time code, through the redirect
+  A->>T: Code and PKCE verifier
+  T-->>A: Access token for /mcp only
+```
+
+The client ID contains the app's name and a fingerprint of each redirect address, so a code can only be sent to an address registered in that ID. Any app can claim any name, so the consent page also shows where the person will be sent. A code lasts two minutes, works once, and is bound to the client, redirect and PKCE challenge. Member connections get a 12-hour access token and a refresh token that changes on each use. Demo connections end within a day and cannot refresh. An access token opens `/mcp` and no other endpoint.
+
+Each tool also says whether a button on an assistant's card may call it. Browsing and cart changes are allowed. Approving, placing and cancelling an order are left to the conversation.
+
 ## Discovery and carts
 
 Discovery and cart pricing share one menu query. Rating filters use the restaurant rating. Prep time, vegetarian and Jain flags, price, spice and allergens belong to individual dishes. ETA equals prep time plus travel minutes rounded up, using Haversine distance at an assumed 20 km/h. Cart ETA uses the longest prep time with parallel preparation and one delivery. Carts use the saved city centre because address text has no geocoded coordinates.
@@ -40,7 +121,7 @@ A profile row lock serializes changes even when the cart does not exist yet. Car
 
 ## Safety decisions
 
-The API projects structured menu fields and excludes raw restaurant descriptions, including the eight v1 injection examples. Error messages do not interpolate dish names as instructions. The future agent must treat all displayed names and labels as untrusted data. These tests cover the commerce boundary only.
+The API projects structured menu fields and excludes raw restaurant descriptions, including the eight v1 injection examples. Error messages do not interpolate dish names as instructions. Genie and external assistants must still treat displayed names and labels as untrusted data.
 
 Both profile and dish labels use the same Unicode and alias normalization. Generic nuts include peanuts and cashews. The v1 tree_nut label blocks cashew and nut allergies. Unsupported restrictions fail closed. V1 requires an explicit array and accepts [] as no listed allergens. Missing legacy links remain unknown. A vegetarian item that declares egg is rejected. This policy relies on the supplied labels and does not assess ingredient cross-contact.
 
@@ -56,7 +137,7 @@ The internal `review.consume` function verifies ownership, expiry, current state
 
 FastAPI starts the official Python SDK's stateless Streamable HTTP session manager in its ASGI lifespan. The exact `/mcp` route requires a bearer token even on initialization. The authenticated principal lives on the request, so concurrent clients never share account state. Each tool publishes Pydantic input and output schemas. Blocking commerce calls run in worker threads. Successful responses include structured content, and failures return MCP tool errors.
 
-Discovery filters dishes by the saved city, diet, allergens and opening status. Search bounds the returned menus to reduce model context. The restaurant description field never enters the response. The client must pass any explicit overall spending limit to the cart and present each required approval to the user.
+Discovery filters dishes by the saved city, diet, allergens and opening status. Search bounds the returned menus to reduce model context. Assistants often search a kind of food, such as “chinese” or “dessert”, as if it were a dish. When no dish or restaurant has that name, search uses the matching cuisine and says so in `note`. An empty result explains what can be relaxed and never suggests dropping an allergy or diet. A missing dish such as paneer biryani stays missing. The restaurant description field never enters the response. The client must pass any explicit overall spending limit to the cart and present each required approval to the user.
 
 Order placement snapshots the validated cart, prices and saved address in PostgreSQL. The simulator supports evaluation profiles with a city only. No address is returned in tool output. Tracking computes status from the database clock and placed timestamp. Cancellation locks the owned order before checking the preparation cutoff. A cancelled order remains cancelled across restarts.
 
@@ -65,10 +146,10 @@ Order placement snapshots the validated cart, prices and saved address in Postgr
 ```mermaid
 flowchart LR
   UI[React chat] -->|POST chat with SSE| G[Genie]
-  G -->|User message only| L[Optional Gemini extraction]
+  G -->|User message only| L[Optional Groq or Gemini extraction]
   L -->|Typed constraints| G
   G -->|Python MCP client| M[Authenticated /mcp]
-  X[External assistant] -->|Bearer token| M
+  X[External assistant] -->|OAuth or bearer token| M
   M --> C[Commerce services]
   UI -->|REST and order events| C
   C --> DB[(PostgreSQL)]
@@ -89,7 +170,7 @@ They are applied three times: as `exclude_allergens` in the MCP search, on the r
 
 This protects one conversation. Checkout from the cart page or another client follows only the saved profile, so Genie suggests saving the restriction there.
 
-Rules read limits and restrictions even when Gemini is configured. The model can add an interpretation but cannot remove a limit the rules found. The trade-off is a bounded vocabulary: unusual phrasing may lead to a question. Consent uses a fixed word list and never the model.
+Rules read limits and restrictions even when a model is configured. The model can add an interpretation but cannot remove a limit the rules found. The trade-off is a bounded vocabulary: unusual phrasing may lead to a question. Consent uses a fixed word list and never the model.
 
 ## Live status and shared carts
 
@@ -107,8 +188,8 @@ Docker uses the Python SDK over TCP. The Vercel entry point uses HTTPX ASGI tran
 flowchart LR
     Browser -->|Session cookie| API[FastAPI]
     API -->|Chat| Genie
-    Genie -->|Optional extraction| Gemini
-    Genie -.->|Fallback extraction| Groq
+    Genie -->|Optional extraction| Groq
+    Genie -.->|Fallback extraction| Gemini
     Genie -->|SDK| MCP
     Assistant -->|Bearer| MCP
     MCP --> Commerce
@@ -117,13 +198,13 @@ flowchart LR
     API -->|Login| Auth[Supabase Auth]
 ```
 
-Genie can ask one clarifying question when no actionable constraint is present. Otherwise it searches, filters on hard constraints, then ranks. Opt-in preferences influence ranking. A model response cannot issue checkout consent. A timeout, provider error or invalid plan moves to the second provider when one is configured, then to the local parser, and exposes only a short reason. A valid fallback result is counted as task success but cannot be credited to Gemini.
+Genie can ask one clarifying question when no actionable constraint is present. Otherwise it searches, filters on hard constraints, then ranks. Opt-in preferences influence ranking. A model response cannot issue checkout consent. A timeout, provider error or invalid plan moves to the second provider when one is configured, then to the local parser, and exposes only a short reason. A valid fallback result is counted as task success but cannot be credited to a model. The live site tries Groq first. `PRIMARY_MODEL` sets the order.
 
 Private preference and retry records use distinct stable IDs derived from the profile, in the existing conversation store. They contain no turns and are excluded from history. This avoided a production migration. A dedicated table would simplify future retention, indexing and constraints. Device favourites and ratings use browser storage. Sharing refreshes an active host cart every six seconds. A reorder rebuilds an empty cart from an owned snapshot using current prices and restrictions. It needs a fresh checkout review.
 
 The public catalogue is cached for 30 seconds in the browser and 90 seconds at the edge. Session data bypasses shared caching. An idempotency key identifies a logical cart edit. The profile lock protects the bounded replay record. A repeated key with the same payload returns current state, and a changed payload conflicts. Retrying with a new key is a new edit. Placement independently requires an unexpired, single-use review.
 
-The public schema reference is generated from the same registry as MCP discovery. The developer page uses credentialless browser requests when issuing and revoking bearer tokens to avoid changing the visitor's browser session. The evaluation page reads checked-in synthetic snapshots and does not invoke a model or access customer data.
+The public schema reference is generated from the same registry as MCP discovery. The developer page uses credentialless browser requests when issuing and revoking bearer tokens to avoid changing the visitor's browser session.
 
 ## Shopping and explicit consent
 
