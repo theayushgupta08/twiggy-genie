@@ -215,6 +215,19 @@ READS = {
     "get_order_history",
 }
 REMOVES = {"remove_from_cart", "clear_cart", "place_order", "cancel_order"}
+# Only the conversation may commit an order. Buttons on a card may do the rest.
+SPOKEN = {"approve_order", "place_order", "cancel_order"}
+
+
+def reach(name: str) -> dict:
+    """Say whether a card's button may call this tool. ChatGPT assumes not."""
+    button = name not in SPOKEN
+    return {
+        "ui": {"visibility": ["model", "app"] if button else ["model"]},
+        "openai/widgetAccessible": button,
+    }
+
+
 server = Server(
     "twiggy-genie",
     version="1.0.0",
@@ -240,6 +253,7 @@ def schemas():
                 destructiveHint=name in REMOVES,
                 openWorldHint=False,
             ),
+            _meta=reach(name),
         )
         for name, t in TOOLS.items()
     ]
