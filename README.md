@@ -2,7 +2,7 @@
 
 [Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-ag08.vercel.app/evaluations) · [38-second walkthrough](docs/demo.mp4)
 
-Order a demo meal through a web conversation or any MCP client that supports Streamable HTTP with bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
+Order a demo meal through a web conversation, or from ChatGPT, Claude and other MCP clients that support Streamable HTTP with OAuth sign-in or bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
 [Architecture](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Evaluation method](evals/README.md) · [CI](https://github.com/theayushgupta08/twiggy-genie/actions)
 
@@ -35,7 +35,7 @@ No password is shared, because every login creates its own isolated profile.
 | Evaluation on the 40 supplied intents | 35 pass, 0 constraint violations | [Evaluation](#evaluation) |
 | English, Hindi and Hinglish requests | Partial. Common phrases only. Some replies stay in English | [Conversation evaluation](evals/conversations.py) |
 | Voice, delivery alerts, group orders, embeddable widget | Working where the browser supports them | [Walkthrough](docs/WALKTHROUGH.md) |
-| OAuth sign-in for MCP clients | Not built. Clients that accept only OAuth connectors cannot connect | [Connect an MCP client](#connect-an-mcp-client) |
+| OAuth sign-in for MCP clients: discovery, open registration, PKCE, consent page | Working with the official MCP SDK client | [OAuth check](scripts/check_oauth.py), [tests](backend/tests/test_oauth.py) |
 | Payments, real delivery, address geocoding | Out of scope. ETAs use the city centre | |
 
 ## AI usage log
@@ -130,6 +130,19 @@ The token endpoint returns `{"token":"..."}`. Use this bearer token for Streamab
 
 ## Connect an MCP client
 
+Give the assistant `https://twiggy-genie-ag08.vercel.app/mcp` and sign in when it opens Genie. The [developer page](https://twiggy-genie-ag08.vercel.app/developers) has steps for ChatGPT, Claude, Gemini CLI and Cursor.
+
+How sign-in works:
+
+- A request without a valid token gets a 401 that points to `/.well-known/oauth-protected-resource/mcp`. The client then registers itself, opens `/connect` and exchanges a code using PKCE.
+- Registration stores nothing. The client ID carries the app's name and a fingerprint of each redirect address. Only HTTPS, loopback and Cursor addresses are accepted. The consent page shows where the person will be sent, because any app can choose its own name.
+- Codes last two minutes and work once. A connected app's token opens `/mcp` and nothing else. It lasts 12 hours and renews for up to 60 days between uses. Demo connections end within a day.
+- **Sign out everywhere** in Profile disconnects every assistant.
+
+To try it on a local stack, use `http://localhost:5173/mcp`.
+
+### Use a token instead
+
 Start Compose and get `TOKEN` using the evaluator commands above. In a client that supports custom bearer headers, choose Streamable HTTP, point it at `http://127.0.0.1:8000/mcp` and send `Authorization: Bearer <token>` on every request. Use the API port directly. The browser session cookie is insufficient.
 
 Try the official Inspector CLI with Node 24.
@@ -162,7 +175,7 @@ To run the full two-user Python SDK check against the running stack, run `cd bac
 
 The simulator advances every 30 seconds from PLACED through ACCEPTED, PREPARING and OUT_FOR_DELIVERY to DELIVERED. Cancellation is available for the first 60 seconds. No payment or real delivery occurs. The same operations use `POST /api/orders`, `GET /api/orders/{order_id}` and `POST /api/orders/{order_id}/cancel`.
 
-For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The runtime must support Streamable HTTP. The adapter also handles hosts that omit ASGI lifespan. OAuth discovery is outside this bearer-token implementation.
+For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The runtime must support Streamable HTTP. The adapter also handles hosts that omit ASGI lifespan.
 
 ## Assessment data
 

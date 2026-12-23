@@ -1,5 +1,9 @@
 # Release notes
 
+## Connect ChatGPT, Claude and other assistants
+
+Assistants can now sign in with OAuth. Paste the MCP address, sign in to Genie and choose Allow. Tokens still work for scripts. Tools now say whether they only read or can change something, so assistants know when to ask first.
+
 ## Clearer emphasis
 
 "Genie" and the three languages stand out on the home page, and the chat's first screen names the languages too. Prices, the delivery address, the order total and the time left are easier to spot. A price in the side cart no longer breaks across two lines.

@@ -334,7 +334,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     }
                   >
                     Sign out everywhere
-                    <small>On every device you used</small>
+                    <small>On every device and connected assistant</small>
                   </button>
                   {(profile.kind === "demo" || config.delete) && (
                     <button
