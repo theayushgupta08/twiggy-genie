@@ -1,5 +1,9 @@
 # Release notes
 
+## Clearer emphasis
+
+"Genie" and the three languages stand out on the home page, and the chat's first screen names the languages too. Prices, the delivery address, the order total and the time left are easier to spot. A price in the side cart no longer breaks across two lines.
+
 ## Hidden scroll bars
 
 Scroll bars are hidden on every page. Wheel, touch and keyboard scrolling work as before, and sideways rows can be dragged with a mouse.

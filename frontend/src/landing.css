@@ -40,11 +40,42 @@ body:has(.landing) header :is(.wordmark, .wordmark b) {
   line-height: 0.98;
   text-wrap: balance;
 }
+/* Genie is the name to remember: its own colour and a brush stroke. */
+.hero h1 em {
+  color: var(--hero-name);
+  font-style: normal;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C45 3 120 2 197 6c-60-1-110 1-150 6' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat 0 77% / 100% 0.15em;
+}
 .hero p {
   margin: 0;
   max-width: 46ch;
   font-size: clamp(17px, 1.5vw, 20px);
   line-height: 1.5;
+}
+.hero .speak {
+  margin-bottom: 8px;
+  font-size: clamp(19px, 1.8vw, 23px);
+  line-height: 1.8;
+}
+.hero .tongue {
+  background: #fff;
+  color: #541437;
+}
+.landing h2 em {
+  color: var(--accent);
+  font-style: normal;
+}
+.landing .promises h2 em {
+  color: #ffc642;
+}
+/* No tab bar here to clear. */
+body:has(.landing) .geniePage,
+body:has(.landing) main {
+  padding-bottom: 0;
+}
+body:has(.landing) .proof {
+  padding-bottom: 24px;
 }
 .heroActions {
   display: flex;
@@ -149,10 +180,6 @@ button.request {
   border-radius: 24px 24px 24px 6px;
   text-align: left;
   font-weight: 500;
-}
-.requestName {
-  color: var(--muted);
-  font-size: 15px;
 }
 .request q {
   quotes: none;
@@ -264,6 +291,8 @@ button.request {
     order: -1;
     aspect-ratio: auto;
     height: 190px;
+    width: min(100%, 420px);
+    justify-self: end;
   }
   .table .big {
     width: 210px;

@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
+import { Languages } from "./Mark";
 import "./brand.css";
 import "./landing.css";
 /* Each card lists only the limits Genie's own parser reads from that sentence. */
@@ -55,11 +56,16 @@ export function Landing({
     <div className="landing">
       <div className="hero">
         <div className="heroText">
-          <h1>Tell Genie what you’re craving.</h1>
+          <h1>
+            Tell <em>Genie</em> what you’re craving.
+          </h1>
+          <p className="speak">
+            Say it in <Languages />.
+          </p>
           <p>
-            Say it in English, Hindi or Hinglish. Genie finds dishes that fit
-            your diet, allergies and budget, and waits for your yes before
-            ordering.
+            Genie finds dishes that fit your{" "}
+            <b className="key">diet, allergies and budget</b>, and{" "}
+            <b className="key">waits for your yes</b> before ordering.
           </p>
           <div className="heroActions">
             <button onClick={() => start(false)}>Start an order</button>
@@ -84,7 +90,9 @@ export function Landing({
         </div>
       </div>
       <div className="band">
-        <h2>Say it your way</h2>
+        <h2>
+          Say it <em>your way</em>
+        </h2>
         <div className="requests">
           {requests.map((r) => (
             <button
@@ -92,7 +100,12 @@ export function Landing({
               key={r.lang}
               onClick={() => start(false, r.say)}
             >
-              <span className="requestName">{r.name}</span>
+              <span
+                className="tongue"
+                lang={r.lang === "hi" ? "hi" : undefined}
+              >
+                {r.name}
+              </span>
               <q lang={r.lang}>{r.say}</q>
               <span className="understood">
                 {r.rules.map((rule) => (
@@ -107,7 +120,9 @@ export function Landing({
         </div>
       </div>
       <div className="promises">
-        <h2>Nothing is ordered until you say so</h2>
+        <h2>
+          Nothing is ordered <em>until you say so</em>
+        </h2>
         <dl>
           {promises.map(([title, text]) => (
             <div key={title}>

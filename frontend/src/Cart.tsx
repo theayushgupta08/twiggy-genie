@@ -388,8 +388,10 @@ export function useBasket(
                 <>
                   <small>ORDER PREVIEW</small>
                   <p>
-                    Deliver to {delivery.profile.address} ·{" "}
-                    {delivery.profile.city}
+                    Deliver to{" "}
+                    <b className="key">
+                      {delivery.profile.address} · {delivery.profile.city}
+                    </b>
                   </p>
                   {review.required_approval === "above_budget" && (
                     <>

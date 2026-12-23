@@ -416,9 +416,16 @@ function App() {
                       </button>
                       <h1>{venue.restaurant}</h1>
                       <p>
-                        {venue.city} · {venue.cuisine} · ★{" "}
-                        {venue.restaurant_rating} ·{" "}
-                        {venue.is_open ? "Open" : "Closed"}
+                        {venue.city} · {venue.cuisine} ·{" "}
+                        <b className="key">
+                          ★ {venue.restaurant_rating.toFixed(1)}
+                        </b>{" "}
+                        ·{" "}
+                        <b
+                          className={venue.is_open ? "key open" : "key closed"}
+                        >
+                          {venue.is_open ? "Open now" : "Closed"}
+                        </b>
                       </p>
                       <img alt="" src={"/food/" + venue.photo + ".jpg"} />
                     </div>
@@ -428,12 +435,16 @@ function App() {
                         Menu in <em>{city}</em>
                       </h1>
                       <p className="deliverTo">
-                        {profile?.address
-                          ? "Delivering to " +
-                            profile.address +
-                            " · " +
-                            profile.city
-                          : "Add a delivery address before checkout."}{" "}
+                        {profile?.address ? (
+                          <>
+                            Delivering to{" "}
+                            <b className="key">
+                              {profile.address} · {profile.city}
+                            </b>
+                          </>
+                        ) : (
+                          "Add a delivery address before checkout."
+                        )}{" "}
                         <button onClick={account}>
                           {profile?.address ? "Change" : "Add address"}
                         </button>
@@ -569,8 +580,11 @@ function App() {
                   ) : (
                     <>
                       <p role="status">
-                        {dishes.length}{" "}
-                        {dishes.length === 1 ? "dish" : "dishes"} ·{" "}
+                        <b className="key">
+                          {dishes.length}{" "}
+                          {dishes.length === 1 ? "dish" : "dishes"}
+                        </b>{" "}
+                        ·{" "}
                         {venue
                           ? venue.restaurant
                           : new Set(dishes.map((d) => d.restaurant_id)).size +

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
+import { Languages, Prices } from "./Mark";
 import "./chat.css";
 
 type Turn = {
@@ -364,8 +365,11 @@ export function Chat({
                 What’s the <em>order?</em>
               </h1>
               <p>
-                Say it your way. I’ll write it down, check it and show you
-                before anything is placed.
+                Talk to me in <Languages />.
+              </p>
+              <p>
+                You’ll see everything, with the{" "}
+                <b className="key">full price</b>, before I order.
               </p>
               <div className="moods">
                 {[
@@ -405,7 +409,9 @@ export function Chat({
               <div className="mine">{t.message}</div>
               <div className="theirs">
                 <Steps tools={t.tools} provider={t.usage.provider} />
-                <p>{t.answer}</p>
+                <p>
+                  <Prices text={t.answer} />
+                </p>
                 {t.cards?.length ? (
                   <div className="picks">
                     {t.cards.map((d) => (
@@ -529,8 +535,16 @@ export function Chat({
           )}
           {last?.pending && cart.delivery.profile?.address && (
             <p className="deliveryTo">
-              Deliver to {cart.delivery.profile.address} ·{" "}
-              {cart.delivery.profile.city}
+              Deliver to{" "}
+              <b className="key">
+                {cart.delivery.profile.address} · {cart.delivery.profile.city}
+              </b>
+              {cart.basket && (
+                <>
+                  <br />
+                  Total <b className="key">₹{cart.basket.total_inr}</b>
+                </>
+              )}
             </p>
           )}
           {!busy && last?.pending && (
@@ -616,7 +630,9 @@ export function Chat({
                 </span>
               </div>
             ))}
-            <h3>Total ₹{cart.basket.total_inr}</h3>
+            <h3 className="railTotal">
+              Total <span>₹{cart.basket.total_inr}</span>
+            </h3>
             {cart.basket.over_budget && <p>Above your saved budget</p>}
             <button onClick={() => cart.open()}>Review cart</button>
           </>
