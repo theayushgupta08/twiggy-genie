@@ -5,6 +5,7 @@
 | Blank menu or empty profile | Check /api/health first, then /api/catalogue?city=Bengaluru. Health only confirms the process responds. Verify Supabase is active, the TLS pooler URL is current and the six cities were seeded. |
 | MCP 401 | Expected before sign-in: the reply tells the assistant where to sign in. If it persists, disconnect and connect again, or use a fresh evaluation token as a bearer header. Browser login cookies cannot authenticate an external MCP session. |
 | “This link doesn’t work” on `/connect` | The assistant changed its redirect address or registered long ago. Remove it from the assistant and add it again. |
+| “This plugin tool is not enabled” in ChatGPT | A button on a card was not allowed to call the tool. Refresh the app in ChatGPT’s settings so it reads the current tool list, then start a new chat. Asking in words does not use the button. Approving, placing and cancelling always happen in the conversation. |
 | MCP 421 or 403 | Check the exact hostname and origin allowlists on Vercel. Do not use a wildcard for public hosts. |
 | Cart write returns 409 | Read the cart. A conflicting idempotency key, stale preview or changed restaurant may need a fresh review. Never retry placement blindly. |
 | Checkout requests approval twice | Look for a default budget overrun and a separate total above ₹2,000. Each approval rotates the confirmation ID. |

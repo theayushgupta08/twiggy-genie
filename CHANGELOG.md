@@ -1,5 +1,9 @@
 # Release notes
 
+## Cart buttons in ChatGPT
+
+Tools now say which ones a button on an assistant's card may use. Browsing and cart changes are allowed. Approving, placing and cancelling an order stay in the conversation.
+
 ## Connect ChatGPT, Claude and other assistants
 
 Assistants can now sign in with OAuth. Paste the MCP address, sign in to Genie and choose Allow. Tokens still work for scripts. Tools now say whether they only read or can change something, so assistants know when to ask first.

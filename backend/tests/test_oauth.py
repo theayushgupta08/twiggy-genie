@@ -128,6 +128,13 @@ def test_full_connection(client):
     assert len(listed) == 14
     assert listed["view_cart"]["annotations"]["readOnlyHint"] is True
     assert listed["place_order"]["annotations"]["destructiveHint"] is True
+    # Buttons may fill the cart. Committing an order stays in the conversation.
+    buttons = {n for n, t in listed.items() if t["_meta"]["openai/widgetAccessible"]}
+    assert {"add_to_cart", "update_cart", "view_cart"} <= buttons
+    assert set(listed) - buttons == {"approve_order", "place_order", "cancel_order"}
+    for name, tool in listed.items():
+        shown = ["model", "app"] if name in buttons else ["model"]
+        assert tool["_meta"]["ui"]["visibility"] == shown
     # A connected app reaches the tools and nothing else.
     client.cookies.clear()
     assert client.get("/api/profile", headers=bearer).status_code == 401
