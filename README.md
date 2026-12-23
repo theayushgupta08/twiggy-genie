@@ -32,7 +32,7 @@ No password is shared, because every login creates its own isolated profile.
 | Genie chat: streamed replies, visible steps for every tool call, live editable cart | Working | `/genie` |
 | Consent: preview, separate budget and above-₹2,000 approvals, single-use confirmation | Working | [Review tests](backend/tests/test_review.py) |
 | Diet and allergy rules, including ones stated only in chat | Working. Relies on menu labels | [Dialogue tests](backend/tests/test_dialogue.py) |
-| Evaluation on the 40 supplied intents | 35 pass, 0 constraint violations | [Evaluation](#evaluation) |
+| Evaluation on the 40 supplied intents | 35 pass, 0 constraint violations, both locally and on the live site | [Evaluation](#evaluation) |
 | English, Hindi and Hinglish requests | Partial. Common phrases only. Some replies stay in English | [Conversation evaluation](evals/conversations.py) |
 | Voice, delivery alerts, group orders, embeddable widget | Working where the browser supports them | [Walkthrough](docs/WALKTHROUGH.md) |
 | OAuth sign-in for MCP clients: discovery, open registration, PKCE, consent page | Working with the official MCP SDK client | [OAuth check](scripts/check_oauth.py), [tests](backend/tests/test_oauth.py) |
@@ -239,8 +239,9 @@ Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in th
 | Run | Task success | Cases with constraint violations | Mean tool calls | Mean chat time | p95 chat time | Model cost |
 |---|---:|---:|---:|---:|---:|---:|
 | Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 3.02 | 523 ms | 1,062 ms | $0 |
+| [Live site](evals/reports/live-assessment.json), 23 December 2026, one worker, Groq first | 35/40 (87.5%) | 0 | 3.10 | 6,182 ms | 14,355 ms | Not measured |
 
-These are local measurements with Gemini disabled. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. For a missing dish Genie now offers the closest safe choices, which still counts as a miss here. An earlier run on a different machine averaged 4,211 ms, so the two latencies are not comparable. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
+The first row is a local measurement with no model. In the live run Groq answered 34 of the 40 opening messages and Gemini one. Rules answered the other five openings and every follow-up, so follow-ups such as “review my order” use no quota. The model reported 15,377 tokens. Both runs miss the same five cases, so the model does not raise this score. It helps with phrasing the rules do not know. Live times include the network, the model and a free hosting tier. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. For a missing dish Genie now offers the closest safe choices, which still counts as a miss here. An earlier run on a different machine averaged 4,211 ms, so the two latencies are not comparable. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
 
 With the default v1 Compose stack running, run this from the repo root.
 
