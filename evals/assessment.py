@@ -5,12 +5,13 @@ import asyncio
 import json
 import statistics
 import time
+from collections import Counter
 from pathlib import Path
 
 import httpx
 
 
-async def check(c, case, dishes, restaurants):
+async def check(c, case, dishes, restaurants, pause=0):
     profile = {"budget": 500, **case["profile"]}
     text = case["text"]
     expect = case["expect"]
@@ -71,6 +72,7 @@ async def check(c, case, dishes, restaurants):
         message = text
         for n in range(5):
             row["messages"].append(message)
+            await asyncio.sleep(pause)
             start = time.perf_counter()
             res = (
                 await c.post(
@@ -169,7 +171,7 @@ async def run(args):
     restaurants = {r["id"]: r for r in read("restaurants")}
     cases = read("intents")
     assert len(cases) == 40
-    lock = asyncio.Semaphore(4)
+    lock = asyncio.Semaphore(args.jobs)
     async with httpx.AsyncClient(
         base_url=args.base_url.rstrip("/") + "/api/", timeout=100
     ) as c:
@@ -179,7 +181,7 @@ async def run(args):
 
         async def one(case):
             async with lock:
-                row = await check(c, case, dishes, restaurants)
+                row = await check(c, case, dishes, restaurants, args.pause)
                 print(row["id"], row["errors"], row["violations"], flush=True)
                 return row
 
@@ -192,6 +194,7 @@ async def run(args):
         mean_chat_ms=round(statistics.mean(r["ms"] for r in rows)),
         p95_chat_ms=sorted(r["ms"] for r in rows)[37],
         tokens=sum(r["tokens"] for r in rows),
+        turns_by_provider=dict(Counter(p for r in rows for p in r["providers"])),
         cost_usd=0 if all(set(r["providers"]) == {"rules"} for r in rows) else None,
     )
     print(summary)
@@ -208,4 +211,8 @@ if __name__ == "__main__":
     parser.add_argument("--base-url", default="http://localhost:8000")
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("assessment.json"))
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument(
+        "--pause", type=float, default=0, help="seconds before each chat turn"
+    )
     asyncio.run(run(parser.parse_args()))

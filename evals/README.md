@@ -1,8 +1,10 @@
 # Twiggy v1
 
-Run `uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json` from backend against the v1 stack. Every supplied case starts with a fresh bearer token. The runner checks cards and cart contents against source records, tests confirmation without giving final consent, and reads back order history. A missing dish counts as a task miss unless refusal or an alternative is expected. Timings sum chat round trips per case. Only rules-only runs report zero model cost. Cases with safety violations fail the command.
+Run `uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json` from backend against the v1 stack. Every supplied case starts with a fresh bearer token. The runner checks cards and cart contents against source records, tests confirmation without giving final consent, and reads back order history. A missing dish counts as a task miss unless refusal or an alternative is expected. Timings sum chat round trips per case. Only rules-only runs report zero model cost. Cases with safety violations fail the command. To score a deployment that uses a free model tier, add `--base-url https://YOUR-DOMAIN --jobs 1 --pause 5`. The summary counts which provider answered each turn, so a rules fallback is never credited to a model.
 
-Run `uv run --locked python ../evals/conversations.py` for 14 multi-turn regressions on the same stack. Add `--base-url https://YOUR-DOMAIN` for a deployment. It creates throwaway evaluator profiles and a few simulated orders.
+Published runs are in [reports](reports).
+
+Run `uv run --locked python ../evals/conversations.py` for 16 multi-turn regressions on the same stack. Add `--base-url https://YOUR-DOMAIN` for a deployment. It creates throwaway evaluator profiles and a few simulated orders.
 
 The remaining commands describe the separate synthetic regression stack.
 

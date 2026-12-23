@@ -1,6 +1,7 @@
 """Stateless MCP adapter. The ASGI boundary authenticates every HTTP request."""
 
 import os
+import re
 from functools import cache
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -42,7 +43,34 @@ def restricted(user, params):
     )
 
 
+CUISINES = {
+    "South Indian": (),
+    "North Indian": (),
+    "Chinese": ("indo chinese",),
+    "Street Food": ("chaat",),
+    "Healthy": ("healthy food",),
+    "Seafood": ("sea food",),
+    "Biryani": (),
+    "Desserts": ("dessert", "sweet", "sweets", "mithai"),
+}
+CUISINE = {
+    word: name for name, words in CUISINES.items() for word in (name.casefold(), *words)
+}
+
+
+def cuisine_in(text: str) -> str:
+    """Name the cuisine when that is all the words ask for."""
+    words = re.sub(r"[^\w]+", " ", text).casefold().split()
+    fillers = {"food", "cuisine", "restaurant", "restaurants", "dish", "dishes"}
+    return CUISINE.get(" ".join(words)) or CUISINE.get(
+        " ".join(w for w in words if w not in fillers), ""
+    )
+
+
 class Find(Avoid):
+    cuisine: str = Field(
+        "", description="One of: " + ", ".join(CUISINES) + ". Leave empty for any."
+    )
     city: str | None = None
     limit: int = Field(5, ge=1, le=20)
     offset: int = Field(0, ge=0)
@@ -51,6 +79,7 @@ class Find(Avoid):
 class Results(BaseModel):
     restaurants: list[catalogue.RestaurantMenu]
     total: int
+    note: str = ""
 
 
 class Menu(Avoid):
@@ -81,17 +110,31 @@ def search(user, params):
         **params.model_dump(exclude={"limit", "offset", "city", "exclude_allergens"}),
         city=city,
     )
+    filters.cuisine = cuisine_in(filters.cuisine) or filters.cuisine
     diner = restricted(user, params)
-    eligible = [
-        dish
-        for dish in catalogue.catalogue(filters).dishes
-        if not safety.problems([dish], diner)
-    ]
+
+    def matching():
+        dishes = catalogue.catalogue(filters).dishes
+        return [dish for dish in dishes if not safety.problems([dish], diner)]
+
+    eligible, note = matching(), ""
+    kind = cuisine_in(params.q)
+    if not eligible and kind and filters.cuisine in {"", kind}:
+        # Assistants often search "chinese" or "dessert" as if it were a dish.
+        filters.q, filters.cuisine = "", kind
+        eligible = matching()
+        note = f"No dish or restaurant is named {params.q!r}. These are from {kind} restaurants."
+    if not eligible:
+        note = (
+            f"Nothing in {city} fits every filter and the saved diet and allergies. "
+            "Try a shorter dish name, a cuisine, or relax price, time or spice. "
+            "Tell the user what changed. Never drop an allergy or diet to find a match."
+        )
     matches = catalogue.group(eligible)
     page = matches[params.offset : params.offset + params.limit]
     for restaurant in page:
         restaurant.dishes = restaurant.dishes[:3]
-    return Results(restaurants=page, total=len(matches))
+    return Results(restaurants=page, total=len(matches), note=note)
 
 
 def menu(user, params):
@@ -133,7 +176,7 @@ TOOLS = {
         lambda u, p: orders.recent(u, 5),
     ),
     "search_restaurants": Tool(
-        "Find open restaurants for the saved profile. Returns up to three matching dishes each. q searches dish and restaurant names. max_price (INR), max_spice and max_eta (minutes) are inclusive. Pass any allergy the user mentions as exclude_allergens.",
+        "Find open restaurants for the saved profile. Returns up to three matching dishes each. q searches dish and restaurant names, so keep it to a dish such as paneer. Use cuisine for a kind of food and min_spice 3 or more for spicy. When note is present, follow it. max_price (INR), max_spice and max_eta (minutes) are inclusive. Pass any allergy the user mentions as exclude_allergens.",
         Find,
         Results,
         search,

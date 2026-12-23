@@ -19,10 +19,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/evaluations",
-      "destination": "/index.html"
-    },
-    {
       "source": "/connect",
       "destination": "/index.html"
     },

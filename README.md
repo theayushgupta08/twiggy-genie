@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [Explore evaluation traces](https://twiggy-genie-ag08.vercel.app/evaluations) · [38-second walkthrough](docs/demo.mp4)
+[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [Evaluation reports](evals/reports) · [38-second walkthrough](docs/demo.mp4)
 
 Order a demo meal through a web conversation, or from ChatGPT, Claude and other MCP clients that support Streamable HTTP with OAuth sign-in or bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
@@ -158,7 +158,7 @@ To run the full two-user Python SDK check against the running stack, run `cd bac
 
 | Tool | Inputs and behavior |
 |---|---|
-| `search_restaurants` | Defaults to the profile city. Try `{"veg":true,"max_price":299,"max_eta":30,"min_spice":3,"exclude_allergens":["peanut"]}`. `max_spice` is also available. Each restaurant includes up to three matching dishes. Use limit and offset for paging. |
+| `search_restaurants` | Defaults to the profile city. `q` is a dish or restaurant name. A kind of food such as “chinese” or “dessert” also works. Read `note` when it is present. Try `{"veg":true,"max_price":299,"max_eta":30,"min_spice":3,"exclude_allergens":["peanut"]}`. `max_spice` is also available. Each restaurant includes up to three matching dishes. Use limit and offset for paging. |
 | `get_menu` | Pass restaurant_id and optional filters for the full eligible selection. |
 | `add_to_cart` | Pass item_id from a dish's id field, quantity and optional max_total_inr. |
 | `view_cart` | No arguments. Returns quantities, totals, ETA and safety warnings. |
@@ -234,11 +234,11 @@ Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in th
 
 ## Evaluation
 
-[Assessment report](frontend/public/assessment.json) · [40 supplied prompts](backend/app/v1/intents.json) · [Runner](evals/assessment.py)
+[Assessment report](evals/reports/assessment.json) · [40 supplied prompts](backend/app/v1/intents.json) · [Runner](evals/assessment.py)
 
 | Run | Task success | Cases with constraint violations | Mean tool calls | Mean chat time | p95 chat time | Model cost |
 |---|---:|---:|---:|---:|---:|---:|
-| Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 2.83 | 620 ms | 1,392 ms | $0 |
+| Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 3.02 | 523 ms | 1,062 ms | $0 |
 
 These are local measurements with Gemini disabled. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. For a missing dish Genie now offers the closest safe choices, which still counts as a miss here. An earlier run on a different machine averaged 4,211 ms, so the two latencies are not comparable. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
 
@@ -251,7 +251,7 @@ uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessme
 
 ### Multi-turn conversations
 
-The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 14 passed locally in rules mode. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. The version deployed later that day passed 13 of 14. The miss was intermittent and did not recur in 20 repeats. Limits invented by the model reproduce it, and those are now dropped. The version with that fix passed all 14 on the live site. It also runs against a deployment.
+The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 16 pass locally in rules mode. The live results below are from an earlier set of 14. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. The version deployed later that day passed 13 of 14. The miss was intermittent and did not recur in 20 repeats. Limits invented by the model reproduce it, and those are now dropped. The version with that fix passed all 14 on the live site. It also runs against a deployment.
 
 ```sh
 cd backend
@@ -271,10 +271,10 @@ uv run --locked python ../evals/run.py --output ../evals/results.json
 
 | Run | Tasks passed | Cases with violations | Mean calls | Mean chat time | p95 chat time | Model cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| [CI rules](frontend/public/benchmark.json) | 200/200 | 0 | 3.44 | 426 ms | 869 ms | $0 |
-| [Live deployment](frontend/public/sample.json) | 5/5 | 0 | 3.00 | 6,653 ms | 8,198 ms | Unknown |
+| [CI rules](evals/reports/benchmark.json) | 200/200 | 0 | 3.44 | 426 ms | 869 ms | $0 |
+| [Live deployment](evals/reports/sample.json) | 5/5 | 0 | 3.00 | 6,653 ms | 8,198 ms | Unknown |
 
-In the live rerun, Gemini handled all five opening prompts. The full run reported 1,309 model tokens. Expand each case on the dashboard to see which provider ran. No dollar charge was measured. For a separate provider check, run `uv run python ../scripts/latency.py --require-gemini` from backend with TWIGGY_URL set. A rules fallback will fail this probe even if it produced a correct answer.
+In the live rerun, Gemini handled all five opening prompts. The full run reported 1,309 model tokens. The report lists which provider ran for each case. No dollar charge was measured. For a separate provider check, run `uv run python ../scripts/latency.py --require-gemini` from backend with TWIGGY_URL set. A rules fallback will fail this probe even if it produced a correct answer.
 
 An [earlier live sample](evals/before-intent-fix.json) scored 3/5 with no safety violations. “Mujhe paneer chahiye” and a brief specifying diet, heat, price and timing both stopped at search. The interpreter now handles these requests as reversible cart edits. Explicit recommendation requests stay read-only and checkout still requires a separate review.
 
