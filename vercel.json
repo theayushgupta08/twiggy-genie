@@ -79,6 +79,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/menu",
+      "destination": "/index.html"
+    },
+    {
       "source": "/dashboard",
       "destination": "/index.html"
     }

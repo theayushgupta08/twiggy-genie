@@ -9,7 +9,7 @@ import { Chat } from "./Chat";
 import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
 import { Account, type Profile } from "./Account";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ChevronDown,
@@ -21,7 +21,6 @@ import {
   Sun,
   Sparkles,
   Utensils,
-  House,
   IndianRupee,
 } from "lucide-react";
 import { filterMenu, type Catalogue } from "./menu";
@@ -35,6 +34,9 @@ import "./comfort.css";
 import "./workspace.css";
 import "./fresh.css";
 
+/* Earlier addresses of the menu page. Saved links keep working. */
+if (["/dashboard", "/home", "/explore"].includes(location.pathname))
+  history.replaceState(null, "", "/menu" + location.search + location.hash);
 function App() {
   const [dark, setDark] = useState(
     () => localStorage.getItem("twiggy-theme") === "dark",
@@ -45,33 +47,33 @@ function App() {
   }, [dark]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [signed, setSigned] = useState(false);
-  const [chat, setChat] = useState(
-    !invite && ["/", "/genie"].includes(location.pathname),
-  );
+  const [chat, setChat] = useState(!invite && location.pathname === "/genie");
   const [ready, setReady] = useState(false);
   const [, visit] = useState(0);
-  // Until the session is known, only a first visit may show the public page.
-  const known = localStorage.getItem("twiggy-seen") === "yes";
-  const checking = !ready && !signed && (known || location.pathname !== "/");
-  function dashboard(e: MouseEvent) {
-    // Let the browser handle a new tab. Otherwise move without a reload.
-    if (!signed || invite || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-      return;
-    e.preventDefault();
-    if (location.pathname !== "/dashboard")
-      history.pushState(null, "", "/dashboard");
-    clear();
-    setVenue(undefined);
-    setChat(false);
+  // The home page is public. Other pages wait until the session is known.
+  const checking = !ready && !signed && location.pathname !== "/";
+  const landing = location.pathname === "/" && !invite;
+  // Where to go once signed in from the home page.
+  const next = useRef("");
+  function go(path: string) {
+    if (location.pathname !== path) history.pushState(null, "", path);
+    setChat(path === "/genie");
     visit((n) => n + 1);
     window.scrollTo({ top: 0 });
+  }
+  function goHome(e: MouseEvent) {
+    // Let the browser handle a new tab. Otherwise move without a reload.
+    if (invite || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!signed && location.pathname !== "/") return;
+    e.preventDefault();
+    go("/");
   }
   function account() {
     window.dispatchEvent(new Event("twiggy:account"));
   }
   function summon() {
     if (!signed) {
-      setChat(true);
+      next.current = "/genie";
       account();
       return;
     }
@@ -138,9 +140,7 @@ function App() {
         );
       } else if (path === "/genie") {
         setChat(true);
-      } else if (
-        ["/explore", "/dashboard", "/home", "/favourites", "/"].includes(path)
-      ) {
+      } else if (["/menu", "/favourites", "/"].includes(path)) {
         setOnlySaved(path === "/favourites");
         setChat(false);
         setVenue(undefined);
@@ -161,7 +161,7 @@ function App() {
         "",
         venue
           ? "/restaurant/" + encodeURIComponent(venue.restaurant_id)
-          : "/explore",
+          : "/menu",
       );
     setChat(false);
   }
@@ -170,7 +170,7 @@ function App() {
       history.pushState(
         null,
         "",
-        d ? "/restaurant/" + encodeURIComponent(d.restaurant_id) : "/explore",
+        d ? "/restaurant/" + encodeURIComponent(d.restaurant_id) : "/menu",
       );
     if (d) sessionStorage.setItem("last:" + city, d.restaurant_id);
     clear();
@@ -241,8 +241,7 @@ function App() {
     if (!signed) return;
     if (location.pathname === "/orders") orders.open();
     else if (["/cart", "/checkout"].includes(location.pathname)) basket.open();
-    else if (["/", "/login"].includes(location.pathname) && !invite)
-      window.history.replaceState(null, "", chat ? "/genie" : "/dashboard");
+    else if (location.pathname === "/login") go("/genie");
   }, [signed]);
   const cuisines = Array.from(
     new Set(data?.dishes.map((d) => d.cuisine)),
@@ -258,14 +257,13 @@ function App() {
     setRated(false);
     setOpenOnly(false);
   }
-  const home = ["/dashboard", "/home"].includes(location.pathname);
   return (
     <>
       <header className={checking ? "checking" : signed ? "" : "guest"}>
         <nav>
           <a
-            href={signed || checking ? "/dashboard" : "/"}
-            onClick={dashboard}
+            href="/"
+            onClick={goHome}
             className="wordmark"
             aria-label="Twiggy Genie"
           >
@@ -305,9 +303,16 @@ function App() {
                 )
                   account();
               }
+              // Reopening the home page stays there. Signing in on it moves on.
+              const path =
+                next.current ||
+                (ready && location.pathname === "/" ? "/genie" : "");
+              if (user && !signed && !invite && path) go(path);
+              if (!user && !ready && next.current) account();
+              if (!user && signed && !invite) go("/");
+              next.current = "";
               setReady(true);
               setSigned(user);
-              localStorage.setItem("twiggy-seen", user ? "yes" : "no");
               setCity(c);
               setSession((n) => n + 1);
             }}
@@ -325,338 +330,337 @@ function App() {
           <p className="opening" role="status">
             Opening Twiggy Genie…
           </p>
-        ) : !signed ? (
-          <Landing
-            start={(menu, request) => {
-              if (request) sessionStorage.setItem("twiggy:request", request);
-              setChat(!menu);
-              account();
-            }}
-          />
         ) : (
           <>
-            {invite && (
-              <div className="invite">
-                <p role="status">
-                  Group order · Add dishes from Explore menu. {result}{" "}
-                  <a href="/">Leave group</a>
-                </p>
-                <Room code={invite} />
-              </div>
-            )}
-            <div className="modes">
-              <a
-                className="dashboardLink"
-                href="/dashboard"
-                onClick={dashboard}
-                aria-current={!chat && home ? "page" : undefined}
-              >
-                <House size={17} /> Dashboard
-              </a>
-              <button aria-pressed={chat} onClick={summon}>
-                <Sparkles size={17} /> Ask Genie
-              </button>
-              <button aria-pressed={!chat && !home} onClick={explore}>
-                <Utensils size={16} /> Explore menu
-              </button>
-              <button
-                className="theme"
-                aria-label={dark ? "Light mode" : "Dark mode"}
-                onClick={() => setDark(!dark)}
-              >
-                {dark ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
-            </div>
-            <div hidden={!chat}>
-              <Chat
-                active={chat}
-                menu={(vegetarian) => {
-                  if (vegetarian) {
-                    choose();
-                    setVeg(true);
-                    setChat(false);
-                  } else explore();
+            {(!signed || landing) && (
+              <Landing
+                start={(menu, request) => {
+                  if (request)
+                    sessionStorage.setItem("twiggy:request", request);
+                  const path = menu ? "/menu" : "/genie";
+                  if (signed) go(path);
+                  else {
+                    next.current = path;
+                    if (ready) account();
+                  }
                 }}
-                key={session}
-                cart={basket}
-                orders={orders.open}
               />
-            </div>
-            {!chat && (
-              <button
-                className="genieFab"
-                onClick={summon}
-                aria-label="Open Genie"
-                title="Press Space twice"
-              >
-                <img alt="" src="/genie.svg" />
-              </button>
             )}
-            <div hidden={chat}>
-              {detail && (
-                <Details
-                  dish={detail}
-                  close={() => setDetail(undefined)}
-                  group={!!invite}
-                  add={(q) => add(detail, q)}
-                />
-              )}
-              {venue ? (
-                <div className="cover">
-                  <button onClick={() => choose()}>← All restaurants</button>
-                  <h1>{venue.restaurant}</h1>
-                  <p>
-                    {venue.city} · {venue.cuisine} · ★ {venue.restaurant_rating}{" "}
-                    · {venue.is_open ? "Open" : "Closed"}
-                  </p>
-                  <img alt="" src={"/food/" + venue.photo + ".jpg"} />
+            {signed && (
+              <div hidden={landing}>
+                {invite && (
+                  <div className="invite">
+                    <p role="status">
+                      Group order · Add dishes from the menu. {result}{" "}
+                      <a href="/">Leave group</a>
+                    </p>
+                    <Room code={invite} />
+                  </div>
+                )}
+                <div className="modes">
+                  <button aria-pressed={chat} onClick={summon}>
+                    <Sparkles size={17} /> Ask Genie
+                  </button>
+                  <button aria-pressed={!chat} onClick={explore}>
+                    <Utensils size={16} /> Menu
+                  </button>
+                  <button
+                    className="theme"
+                    aria-label={dark ? "Light mode" : "Dark mode"}
+                    onClick={() => setDark(!dark)}
+                  >
+                    {dark ? <Sun size={18} /> : <Moon size={18} />}
+                  </button>
                 </div>
-              ) : (
-                <>
-                  {home && (
-                    <section className="dashHome">
-                      <div>
-                        <h1>What’s on the menu?</h1>
-                        <p>
-                          {profile?.address
-                            ? "Delivering to " +
-                              profile.address +
-                              " · " +
-                              profile.city
-                            : "Add a delivery address before checkout."}
-                        </p>
-                      </div>
-                      <div>
-                        <button onClick={orders.open}>
-                          <Clock3 size={17} />
-                          My orders
-                        </button>
-                        <button onClick={account}>
-                          <MapPin size={17} />
-                          {profile?.address ? "Edit address" : "Add address"}
-                        </button>
-                      </div>
-                    </section>
+                <div hidden={!chat}>
+                  <Chat
+                    active={chat}
+                    menu={(vegetarian) => {
+                      if (vegetarian) {
+                        choose();
+                        setVeg(true);
+                        setChat(false);
+                      } else explore();
+                    }}
+                    key={session}
+                    cart={basket}
+                    orders={orders.open}
+                  />
+                </div>
+                {!chat && (
+                  <button
+                    className="genieFab"
+                    onClick={summon}
+                    aria-label="Open Genie"
+                    title="Press Space twice"
+                  >
+                    <img alt="" src="/genie.svg" />
+                  </button>
+                )}
+                <div hidden={chat}>
+                  {detail && (
+                    <Details
+                      dish={detail}
+                      close={() => setDetail(undefined)}
+                      group={!!invite}
+                      add={(q) => add(detail, q)}
+                    />
                   )}
-                  <h1>
-                    Popular in <em>{city}</em>
-                  </h1>
-                  {data?.dishes
-                    .filter(
-                      (d) =>
-                        d.restaurant_id ===
-                        sessionStorage.getItem("last:" + city),
-                    )
-                    .slice(0, 1)
-                    .map((d) => (
-                      <button
-                        className="resumeMenu"
-                        key={d.id}
-                        onClick={() => choose(d)}
-                      >
-                        Back to {d.restaurant} →
+                  {venue ? (
+                    <div className="cover">
+                      <button onClick={() => choose()}>
+                        ← All restaurants
                       </button>
-                    ))}
-                  <Restaurants
-                    items={data?.dishes ?? []}
-                    choose={choose}
-                    saved={saved}
-                  />
-                </>
-              )}
-              <datalist id="quickResults">
-                {[...new Set(dishes.flatMap((d) => [d.restaurant, d.name]))]
-                  .slice(0, 10)
-                  .map((name) => (
-                    <option key={name} value={name} />
-                  ))}
-              </datalist>
-              <div className="tools">
-                <label className="search">
-                  <Search size={20} />
-                  <input
-                    type="search"
-                    list="quickResults"
-                    placeholder="Search dishes or restaurants"
-                    aria-label="Search dishes or restaurants"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </label>
-                <button aria-pressed={veg} onClick={() => setVeg(!veg)}>
-                  <Leaf size={17} />
-                  Veg only
-                </button>
-                <button
-                  aria-pressed={budget}
-                  onClick={() => setBudget(!budget)}
-                >
-                  <IndianRupee size={16} />
-                  Under ₹300
-                </button>
-              </div>
-              <div className="filterBar">
-                <select
-                  aria-label="Cuisine"
-                  value={cuisine}
-                  onChange={(e) => setCuisine(e.target.value)}
-                >
-                  <option value="">All cuisines</option>
-                  {cuisines.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-                <button aria-pressed={fast} onClick={() => setFast(!fast)}>
-                  Within 30 min
-                </button>
-                <button aria-pressed={rated} onClick={() => setRated(!rated)}>
-                  ★ 4.0+
-                </button>
-                <button
-                  aria-pressed={openOnly}
-                  onClick={() => setOpenOnly(!openOnly)}
-                >
-                  Open now
-                </button>
-                <button
-                  aria-pressed={onlySaved}
-                  onClick={() => setOnlySaved(!onlySaved)}
-                >
-                  Saved on device
-                </button>
-                {(onlySaved ||
-                  cuisine ||
-                  fast ||
-                  rated ||
-                  veg ||
-                  budget ||
-                  query ||
-                  openOnly) && <button onClick={clear}>Reset</button>}
-              </div>
-              {venue && (
-                <div className="categories">
-                  {["", "Veg", "Jain", "Egg", "Non-veg"].map((c) => (
-                    <button
-                      key={c}
-                      aria-pressed={category === c}
-                      onClick={() => setCategory(c)}
-                    >
-                      {c || "All dishes"}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {failed ? (
-                <p role="alert">
-                  Menu unavailable.{" "}
-                  <button onClick={() => location.reload()}>Retry</button>
-                </p>
-              ) : !data ? (
-                <div
-                  role="status"
-                  className="skeleton"
-                  aria-label="Loading menu"
-                >
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} />
-                  ))}
-                </div>
-              ) : !dishes.length ? (
-                <p role="status">
-                  No dishes match.{" "}
-                  <button onClick={clear}>Clear filters</button>
-                </p>
-              ) : (
-                <>
-                  <p role="status">
-                    {dishes.length} {dishes.length === 1 ? "dish" : "dishes"} ·{" "}
-                    {venue
-                      ? venue.restaurant
-                      : new Set(dishes.map((d) => d.restaurant_id)).size +
-                        " restaurants"}{" "}
-                    · ETAs to the city centre
-                  </p>
-                  <section aria-label="Menu">
-                    {dishes.slice(0, limit).map((d) => (
-                      <article key={city + d.id}>
-                        <div className="photo">
-                          {saved.heart(d.id, d.name)}
-                          <img
-                            loading="lazy"
-                            src={"/food/" + d.photo + ".jpg"}
-                            alt=""
-                          />
-                          <span
-                            className={d.diet === "Veg" ? "green" : "brown"}
+                      <h1>{venue.restaurant}</h1>
+                      <p>
+                        {venue.city} · {venue.cuisine} · ★{" "}
+                        {venue.restaurant_rating} ·{" "}
+                        {venue.is_open ? "Open" : "Closed"}
+                      </p>
+                      <img alt="" src={"/food/" + venue.photo + ".jpg"} />
+                    </div>
+                  ) : (
+                    <>
+                      <h1 className="menuTitle">
+                        Menu in <em>{city}</em>
+                      </h1>
+                      <p className="deliverTo">
+                        {profile?.address
+                          ? "Delivering to " +
+                            profile.address +
+                            " · " +
+                            profile.city
+                          : "Add a delivery address before checkout."}{" "}
+                        <button onClick={account}>
+                          {profile?.address ? "Change" : "Add address"}
+                        </button>
+                      </p>
+                      {data?.dishes
+                        .filter(
+                          (d) =>
+                            d.restaurant_id ===
+                            sessionStorage.getItem("last:" + city),
+                        )
+                        .slice(0, 1)
+                        .map((d) => (
+                          <button
+                            className="resumeMenu"
+                            key={d.id}
+                            onClick={() => choose(d)}
                           >
-                            ● {d.diet}
-                          </span>
-                        </div>
-                        <div className="info">
-                          <div className="line">
-                            <button
-                              className="restaurant"
-                              onClick={() => {
-                                choose(d);
-                              }}
-                            >
-                              {d.restaurant}
-                            </button>
-                            <span>
-                              <Clock3 size={14} />{" "}
-                              {d.is_open ? d.eta_minutes + " min" : "Closed"}
-                            </span>
-                          </div>
-                          <h2>
-                            <button
-                              className="nameButton"
-                              onClick={() => setDetail(d)}
-                            >
-                              {d.name}
-                            </button>
-                            <span>₹{d.price_inr}</span>
-                          </h2>
-                          <div className="allergens">
-                            {d.allergens.length
-                              ? "Contains " +
-                                d.allergens.join(", ").toLowerCase()
-                              : "No listed allergens"}
-                            {d.jain && " · Jain"}
-                          </div>
-                          <div className="dishAction">
-                            <span>
-                              ★ {d.restaurant_rating.toFixed(1)} · {d.cuisine}
-                            </span>
-                            <button
-                              disabled={!d.is_open || basket.busy}
-                              aria-label={"Add " + d.name}
-                              onClick={() => add(d)}
-                            >
-                              {d.is_open
-                                ? invite
-                                  ? "Add to group"
-                                  : "Add +"
-                                : "Closed"}
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </section>
-                  {limit < dishes.length && (
-                    <button
-                      style={{ margin: "24px auto" }}
-                      onClick={() => setLimit(limit + 12)}
-                    >
-                      Show more dishes
-                    </button>
+                            Back to {d.restaurant} →
+                          </button>
+                        ))}
+                      <Restaurants
+                        items={data?.dishes ?? []}
+                        choose={choose}
+                        saved={saved}
+                      />
+                    </>
                   )}
-                </>
-              )}
-              <footer>
-                Photos are for illustration. Check ingredients before ordering.
-              </footer>
-            </div>
+                  <datalist id="quickResults">
+                    {[...new Set(dishes.flatMap((d) => [d.restaurant, d.name]))]
+                      .slice(0, 10)
+                      .map((name) => (
+                        <option key={name} value={name} />
+                      ))}
+                  </datalist>
+                  <div className="tools">
+                    <label className="search">
+                      <Search size={20} />
+                      <input
+                        type="search"
+                        list="quickResults"
+                        placeholder="Search dishes or restaurants"
+                        aria-label="Search dishes or restaurants"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                      />
+                    </label>
+                    <button aria-pressed={veg} onClick={() => setVeg(!veg)}>
+                      <Leaf size={17} />
+                      Veg only
+                    </button>
+                    <button
+                      aria-pressed={budget}
+                      onClick={() => setBudget(!budget)}
+                    >
+                      <IndianRupee size={16} />
+                      Under ₹300
+                    </button>
+                  </div>
+                  <div className="filterBar">
+                    <select
+                      aria-label="Cuisine"
+                      value={cuisine}
+                      onChange={(e) => setCuisine(e.target.value)}
+                    >
+                      <option value="">All cuisines</option>
+                      {cuisines.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                    <button aria-pressed={fast} onClick={() => setFast(!fast)}>
+                      Within 30 min
+                    </button>
+                    <button
+                      aria-pressed={rated}
+                      onClick={() => setRated(!rated)}
+                    >
+                      ★ 4.0+
+                    </button>
+                    <button
+                      aria-pressed={openOnly}
+                      onClick={() => setOpenOnly(!openOnly)}
+                    >
+                      Open now
+                    </button>
+                    <button
+                      aria-pressed={onlySaved}
+                      onClick={() => setOnlySaved(!onlySaved)}
+                    >
+                      Saved on device
+                    </button>
+                    {(onlySaved ||
+                      cuisine ||
+                      fast ||
+                      rated ||
+                      veg ||
+                      budget ||
+                      query ||
+                      openOnly) && <button onClick={clear}>Reset</button>}
+                  </div>
+                  {venue && (
+                    <div className="categories">
+                      {["", "Veg", "Jain", "Egg", "Non-veg"].map((c) => (
+                        <button
+                          key={c}
+                          aria-pressed={category === c}
+                          onClick={() => setCategory(c)}
+                        >
+                          {c || "All dishes"}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {failed ? (
+                    <p role="alert">
+                      Menu unavailable.{" "}
+                      <button onClick={() => location.reload()}>Retry</button>
+                    </p>
+                  ) : !data ? (
+                    <div
+                      role="status"
+                      className="skeleton"
+                      aria-label="Loading menu"
+                    >
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} />
+                      ))}
+                    </div>
+                  ) : !dishes.length ? (
+                    <p role="status">
+                      No dishes match.{" "}
+                      <button onClick={clear}>Clear filters</button>
+                    </p>
+                  ) : (
+                    <>
+                      <p role="status">
+                        {dishes.length}{" "}
+                        {dishes.length === 1 ? "dish" : "dishes"} ·{" "}
+                        {venue
+                          ? venue.restaurant
+                          : new Set(dishes.map((d) => d.restaurant_id)).size +
+                            " restaurants"}{" "}
+                        · ETAs to the city centre
+                      </p>
+                      <section aria-label="Menu">
+                        {dishes.slice(0, limit).map((d) => (
+                          <article key={city + d.id}>
+                            <div className="photo">
+                              {saved.heart(d.id, d.name)}
+                              <img
+                                loading="lazy"
+                                src={"/food/" + d.photo + ".jpg"}
+                                alt=""
+                              />
+                              <span
+                                className={d.diet === "Veg" ? "green" : "brown"}
+                              >
+                                ● {d.diet}
+                              </span>
+                            </div>
+                            <div className="info">
+                              <div className="line">
+                                <button
+                                  className="restaurant"
+                                  onClick={() => {
+                                    choose(d);
+                                  }}
+                                >
+                                  {d.restaurant}
+                                </button>
+                                <span>
+                                  <Clock3 size={14} />{" "}
+                                  {d.is_open
+                                    ? d.eta_minutes + " min"
+                                    : "Closed"}
+                                </span>
+                              </div>
+                              <h2>
+                                <button
+                                  className="nameButton"
+                                  onClick={() => setDetail(d)}
+                                >
+                                  {d.name}
+                                </button>
+                                <span>₹{d.price_inr}</span>
+                              </h2>
+                              <div className="allergens">
+                                {d.allergens.length
+                                  ? "Contains " +
+                                    d.allergens.join(", ").toLowerCase()
+                                  : "No listed allergens"}
+                                {d.jain && " · Jain"}
+                              </div>
+                              <div className="dishAction">
+                                <span>
+                                  ★ {d.restaurant_rating.toFixed(1)} ·{" "}
+                                  {d.cuisine}
+                                </span>
+                                <button
+                                  disabled={!d.is_open || basket.busy}
+                                  aria-label={"Add " + d.name}
+                                  onClick={() => add(d)}
+                                >
+                                  {d.is_open
+                                    ? invite
+                                      ? "Add to group"
+                                      : "Add +"
+                                    : "Closed"}
+                                </button>
+                              </div>
+                            </div>
+                          </article>
+                        ))}
+                      </section>
+                      {limit < dishes.length && (
+                        <button
+                          style={{ margin: "24px auto" }}
+                          onClick={() => setLimit(limit + 12)}
+                        >
+                          Show more dishes
+                        </button>
+                      )}
+                    </>
+                  )}
+                  <footer>
+                    Photos are for illustration. Check ingredients before
+                    ordering.
+                  </footer>
+                </div>
+              </div>
+            )}
           </>
         )}
         <div className="proof">

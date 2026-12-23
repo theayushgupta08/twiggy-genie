@@ -106,11 +106,12 @@ export function Chat({
   const engaged = !!(busy || turns.length || listening || draft);
   /* Choosing a request on the home page is asking for it: send it once here. */
   useEffect(() => {
+    if (!active) return;
     const chosen = sessionStorage.getItem("twiggy:request");
     if (!chosen) return;
     const timer = setTimeout(() => send(chosen), 200);
     return () => clearTimeout(timer);
-  }, []);
+  }, [active]);
   useEffect(() => {
     if (!active) {
       listen(false);
@@ -272,7 +273,7 @@ export function Chat({
         >
           <ShoppingBag size={16} /> Cart
         </button>
-        <button aria-label="Explore menu" onClick={() => menu()}>
+        <button onClick={() => menu()}>
           <Utensils size={16} /> Menu
         </button>
       </div>
