@@ -1,5 +1,7 @@
-.dashboardLink,
-.dashHome button,
+/* Everything behind sign-in. Takes no part in layout, so main lays it out. */
+.signedIn:not([hidden]) {
+  display: contents;
+}
 .panelTabs button,
 .addressBox button {
   display: inline-flex;
@@ -14,32 +16,6 @@
   min-height: 42px;
   font-weight: 700;
   text-decoration: none;
-}
-.dashHome {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 24px;
-  margin-bottom: 26px;
-  background: linear-gradient(110deg, var(--soft), var(--panel));
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  overflow-wrap: anywhere;
-}
-.dashHome h1 {
-  font-size: clamp(24px, 3vw, 38px);
-  margin: 8px 0;
-}
-.dashHome p {
-  margin: 0;
-  color: var(--muted);
-}
-.dashHome div:last-child {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 body:has(.geniePage) #root {
   display: flex;
@@ -69,13 +45,12 @@ body:has(.geniePage) header nav {
   border-bottom: 1px solid var(--line);
   position: static;
 }
-.geniePage .modes button,
-.geniePage .dashboardLink {
+.geniePage .modes button {
   font-size: 14px;
   height: 36px;
   min-height: 36px;
 }
-.geniePage > div:has(> .genieGrid):not([hidden]) {
+.geniePage > .signedIn > div:has(> .genieGrid):not([hidden]) {
   flex: 1;
   min-height: 0;
 }
@@ -277,11 +252,6 @@ body:has(.geniePage) header nav {
   }
 }
 @media (max-width: 600px) {
-  .modes .dashboardLink {
-    font-size: 12px;
-    padding-inline: 9px;
-    min-height: 38px;
-  }
   .modes button:not(.theme) svg,
   .geniePage .modes button[aria-pressed="true"] {
     display: none;
@@ -312,13 +282,6 @@ body:has(.geniePage) header nav {
   }
   .geniePage .conversation .voice {
     padding-bottom: env(safe-area-inset-bottom);
-  }
-  .dashHome {
-    padding: 14px;
-  }
-  .dashHome button {
-    font-size: 13px;
-    padding: 0 9px;
   }
 }
 .geniePage .conversation.engaged .stage {

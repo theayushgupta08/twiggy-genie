@@ -32,7 +32,7 @@ with sync_playwright() as runtime:
     button("Sign in").click()
     button("Try a demo account").click()
     expect(button("Profile")).to_be_visible()
-    button("Explore menu").click()
+    button("Menu").click()
     page.get_by_label("Search dishes or restaurants").fill("Jain Paneer Kadhai")
     page.route(
         "**/api/cart/items",
@@ -80,7 +80,13 @@ with sync_playwright() as runtime:
     check_width()
     print("Preview fits three widths")
     page.goto(base + "/dashboard")
-    expect(button("My orders")).to_be_visible()
+    expect(page).to_have_url(base + "/menu")
+    expect(page.get_by_role("heading", name="Menu in")).to_be_visible()
+    expect(page.get_by_text("Dashboard")).to_have_count(0)
+    page.get_by_role("link", name="Twiggy Genie").click()
+    expect(page).to_have_url(base + "/")
+    button("Browse the menu").click()
+    expect(page).to_have_url(base + "/menu")
     button("Ask Genie").click()
     expect(page).to_have_url(base + "/genie")
     button("Chats").click()
