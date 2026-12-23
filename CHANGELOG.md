@@ -1,5 +1,9 @@
 # Release notes
 
+## Hidden scroll bars
+
+Scroll bars are hidden on every page. Wheel, touch and keyboard scrolling work as before, and sideways rows can be dragged with a mouse.
+
 ## Home and menu
 
 The home page is now at `/` for everyone, signed in or not. The dashboard is gone: the menu lives at `/menu`, and the old `/dashboard`, `/home` and `/explore` links open it. Navigation is down to Ask Genie and Menu.

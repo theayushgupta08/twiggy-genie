@@ -1,6 +1,7 @@
 import { Install } from "./Alerts";
 import { Landing } from "./Landing";
 import { Developers } from "./Developers";
+import { dragStrips } from "./drag";
 import { Evaluations } from "./Lab";
 import { Room, invite, contribute } from "./Extras";
 import { Restaurants, Details, useSaved } from "./Discovery";
@@ -34,6 +35,7 @@ import "./comfort.css";
 import "./workspace.css";
 import "./fresh.css";
 
+dragStrips();
 /* Earlier addresses of the menu page. Saved links keep working. */
 if (["/dashboard", "/home", "/explore"].includes(location.pathname))
   history.replaceState(null, "", "/menu" + location.search + location.hash);

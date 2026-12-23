@@ -3,7 +3,6 @@ dialog.history {
   max-height: 94dvh;
   overflow: auto;
   padding: clamp(14px, 4vw, 26px);
-  scrollbar-width: thin;
 }
 .history h2 {
   letter-spacing: 0;
