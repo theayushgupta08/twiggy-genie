@@ -310,7 +310,8 @@ function App() {
               if (user && !signed && !invite && path) go(path);
               if (!user && !ready && next.current) account();
               if (!user && signed && !invite) go("/");
-              next.current = "";
+              // Keep the choice until someone signs in, however fast they clicked.
+              if (user) next.current = "";
               setReady(true);
               setSigned(user);
               setCity(c);

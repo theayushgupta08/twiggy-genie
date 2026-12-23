@@ -28,11 +28,17 @@ with sync_playwright() as runtime:
     page.goto(base + "/orders")
     expect(page.get_by_role("dialog")).to_be_visible()
     expect(button("Try a demo account")).to_be_visible()
-    page.goto(base + "/")
-    button("Sign in").click()
+    # A click before the session check returns must still lead to the menu.
+    page.route(
+        "**/api/profile",
+        lambda route: (page.wait_for_timeout(1500), route.continue_()),
+        times=1,
+    )
+    page.goto(base + "/", wait_until="commit")
+    button("Browse the menu").click()
     button("Try a demo account").click()
     expect(button("Profile")).to_be_visible()
-    button("Menu").click()
+    expect(page).to_have_url(base + "/menu")
     page.get_by_label("Search dishes or restaurants").fill("Jain Paneer Kadhai")
     page.route(
         "**/api/cart/items",
