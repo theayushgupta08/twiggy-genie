@@ -47,6 +47,11 @@ jobs:
       - run: curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/catalogue | grep synthetic > /dev/null
       - run: uv run --locked python ../scripts/check_auth.py
         working-directory: backend
+      - name: Connect as an assistant would, through OAuth
+        run: uv run --locked python ../scripts/check_oauth.py
+        working-directory: backend
+        env:
+          TWIGGY_URL: http://localhost:5173
       - name: Exercise all MCP tools over Streamable HTTP
         run: uv run --locked python ../scripts/check_mcp.py
         working-directory: backend

@@ -10,6 +10,7 @@ from . import (
     groups,
     identity,
     mcp_server,
+    oauth,
     orders,
     preferences,
     push,
@@ -23,6 +24,7 @@ app.add_middleware(RewriteQuery)
 app.add_middleware(Diagnostics)
 app.include_router(identity.router)
 app.include_router(account.router)
+app.include_router(oauth.router)
 app.include_router(push.router)
 
 

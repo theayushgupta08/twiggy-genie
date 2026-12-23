@@ -33,6 +33,7 @@ export function Developers() {
       .then(setTools)
       .catch(() => setTools([]));
   }, []);
+  const [copied, setCopied] = useState(false);
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -88,13 +89,70 @@ export function Developers() {
         <img className="labLogo" alt="" src="/genie.svg" /> Twiggy Genie
       </a>{" "}
       · <a href="/evaluations">Evaluation results</a>
-      <h1>Connect to Twiggy MCP</h1>
+      <h1>Order from your own assistant</h1>
       <p>
-        Try a demo order from a client supporting Streamable HTTP and bearer
-        headers. No payment or real delivery is involved.
+        Give your assistant this address, then sign in when it opens Genie. No
+        payment or real delivery is involved.
       </p>
-      <code>{endpoint}</code>
-      <h2>1. Create a test user</h2>
+      <div className="switches">
+        <code>{endpoint}</code>
+        <button
+          onClick={() =>
+            navigator.clipboard.writeText(endpoint).then(
+              () => setCopied(true),
+              () => {},
+            )
+          }
+        >
+          <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
+        </button>
+      </div>
+      <details open>
+        <summary>ChatGPT</summary>
+        <ol>
+          <li>
+            On the web, open Settings, then Apps, then Advanced settings, and
+            turn on Developer mode. Not every plan has it.
+          </li>
+          <li>Choose Create app and paste the address.</li>
+          <li>Pick OAuth for sign-in and create it.</li>
+          <li>Sign in to Genie and choose Allow.</li>
+          <li>In a new chat, add the app and ask for food.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Claude</summary>
+        <ol>
+          <li>Open Settings, then Connectors.</li>
+          <li>Choose Add custom connector and paste the address.</li>
+          <li>Choose Connect, sign in to Genie and choose Allow.</li>
+        </ol>
+        <p>In Claude Code, run this, then type /mcp to sign in.</p>
+        <pre>{`claude mcp add --transport http twiggy ${endpoint}`}</pre>
+      </details>
+      <details>
+        <summary>Gemini CLI</summary>
+        <p>Run this, then type /mcp auth twiggy inside Gemini CLI.</p>
+        <pre>{`gemini mcp add --transport http twiggy ${endpoint}`}</pre>
+      </details>
+      <details>
+        <summary>Cursor</summary>
+        <p>Add this to your MCP settings, then sign in when Cursor asks.</p>
+        <pre>
+          {JSON.stringify(
+            { mcpServers: { twiggy: { url: endpoint } } },
+            null,
+            2,
+          )}
+        </pre>
+      </details>
+      <p>
+        Then try: “Find a veg dinner under ₹300 and show me the order before
+        placing it.”
+      </p>
+      <h2>Test with a token instead</h2>
+      <p>For scripts and clients that send their own Authorization header.</p>
+      <h3>1. Create a test user</h3>
       <p>
         Each token gets an isolated vegetarian profile in Bengaluru with a
         peanut allergy and a ₹500 default budget. Tokens expire after 24 hours.
@@ -120,14 +178,14 @@ export function Developers() {
         <summary>Generate with curl instead</summary>
         <pre>{`curl -fsS '${base}/api/eval/token' -H 'Content-Type: application/json' -d '${JSON.stringify(profile)}'`}</pre>
       </details>
-      <h2>2. Connect a client</h2>
+      <h3>2. Connect a client</h3>
       <p>
         In MCP Inspector choose Streamable HTTP, paste the endpoint and set the
         Authorization header to Bearer followed by a space and your token.
         Connect and select List Tools, then try view_cart.
       </p>
       <details>
-        <summary>Cursor configuration</summary>
+        <summary>Configuration file</summary>
         <p>
           Replace YOUR_TOKEN in your private user settings. Keep credentials out
           of the repository.
@@ -139,7 +197,7 @@ export function Developers() {
         <p>Set TOKEN privately in your shell before running this command.</p>
         <pre>{`npx -y @modelcontextprotocol/inspector@2.20.0 --cli ${endpoint} --transport http --method tools/list --header "Authorization: Bearer $TOKEN"`}</pre>
       </details>
-      <h2>3. Inspect the tools</h2>
+      <h2>What it can do</h2>
       <p>
         Search for a meal, add it to the cart and call preview_order. Show the
         preview and wait for explicit approval before calling place_order.

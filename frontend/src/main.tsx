@@ -1,6 +1,7 @@
 import { Install } from "./Alerts";
 import { Landing } from "./Landing";
 import { Developers } from "./Developers";
+import { Connect } from "./Connect";
 import { dragStrips } from "./drag";
 import { Evaluations } from "./Lab";
 import { Room, invite, contribute } from "./Extras";
@@ -692,6 +693,8 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   location.pathname === "/developers" ? (
     <Developers />
+  ) : location.pathname === "/connect" ? (
+    <Connect />
   ) : location.pathname === "/evaluations" ? (
     <Evaluations />
   ) : (

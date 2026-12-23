@@ -98,6 +98,39 @@ with sync_playwright() as runtime:
     button("Chats").click()
     page.locator(".threads button[title]").first.click()
     expect(button("Place order")).to_be_visible()
+    # An assistant such as ChatGPT sends the person here to sign in and allow it.
+    back = "https://chatgpt.com/connector/oauth/check"
+    client = page.request.post(
+        base + "/api/oauth/register",
+        data={"client_name": "ChatGPT", "redirect_uris": [back]},
+    ).json()["client_id"]
+    ask = "&".join(
+        [
+            "response_type=code",
+            "client_id=" + client,
+            "redirect_uri=" + back.replace(":", "%3A").replace("/", "%2F"),
+            "code_challenge=" + "a" * 43,
+            "code_challenge_method=S256",
+            "state=kept",
+        ]
+    )
+    visitor = browser.new_context().new_page()
+    visitor.route(back + "**", lambda route: route.fulfill(body="Back in ChatGPT"))
+    visitor.goto(base + "/connect?" + ask)
+    expect(visitor.get_by_text("chatgpt.com")).to_be_visible()
+    expect(visitor.get_by_role("button", name="Allow", exact=True)).to_have_count(0)
+    visitor.get_by_role("button", name="Try a demo account").click()
+    visitor.get_by_role("button", name="Allow", exact=True).click()
+    visitor.wait_for_url(back + "**")
+    assert "code=" in visitor.url and "state=kept" in visitor.url
+    visitor.goto(base + "/connect?" + ask)
+    visitor.get_by_role("button", name="Don’t allow").click()
+    visitor.wait_for_url(back + "**")
+    assert "error=access_denied" in visitor.url and "code=" not in visitor.url
+    visitor.goto(base + "/connect?" + ask.replace("chatgpt.com", "evil.example"))
+    expect(visitor.get_by_text("This link doesn’t work")).to_be_visible()
+    visitor.close()
+    print("Assistant sign-in, refusal and unknown redirects passed")
     page.goto(base + "/developers")
     expect(page.get_by_text("14 of 14 tools")).to_be_visible()
     button("Ask Genie").click()

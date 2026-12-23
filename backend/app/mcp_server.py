@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.routing import Route
 
-from . import cart, catalogue, identity, orders, push, review, safety
+from . import cart, catalogue, identity, oauth, orders, push, review, safety
 
 
 class Empty(BaseModel):
@@ -206,6 +206,15 @@ TOOLS = {
     ),
 }
 
+# Assistants use these hints to decide when to ask before calling a tool.
+READS = {
+    "search_restaurants",
+    "get_menu",
+    "view_cart",
+    "track_order",
+    "get_order_history",
+}
+REMOVES = {"remove_from_cart", "clear_cart", "place_order", "cancel_order"}
 server = Server(
     "twiggy-genie",
     version="1.0.0",
@@ -226,6 +235,11 @@ def schemas():
             description=t.description,
             inputSchema=t.inputs.model_json_schema(),
             outputSchema=t.output.model_json_schema(mode="serialization"),
+            annotations=types.ToolAnnotations(
+                readOnlyHint=name in READS,
+                destructiveHint=name in REMOVES,
+                openWorldHint=False,
+            ),
         )
         for name, t in TOOLS.items()
     ]
@@ -253,18 +267,14 @@ async def call_tool(name, arguments):
         raise ValueError("Commerce operation failed.") from None
 
 
-def allowlist(name, defaults):
-    return [v.strip() for v in os.getenv(name, defaults).split(",") if v.strip()]
-
-
 def create_manager():
-    hosts = allowlist("MCP_HOSTS", "localhost:*,127.0.0.1:*,[::1]:*")
-    origins = allowlist("MCP_ORIGINS", "http://localhost:*,http://127.0.0.1:*")
-    # Use the deployment platform's own hostname, never a client-supplied header.
+    hosts = oauth.allowed_hosts()
+    origins = oauth.allowlist("MCP_ORIGINS", "http://localhost:*,http://127.0.0.1:*")
     production = os.getenv("VERCEL_PROJECT_PRODUCTION_URL")
     if os.getenv("VERCEL_ENV") == "production" and production:
-        hosts.append(production)
         origins.append("https://" + production)
+    # Hosted assistants may send their own origin. A bearer token is still needed.
+    origins += ["https://chatgpt.com", "https://claude.ai", "https://claude.com"]
     security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=hosts,
@@ -297,10 +307,16 @@ class Endpoint:
             response = JSONResponse(
                 {"detail": "Bearer token required"},
                 401,
-                headers={"WWW-Authenticate": "Bearer"},
+                headers=oauth.challenge(request),
             )
             return await response(scope, receive, send)
-        request.state.principal = await run_in_threadpool(identity.current, request)
+        try:
+            request.state.principal = await run_in_threadpool(identity.current, request)
+        except HTTPException as exc:
+            response = JSONResponse(
+                {"detail": exc.detail}, 401, headers=oauth.challenge(request)
+            )
+            return await response(scope, receive, send)
         manager = getattr(request.app.state, "manager", None)
         if manager is not None:
             await manager.handle_request(scope, receive, send)

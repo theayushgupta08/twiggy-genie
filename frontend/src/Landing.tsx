@@ -136,9 +136,10 @@ export function Landing({
         <div>
           <h2>Order from your own assistant</h2>
           <p>
-            Genie is also an MCP server. Connect an assistant that accepts a
-            bearer token and it gets the same menu, cart and checks.{" "}
-            <a href="/developers">See the 14 tools</a>
+            Paste this address into <b className="key">ChatGPT</b>,{" "}
+            <b className="key">Claude</b> or another assistant that supports
+            MCP, and sign in. You get the same menu, cart and checks.{" "}
+            <a href="/developers">How to connect</a>
           </p>
         </div>
         <div className="endpoint">

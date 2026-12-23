@@ -19,6 +19,8 @@ from .synthetic import CITIES
 
 router = APIRouter(prefix="/api")
 COOKIE = "twiggy_session"
+# Marks tokens given to connected apps. They open /mcp and nothing else.
+OAUTH = "tgo_"
 HOUR = 3600
 
 
@@ -120,6 +122,8 @@ def current(request: Request) -> Principal:
         token = raw if scheme.lower() == "bearer" else ""
     else:
         token = request.cookies.get(COOKIE, "")
+    if token.startswith(OAUTH) and request.url.path != "/mcp":
+        token = ""
     if token and len(token) <= 128:
         stmt = (
             sa.select(profiles, sessions.c.digest)
