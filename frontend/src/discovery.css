@@ -5,7 +5,6 @@
   scroll-snap-type: x proximity;
   padding: 4px 0 12px;
   margin: 0 0 15px;
-  scrollbar-width: thin;
 }
 .venues > div,
 .photo {

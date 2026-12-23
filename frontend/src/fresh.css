@@ -141,7 +141,6 @@ body:has(.geniePage) #root {
   }
   .geniePage .transcript {
     padding: 14px 14px 6px;
-    scrollbar-gutter: auto;
   }
   .geniePage .conversation .voice {
     width: 100%;
@@ -543,7 +542,6 @@ dialog {
     overflow-x: auto;
     margin-inline: -4vw;
     padding-inline: 4vw;
-    scrollbar-width: none;
   }
   .filterBar :is(button, select) {
     flex: none;

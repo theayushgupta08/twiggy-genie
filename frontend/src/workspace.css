@@ -74,7 +74,6 @@ body:has(.geniePage) header nav {
 }
 .geniePage .genieGrid > aside {
   overflow: auto;
-  scrollbar-width: thin;
   background: color-mix(in srgb, var(--panel) 55%, var(--paper));
   overflow-wrap: anywhere;
 }
@@ -298,7 +297,6 @@ body:has(.geniePage) .trackPill {
   margin: 5px auto;
 }
 .geniePage .transcript {
-  scrollbar-gutter: stable;
   scroll-padding-bottom: 10px;
 }
 .geniePage .transcript .consent {

@@ -299,3 +299,10 @@ button[aria-pressed="true"] {
     scroll-behavior: auto !important;
   }
 }
+/* Hide scroll bars everywhere. Wheel, touch, keyboard and dragging still scroll. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
