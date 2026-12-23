@@ -72,11 +72,13 @@ export function Delivery({ order }: { order: Order }) {
       </svg>
       <p>
         {riding ? "On the way" : "Rider at kitchen"} ·{" "}
-        {remaining
-          ? remaining >= 60
-            ? "About " + Math.ceil(remaining / 60) + " min left"
-            : "Less than a minute left"
-          : "Refreshing…"}
+        <b className="key">
+          {remaining
+            ? remaining >= 60
+              ? "About " + Math.ceil(remaining / 60) + " min left"
+              : "Less than a minute left"
+            : "Refreshing…"}
+        </b>
       </p>
     </div>
   );

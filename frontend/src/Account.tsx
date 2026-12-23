@@ -441,7 +441,11 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                 <p className="disclosure">
                   Try a demo for one hour. No payment or real delivery.
                 </p>
-                <button type="button" onClick={() => authenticate("demo")}>
+                <button
+                  type="button"
+                  className="demo"
+                  onClick={() => authenticate("demo")}
+                >
                   Try a demo account
                 </button>
                 <button
