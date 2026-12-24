@@ -1,5 +1,9 @@
 # Release notes
 
+## Blocked font
+
+The build embedded one small font file in the CSS, which the security policy blocked, leaving an error in the browser console on every page. Fonts are now always separate files.
+
 ## Database connections under load
 
 Each serverless copy kept its database connections while idle, so a burst of visitors could use them all and leave later requests failing. Simultaneous first requests to a new copy also created several pools and left the spare ones open. Each copy now has one pool, requests reuse its connections while they run, and all are closed when the copy goes idle. A full database is retried for a few seconds. In a local test with eight copies sharing 15 connections, a burst of 48 requests went from 18 failures to none.
