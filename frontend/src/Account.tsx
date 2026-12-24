@@ -1,4 +1,5 @@
 import { Comfort } from "./Comfort";
+import { LABELLED, others, unlabelled } from "./allergies";
 import { Notice, explain, friendly } from "./feedback";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { UserRound, X } from "lucide-react";
@@ -169,10 +170,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     const data = {
       ...Object.fromEntries(form),
       budget: Number(form.get("budget")),
-      allergens: String(form.get("allergens"))
-        .split(",")
-        .map((v) => v.trim())
-        .filter(Boolean),
+      allergens: form.getAll("allergens").map(String),
     };
     run(async () => {
       apply(await api("profile", "PUT", data));
@@ -235,7 +233,11 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
         )}
         <form
           key={
-            profile ? "profile" + profile.address : signup ? "signup" : "login"
+            profile
+              ? "profile" + profile.address + profile.allergens
+              : signup
+                ? "signup"
+                : "login"
           }
           onSubmit={submit}
         >
@@ -275,14 +277,30 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                   </label>
                 </div>
                 <div hidden={!!step && step !== 3}>
-                  <label>
-                    Allergens, separated by commas
-                    <input
-                      name="allergens"
-                      placeholder="Peanut, milk"
-                      defaultValue={profile.allergens.join(", ")}
-                    />
-                  </label>
+                  <div role="group" aria-labelledby="allergy-title">
+                    <span id="allergy-title">Allergies</span>
+                    <div className="allergyPicks">
+                      {[
+                        ...LABELLED,
+                        ...others(profile.allergens).map((a) => [a, a]),
+                      ].map(([value, label]) => (
+                        <label key={value}>
+                          <input
+                            type="checkbox"
+                            name="allergens"
+                            value={value}
+                            defaultChecked={profile.allergens.includes(value)}
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                    <small>
+                      {unlabelled(profile.allergens).length
+                        ? `Our menus don’t label ${unlabelled(profile.allergens).join(", ")}, so every dish is blocked. Untick it to order, and check with the restaurant yourself.`
+                        : "Tick what you avoid, or leave them all empty. Menus label only these."}
+                    </small>
+                  </div>
                   <label>
                     Default budget (₹)
                     <input

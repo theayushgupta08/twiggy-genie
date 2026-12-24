@@ -94,6 +94,10 @@ PROMPTS = {
         "इन शर्तों पर कुछ नहीं मिला। दूसरी डिश देखें?",
         "Koi match nahi mila. Doosri dish dekhein?",
     ),
+    "I can't check any dish until you change that. Open Profile to edit your allergies.": (
+        "इसे बदलने तक मैं कोई डिश जाँच नहीं सकता। Profile में एलर्जी बदलें।",
+        "Ise badalne tak main koi dish check nahi kar sakta. Profile mein allergy badlein.",
+    ),
     "I didn't place an order. Your cart is unchanged.": (
         "ऑर्डर नहीं किया। कार्ट वैसा ही है।",
         "Order nahi kiya. Cart waisa hi hai.",

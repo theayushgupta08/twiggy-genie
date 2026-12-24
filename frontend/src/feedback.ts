@@ -14,6 +14,8 @@ export function explain(status: number, detail: unknown, fallback: string) {
   if (typeof detail !== "string") return fallback;
   if (/^Cart exceeds the explicit ₹\d+ limit\.$/.test(detail))
     return "That would go over your spending limit.";
+  if (detail.startsWith("Menus do not label a saved allergy:"))
+    return "Your profile has an allergy our menus don’t label, so no dish can be checked. Edit it in Profile.";
   const messages = new Map([
     [
       "Clear your cart before switching restaurants.",

@@ -9,6 +9,13 @@ test("keeps provider messages and validation internals private", () => {
     ])
       expect(explain(status, detail, "Check the cart")).not.toContain("secret");
   }
+  expect(
+    explain(
+      409,
+      "Menus do not label a saved allergy: mushroom. Change it in the profile.",
+      "",
+    ),
+  ).toContain("Edit it in Profile");
   expect(explain(409, "A dish contains a saved allergen.", "")).toContain(
     "avoid",
   );

@@ -10,6 +10,7 @@ import { Chat } from "./Chat";
 import { useOrders } from "./Orders";
 import { useBasket } from "./Cart";
 import { Account, type Profile } from "./Account";
+import { unlabelled } from "./allergies";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -449,6 +450,17 @@ function App() {
                           {profile?.address ? "Change" : "Add address"}
                         </button>
                       </p>
+                      {!!unlabelled(profile?.allergens ?? []).length && (
+                        <p className="blocked" role="alert">
+                          Our menus don’t label{" "}
+                          <b className="key">
+                            {unlabelled(profile!.allergens).join(", ")}
+                          </b>
+                          , which is in your allergies. You can’t add food until
+                          you change it.{" "}
+                          <button onClick={account}>Edit allergies</button>
+                        </p>
+                      )}
                       {data?.dishes
                         .filter(
                           (d) =>

@@ -706,3 +706,44 @@ button.demo {
 .geniePage .consent button {
   font-size: 16px;
 }
+.allergyPicks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.identity .allergyPicks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  cursor: pointer;
+}
+.identity .allergyPicks label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--soft);
+  font-weight: 700;
+}
+.identity .allergyPicks input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.blocked {
+  margin: 12px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 18px;
+  background: var(--soft);
+  line-height: 1.5;
+}
+.blocked button {
+  display: flex;
+  margin-top: 10px;
+}

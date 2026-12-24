@@ -418,6 +418,8 @@ async def decide(text, state, call, usage, prefs=None):
         return dialogue.acknowledge(state)
     if plan.action == "browse":
         found = await call("search_restaurants", limit=5)
+        if found.get("unlabelled_allergies"):
+            return dialogue.saved_unlabelled(found["unlabelled_allergies"])
         if not found["restaurants"]:
             return "No open restaurant fits your profile right now. Try another city?"
         return (
@@ -538,6 +540,8 @@ async def decide(text, state, call, usage, prefs=None):
     if plan.mild and plan.action != "swap":
         args["max_spice"] = 2
 
+    unlabelled = []
+
     async def find_dishes():
         if plan.action == "swap" or lines or plan.action == "usual":
             rid = (
@@ -550,12 +554,15 @@ async def decide(text, state, call, usage, prefs=None):
             matches = await call(
                 "search_restaurants", **args, limit=20, max_price=plan.budget
             )
+            unlabelled[:] = matches.get("unlabelled_allergies", [])
             return [d for r in matches["restaurants"] for d in r["dishes"]]
 
     if category == "dessert" and not plan.cuisine:
         args["q"] = ""
         args["cuisine"] = "Desserts"
     dishes = await find_dishes()
+    if unlabelled:
+        return dialogue.saved_unlabelled(unlabelled)
     intro = ""
     if category and not dishes:
         # Retry only the missing category. Retain the restaurant, other terms
