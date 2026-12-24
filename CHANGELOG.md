@@ -1,5 +1,9 @@
 # Release notes
 
+## An allergy entry could block every dish
+
+The profile had a free-text box for allergies. Typing “None”, or several allergies in one entry, saved a name the menus don't know, and Genie then refused every dish without saying why. Those entries are now read as meant, including in profiles saved earlier. The box is now a set of choices that match the menu labels. An allergy the menus don't label still blocks food, and the menu, cart, chat and MCP search now name it and say how to change it.
+
 ## Search by kind of food, clearer architecture notes
 
 Assistants that search “chinese”, “dessert” or “South Indian” now get matching restaurants. Before, the search looked only at dish and restaurant names and came back empty. An empty result now explains what to relax and never suggests dropping an allergy or diet.

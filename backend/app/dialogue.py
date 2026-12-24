@@ -243,6 +243,13 @@ def unverifiable(names):
     )
 
 
+def saved_unlabelled(names):
+    return (
+        f"Your saved allergies include {', '.join(names)}, which our menus don't label. "
+        "I can't check any dish until you change that. Open Profile to edit your allergies."
+    )
+
+
 def acknowledge(state):
     unknown = sorted(set(state.get("exclude", [])) - safety.ALIASES.keys())
     if unknown:

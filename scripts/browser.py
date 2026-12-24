@@ -149,6 +149,9 @@ with sync_playwright() as runtime:
     page.goto(base + "/")
     expect(button("Profile")).to_be_visible()
     button("Profile").click()
+    # Allergies are picked from the menu's own labels, so a typo cannot block food.
+    expect(page.get_by_role("checkbox", name="Peanuts")).to_be_visible()
+    expect(page.get_by_role("checkbox", name="Shellfish")).to_be_visible()
     larger = page.get_by_role("switch", name="Larger text")
     larger.click()
     expect(larger).to_be_checked()

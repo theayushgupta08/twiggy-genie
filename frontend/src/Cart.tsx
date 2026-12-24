@@ -300,6 +300,17 @@ export function useBasket(
         </div>
       )}
       {error && <p role="alert">{error}</p>}
+      {error.endsWith("in Profile.") && (
+        <button
+          className="primary"
+          onClick={() => {
+            dialog.current?.close();
+            window.dispatchEvent(new Event("twiggy:account"));
+          }}
+        >
+          Edit profile
+        </button>
+      )}
       {busy && <p role="status">Updating…</p>}
       {!busy && !error && !count && (
         <p>Your cart is empty. Add a dish from the menu.</p>

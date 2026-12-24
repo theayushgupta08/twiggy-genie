@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_va
 from sqlalchemy.dialects.postgresql import insert
 
 from .db import engine, previews, profiles, sessions
-from .safety import canonical
+from .safety import listed
 from .synthetic import CITIES
 
 router = APIRouter(prefix="/api")
@@ -50,7 +50,7 @@ class Profile(BaseModel):
     @field_validator("allergens")
     @classmethod
     def normalize(cls, values):
-        return sorted({canonical(a) for a in values})
+        return listed(values)
 
     @field_validator("city")
     @classmethod

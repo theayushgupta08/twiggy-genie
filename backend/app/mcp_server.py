@@ -80,6 +80,7 @@ class Results(BaseModel):
     restaurants: list[catalogue.RestaurantMenu]
     total: int
     note: str = ""
+    unlabelled_allergies: list[str] = []
 
 
 class Menu(Avoid):
@@ -124,7 +125,13 @@ def search(user, params):
         filters.q, filters.cuisine = "", kind
         eligible = matching()
         note = f"No dish or restaurant is named {params.q!r}. These are from {kind} restaurants."
-    if not eligible:
+    unknown = safety.unlabelled(diner.allergens)
+    if unknown:
+        note = (
+            f"Menus do not label {', '.join(unknown)}, so no dish can be cleared for that allergy. "
+            "Tell the user. They can change saved allergies in their Twiggy profile."
+        )
+    elif not eligible:
         note = (
             f"Nothing in {city} fits every filter and the saved diet and allergies. "
             "Try a shorter dish name, a cuisine, or relax price, time or spice. "
@@ -134,7 +141,9 @@ def search(user, params):
     page = matches[params.offset : params.offset + params.limit]
     for restaurant in page:
         restaurant.dishes = restaurant.dishes[:3]
-    return Results(restaurants=page, total=len(matches), note=note)
+    return Results(
+        restaurants=page, total=len(matches), note=note, unlabelled_allergies=unknown
+    )
 
 
 def menu(user, params):
