@@ -2,7 +2,7 @@
 
 ## Database connections under load
 
-Each serverless copy kept its database connections while idle, so a burst of visitors could use them all and leave later requests failing. A connection is now closed after each use, and a full database is retried for a few seconds. In a local test with eight copies sharing 15 connections, a burst of 48 requests went from 18 failures to none.
+Each serverless copy kept its database connections while idle, so a burst of visitors could use them all and leave later requests failing. Simultaneous first requests to a new copy also created several pools and left the spare ones open. Each copy now has one pool, requests reuse its connections while they run, and all are closed when the copy goes idle. A full database is retried for a few seconds. In a local test with eight copies sharing 15 connections, a burst of 48 requests went from 18 failures to none.
 
 ## Full audit
 
