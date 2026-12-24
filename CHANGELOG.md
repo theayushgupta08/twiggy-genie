@@ -1,5 +1,20 @@
 # Release notes
 
+## Full audit
+
+Every page, API route, assistant tool and chat action was tested with valid, invalid and hostile input. Fixed:
+
+- Chat cart edits. “Remove one” of three now leaves two. “Vada pav hatao” removes instead of adding. “Rasmalai instead” and “swap it for gulab jamun” swap in the named dish. Zero, negative and 100 or more portions get a question instead of a silent 1.
+- Chat answers questions about payment, refunds, cities and people, finds the cheapest dish, and reads more Hindi dish names.
+- Vegetarian Chinese dishes no longer show a photo with egg and prawns.
+- The menu warns when the city being browsed is not the delivery city, where every Add would fail.
+- Menu search matches words in any order, and cuisines.
+- Taste preferences list the cuisines the menus carry.
+- The dish window says “No listed allergens” like the card, instead of “unavailable”.
+- Sesame is never labelled on the official menus, so it is treated like any other allergy that cannot be checked.
+- A city without restaurants cannot be saved, and text the database cannot store returns 422 instead of 500.
+- The tracking button stays in view after an order in chat.
+
 ## An allergy entry could block every dish
 
 The profile had a free-text box for allergies. Typing “None”, or several allergies in one entry, saved a name the menus don't know, and Genie then refused every dish without saying why. Those entries are now read as meant, including in profiles saved earlier. The box is now a set of choices that match the menu labels. An allergy the menus don't label still blocks food, and the menu, cart, chat and MCP search now name it and say how to change it.

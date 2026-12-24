@@ -15,7 +15,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from . import db, dialogue, identity, intent, language, preferences, push, safety
@@ -25,6 +25,7 @@ table = db.chats
 
 
 class Message(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     message: str = Field(min_length=1, max_length=1000)
     conversation_id: UUID | None = None
 
@@ -323,6 +324,10 @@ async def decide(text, state, call, usage, prefs=None):
         return "I didn't place an order. Your cart is unchanged."
     if dialogue.SMALLTALK.match(phrase):
         return dialogue.HELP
+    if answer := dialogue.service(phrase):
+        return answer
+    if intent.impossible_quantity(text):
+        return dialogue.QUANTITY
     suggested = state.get("suggested")
     if suggested and dialogue.ADD_IT.match(phrase):
         state.pop("suggested")
@@ -407,6 +412,9 @@ async def decide(text, state, call, usage, prefs=None):
                     "something",
                 }:
                     plan.query = ""
+    cheapest = dialogue.CHEAPEST.search(phrase)
+    if cheapest and plan.action in {"ask", "add"}:
+        plan.action = "suggest"
     dialogue.remember(state, plan)
     if phrase in {"how much", "total", "what's my total", "what is my total"}:
         plan.action = "cart"
@@ -473,7 +481,11 @@ async def decide(text, state, call, usage, prefs=None):
                 for word in plan.terms or [plan.query]
             )
         ]
-        if len(selected) != 1 and plan.action == "quantity" and not plan.query:
+        if (
+            len(selected) != 1
+            and not plan.query
+            and (plan.delta or plan.action != "remove")
+        ):
             # "One more" after an addition means the dish just discussed.
             selected = [r for r in lines if r["dish"]["id"] == state.get("last_item")]
         if phrase == "remove last item" and state.get("last_item"):
@@ -482,6 +494,8 @@ async def decide(text, state, call, usage, prefs=None):
             return "Which cart item should I change?"
         line = selected[0]
         old = line["dish"]
+        if plan.action == "remove" and 0 < -plan.delta < line["quantity"]:
+            plan.action = "quantity"
         if plan.action == "remove":
             await call("remove_from_cart", item_id=old["id"])
             return "Removed " + old["name"] + "."
@@ -520,14 +534,14 @@ async def decide(text, state, call, usage, prefs=None):
         plan.quantity = saved[0]["quantity"]
         plan.query = saved[0]["dish"]["name"]
     blocked = set(state.get("exclude", []))
-    unknown = sorted(blocked - safety.ALIASES.keys())
+    unknown = sorted(blocked - safety.CHECKED)
     if unknown:
         return dialogue.unverifiable(unknown)
     if plan.budget is not None and plan.budget < 1:
         return "No dish fits that budget."
     args = dict(
         q=plan.query,
-        dish_terms=[] if plan.action == "swap" else plan.terms,
+        dish_terms=plan.swap_to if plan.action == "swap" else plan.terms,
         cuisine=plan.cuisine,
         veg=plan.veg,
         jain=plan.jain,
@@ -597,7 +611,7 @@ async def decide(text, state, call, usage, prefs=None):
             )
         ]
 
-    named = bool(plan.query) and not category
+    named = bool(plan.query or plan.swap_to) and not category
     found = dishes
     dishes = eligible(found, named)
     if not dishes and lines and plan.action == "suggest" and not cheaper:
@@ -648,6 +662,8 @@ async def decide(text, state, call, usage, prefs=None):
                     else "No matching dish fits your request. The closest I found: "
                 )
                 break
+    if not dishes and plan.swap_to:
+        return "This restaurant can't make that swap within your limits. Your cart is unchanged."
     if not dishes and keeping:
         return shopping(state, cart)
     if not dishes:
@@ -670,6 +686,7 @@ async def decide(text, state, call, usage, prefs=None):
         dishes,
         key=lambda x: (
             x["price_inr"] * plan.quantity + total > cap,
+            x["price_inr"] if cheapest else 0,
             preferences.rank(x, prefs or {}),
             x["eta_minutes"],
             -x["rating"],

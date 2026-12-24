@@ -28,12 +28,16 @@ export function filterMenu(
   veg: boolean,
   budget: boolean,
 ) {
+  // Every word must appear, in any order, in the dish, restaurant or cuisine.
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return menu.filter(
     (item) =>
       (!veg || item.diet === "Veg") &&
       (!budget || item.price_inr < 300) &&
-      [item.name, item.restaurant].some((value) =>
-        value.toLowerCase().includes(query.trim().toLowerCase()),
+      words.every((word) =>
+        `${item.name} ${item.restaurant} ${item.cuisine}`
+          .toLowerCase()
+          .includes(word),
       ),
   );
 }

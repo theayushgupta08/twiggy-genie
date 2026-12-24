@@ -747,3 +747,8 @@ button.demo {
   display: flex;
   margin-top: 10px;
 }
+.blocked span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

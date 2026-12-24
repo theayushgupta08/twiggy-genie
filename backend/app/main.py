@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 
 from . import (
     account,
@@ -63,6 +64,14 @@ def tool_reference():
     return [
         tool.model_dump(mode="json", exclude_none=True) for tool in mcp_server.schemas()
     ]
+
+
+@app.exception_handler(DataError)
+async def unstorable(request, exc):
+    """Text the database cannot hold, such as a NUL character, is bad input."""
+    return JSONResponse(
+        status_code=422, content={"detail": "Check the submitted fields"}
+    )
 
 
 @app.exception_handler(Exception)

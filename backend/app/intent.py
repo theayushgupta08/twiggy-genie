@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import re
+import unicodedata
 from typing import Literal
 
 import httpx
@@ -46,6 +47,8 @@ class Intent(BaseModel):
     diet: Literal["", "veg", "jain", "vegan"] = ""
     # A relative quantity edit such as "one more".
     delta: int = Field(0, ge=-98, le=98)
+    # The dish a swap should bring in. `terms` names the one to give up.
+    swap_to: list[str] = Field(default_factory=list)
 
 
 WORDS = {
@@ -131,6 +134,14 @@ WORDS = {
     "मटन": "mutton",
     "मछली": "fish",
     "झींगा": "prawn",
+    "वड़ा": "vada",
+    "पाव": "pav",
+    "भाजी": "bhaji",
+    "गुलाब": "gulab",
+    "जामुन": "jamun",
+    "रसमलाई": "rasmalai",
+    "पूरी": "puri",
+    "चावल": "rice",
     "egg": "egg",
     "tofu": "tofu",
     "corn": "corn",
@@ -167,13 +178,34 @@ MINUTES = r"min|मिनट"
 HOURS = r"hours?|hrs?|ghant|घंट"
 
 
+FOOD = "|".join(w for w in WORDS if w.isascii())
+IMPOSSIBLE = re.compile(
+    r"(?:^|\b(?:add|order|get|want|give me|send|buy|bring)\s)\W*?"
+    rf"(-\s?\d+|0+|\d{{3,}})\s+(?:(?:plates?|portions?)\s+)?(?:of\s+)?(?:(?!min|rs|rupee|inr|ke\b|se\b|max|budget|or\b)[a-z]+\s+)?(?:{FOOD})"
+    r"|\b(?:make (?:it|that)|set (?:it )?to|quantity(?: to)?)\s+"
+    r"(-\s?\d+|0+|\d{3,})\b(?!\s*(?:min|rs|rupee|₹|inr|max|or less|budget))"
+)
+
+
+def impossible_quantity(message):
+    """Zero, a negative number or a hundred and more of one dish."""
+    return bool(IMPOSSIBLE.search(message.casefold().replace(",", "")))
+
+
+def foods(text):
+    return [
+        q for t, q in WORDS.items() if re.search(rf"(?<![a-z]){t}s?(?![a-z])", text)
+    ]
+
+
 def count(text):
     return NUMBERS.get(text) or (int(text) if text.isdigit() else 1)
 
 
 def normalise(message):
     """Rewrite spoken amounts as digits so one set of patterns reads them all."""
-    s = message.casefold().replace("’", "'")
+    # Hindi letters with a dot have two spellings. NFC leaves one.
+    s = unicodedata.normalize("NFC", message).casefold().replace("’", "'")
     s = re.sub(r"(?<=\d),(?=\d)", "", s)
     s = re.sub(r"\b(\d+(?:\.\d+)?)\s?k\b", lambda m: str(int(float(m[1]) * 1000)), s)
     s = re.sub(
@@ -315,6 +347,8 @@ def parse(message):
         or has(
             rf"(?:^|\s)({COUNT})\s+(?:{'|'.join(w for w in WORDS if not w.isascii())}|समोस)"
         )
+        # "do" opens a Hinglish order. Elsewhere it is the English verb.
+        or has(rf"(?:^\W*|\b(?:aur|mujhe|bhai) )(do|ek)\s+(?:plates?\s+)?(?:{FOOD})")
         or has(rf"\bfor ({COUNT})\b(?!\s*(?:min|rs|rupee|₹|/-))")
         or has(rf"\b({COUNT})\s+(?:people|persons|plates?|portions?|log)\b")
     )
@@ -326,7 +360,7 @@ def parse(message):
         rf"\b(?:({COUNT}) less|(?:reduce|decrease)(?: it)?(?: by)? ({COUNT}))\b(?! than)"
     )
     if not i.terms and has(
-        r"^\W*(?:please )?(?:(?:add |ek |increase )?.{0,12}(?:one|two|three|ek|another|\d) (?:more|aur)|increase by .+)\W*$"
+        r"^\W*(?:please )?(?:(?:add |ek |increase )?.{0,12}(?:one|two|three|ek|another|\d|एक|दो|तीन) (?:more|aur|और)|increase by .+)\W*$"
     ):
         by = has(rf"({COUNT})")
         i.delta = count(by[1]) if by else 1
@@ -347,14 +381,36 @@ def parse(message):
         i.action = "track"
     elif has("usual|repeat|last order|पिछला"):
         i.action = "usual"
-    elif has("swap|replace|instead|बदल"):
+    elif has("swap|replace|instead|बदल") or (
+        i.terms and has(rf"\b(?:make|change) (?:it|that)(?: to)? (?!{COUNT}\b)")
+    ):
         i.action = "swap"
+        # "Rasmalai instead" and "swap it for rasmalai" name the new dish.
+        change = has(
+            r"()\b(?:swap|replace|change)\b(.*?)\b(?:for|with|to)\s+(.+)"
+        ) or has(r"(instead of\s+)(.+?)\W+(?:i want|give me|add|get)\s+(.+)")
+        if change:
+            old, new = foods(change[2]), foods(change[3])
+        elif has("instead of"):
+            new, old = map(foods, s.split("instead of", 1))
+        elif has(r"instead|make (?:it|that)|change (?:it|that)"):
+            old, new = [], i.terms
+        else:
+            old, new = i.terms, []
+        if new:
+            i.terms, i.swap_to = old, new
+            i.query = old[0] if old else ""
     elif has(
-        rf"(?:clear|empty|reset|delete|remove) {cart}|(?:remove|delete|clear) (?:everything|all)\b|start over|cart (?:khaali|khali|saaf)|कार्ट (?:खाली|साफ)"
+        rf"(?:clear|empty|reset|delete|remove) {cart}|(?:remove|delete|clear) (?:everything|all)\b|\bsab(?: kuch)? hata|start over|cart (?:khaali|khali|saaf)|कार्ट (?:खाली|साफ)"
     ):
         i.action = "clear"
-    elif has("remove|delete|हटाओ"):
+    elif has(r"remove|delete|\bhata(?:o|iye| ?do| ?dena)\b|\bnikal(?:o| ?do)\b|हटा"):
         i.action = "remove"
+        # "Remove one" of three leaves two.
+        some = has(rf"(?:remove|delete)\s+(?:only |just )?({COUNT})\b") or has(
+            rf"^\W*({COUNT}|ek|do)\s.*(?:hata|nikal|हटा|remove|delete)"
+        )
+        i.delta = -count(some[1]) if some else 0
     elif (
         i.delta
         or qty
@@ -367,6 +423,10 @@ def parse(message):
         i.action = "preview"
     elif has(
         r"\b(?:restaurants?|places|outlets)\b.*\b(?:near|open|available|list|deliver)|\b(?:show|list|which|what|find)\b.*\b(?:restaurants?|places|outlets|cuisines)\b"
+    ):
+        i.action = "browse"
+    elif not i.terms and has(
+        r"^\W*(?:what do you (?:have|sell|serve)|what(?:'s| is) (?:available|on the menu)|(?:show (?:me )?)?(?:the )?menu|kya kya hai|kya milega)\W*$"
     ):
         i.action = "browse"
     elif has(r"(?:show|view) (?:my |the )?cart|my cart|^cart$|my total|^total$"):
@@ -665,7 +725,7 @@ def combine(data: Intent, local: Intent, message: str) -> Intent:
             setattr(data, field, getattr(local, field))
     # Generic modifiers belong in structured filters, never in a literal menu search.
     if not local.query and re.fullmatch(
-        r"(?:light|healthy|heavy|filling|tasty|good|nice|quick|a|for|spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|\s)+",
+        r"(?:light|healthy|heavy|filling|tasty|good|nice|quick|a|for|spicy|vegetarian|veggie|veg|food|meal|dish|dishes|something|anything|snack|dinner|lunch|breakfast|mild|cheap|cheapest|\s)+",
         data.query.strip().lower(),
     ):
         data.query = ""

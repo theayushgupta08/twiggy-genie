@@ -44,7 +44,7 @@ class Dish(Record):
     spice: int = Field(ge=0, le=5)
     price_inr: PositiveInt
     prep_minutes: PositiveInt
-    photo: Literal["burger", "pizza", "curry", "ramen", "samosa", "donuts"]
+    photo: Literal["burger", "pizza", "curry", "ramen", "samosa", "donuts", "noodles"]
     allergens: list[Text]
 
 

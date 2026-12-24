@@ -170,6 +170,9 @@ def read_profile(user: User, response: Response) -> Account:
 
 @router.put("/profile", dependencies=browser)
 def update_profile(user: User, profile: Profile) -> Account:
+    if profile.city not in CITIES:
+        # Saving it would leave the customer with no restaurants and no reason.
+        raise HTTPException(422, "Choose one of the delivery cities.")
     with engine().begin() as conn:
         conn.execute(
             profiles.update()

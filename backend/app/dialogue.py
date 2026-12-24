@@ -186,6 +186,31 @@ HELP = (
     "I find dishes that fit your diet, allergies, budget and delivery time, and I ask before ordering. "
     "Try “spicy veg under ₹300 in 30 minutes”, “cancel my order” or “where is my order”. What would you like?"
 )
+# Questions about the service itself. Without these Genie asks for a dish again.
+ANSWERS = (
+    (
+        r"\b(?:pay|payment|upi|gpay|paytm|cash|cod|credit card|debit card|refund)\b|भुगतान|रिफंड",
+        "This is a demo, so no payment is taken and there is nothing to refund.",
+    ),
+    (
+        r"\b(?:human|real person|customer (?:care|support|service)|complain\w*)\b",
+        "I can't connect you to a person here. I can cancel an order before cooking starts, or show its status.",
+    ),
+    (
+        r"\b(?:which|what) cit(?:y|ies)\b|\b(?:do|can|will) you deliver\b",
+        "We deliver in Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. Open Profile to change your city.",
+    ),
+)
+QUANTITY = "You can order 1 to 99 of one dish. How many would you like?"
+CHEAPEST = re.compile(r"\b(?:cheapest|lowest price|sabse sast[aei])\b|सबसे सस्त")
+
+
+def service(phrase):
+    if intent.foods(phrase):
+        return ""
+    return next((a for pattern, a in ANSWERS if re.search(pattern, phrase)), "")
+
+
 LABELS = {"veg": "vegetarian", "jain": "Jain", "vegan": "vegan"}
 
 
@@ -217,7 +242,7 @@ def rejects(state, dish):
         listed = safety.expand(dish.get("allergens", []))
         if clash := blocked & listed:
             return "contains " + ", ".join(sorted(clash))
-        if not safety.allergens_known(dish) or blocked - safety.ALIASES.keys():
+        if not safety.allergens_known(dish) or blocked - safety.CHECKED:
             return "has allergen information I can't verify"
     claimed = state.get("diet")
     if claimed and dish.get("diet") != "Veg":
@@ -251,7 +276,7 @@ def saved_unlabelled(names):
 
 
 def acknowledge(state):
-    unknown = sorted(set(state.get("exclude", [])) - safety.ALIASES.keys())
+    unknown = sorted(set(state.get("exclude", [])) - safety.CHECKED)
     if unknown:
         return unverifiable(unknown)
     rules = []
