@@ -1,5 +1,6 @@
 import os
 import random
+import threading
 import time
 from functools import cache
 
@@ -67,14 +68,30 @@ def patiently(dialect, record, args, params):
     return dialect.connect(*args, **params)
 
 
-@cache
+creating = threading.Lock()
+
+
 def engine():
+    # The cache alone lets simultaneous first requests each build an engine. All
+    # but one would be dropped with their connections still open.
+    with creating:
+        return create()
+
+
+def release():
+    """Close every connection that is not in use."""
+    if create.cache_info().currsize:
+        create().dispose()
+
+
+@cache
+def create():
     if os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1":
-        # Serverless copies stay alive between requests. A pool would keep its
-        # connections while idle and lock every other copy out of the database.
+        # Requests share these. hosting.ReleaseConnections closes them when idle.
         pool = sa.create_engine(
             os.environ["DATABASE_URL"],
-            poolclass=sa.NullPool,
+            pool_size=3,
+            max_overflow=0,
             connect_args={"prepare_threshold": None},
         )
         sa.event.listen(pool, "do_connect", patiently)
