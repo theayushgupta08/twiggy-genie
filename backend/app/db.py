@@ -1,4 +1,6 @@
 import os
+import random
+import time
 from functools import cache
 
 import sqlalchemy as sa
@@ -54,16 +56,30 @@ links = sa.Table(
 )
 
 
+def patiently(dialect, record, args, params):
+    """Wait briefly for a free connection. A full database is usually a short burst."""
+    for wait in (0.1, 0.2, 0.4, 0.8, 1.5):
+        try:
+            return dialect.connect(*args, **params)
+        except dialect.dbapi.OperationalError:
+            # Spread the retries, so that waiting requests do not collide again.
+            time.sleep(wait * random.uniform(0.5, 1.5))
+    return dialect.connect(*args, **params)
+
+
 @cache
 def engine():
-    options = {}
     if os.getenv("TWIGGY_LOCAL_TRANSPORT") == "1":
-        options = {
-            "pool_size": 2,
-            "max_overflow": 1,
-            "connect_args": {"prepare_threshold": None},
-        }
-    pool = sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True, **options)
+        # Serverless copies stay alive between requests. A pool would keep its
+        # connections while idle and lock every other copy out of the database.
+        pool = sa.create_engine(
+            os.environ["DATABASE_URL"],
+            poolclass=sa.NullPool,
+            connect_args={"prepare_threshold": None},
+        )
+        sa.event.listen(pool, "do_connect", patiently)
+    else:
+        pool = sa.create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
     if os.environ.get("TWIGGY_INSTALL_V1") == "1":
         from .seed import ensure_v1
 

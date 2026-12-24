@@ -1,5 +1,9 @@
 # Release notes
 
+## Database connections under load
+
+Each serverless copy kept its database connections while idle, so a burst of visitors could use them all and leave later requests failing. A connection is now closed after each use, and a full database is retried for a few seconds. In a local test with eight copies sharing 15 connections, a burst of 48 requests went from 18 failures to none.
+
 ## Full audit
 
 Every page, API route, assistant tool and chat action was tested with valid, invalid and hostile input. Fixed:
