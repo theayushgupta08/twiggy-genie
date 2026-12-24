@@ -150,6 +150,13 @@ export function Chat({
           start.getBoundingClientRect().top -
           box.getBoundingClientRect().top -
           8;
+    if (!last?.order_id || busy) return;
+    // The tracking bar appears above and shrinks this box. Keep the end in view.
+    const follow = new ResizeObserver(() => {
+      box.scrollTop = box.scrollHeight;
+    });
+    follow.observe(box);
+    return () => follow.disconnect();
   }, [turns, busy, trace, panel, active]);
   function read(index: number, text: string) {
     const stop = reading === index;

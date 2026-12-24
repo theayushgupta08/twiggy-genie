@@ -103,7 +103,7 @@ export function Details({
       <p>
         {dish.allergens.length
           ? "Contains " + dish.allergens.join(", ")
-          : "Allergen information unavailable"}
+          : "No listed allergens"}
         . Recipe labels are illustrative.
       </p>
       {!group && (

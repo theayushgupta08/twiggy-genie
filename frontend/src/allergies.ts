@@ -9,7 +9,7 @@ export const LABELLED: [string, string][] = [
   ["shellfish", "Shellfish"],
 ];
 // Older profiles may hold these. The menu check understands them too.
-const RELATED = new Set(["nuts", "cashew", "sesame"]);
+const RELATED = new Set(["nuts", "cashew"]);
 
 /** Saved allergies without a tick box of their own. */
 export const others = (saved: string[]) =>

@@ -55,11 +55,14 @@ export function Memory() {
           >
             {[
               "",
-              "Japanese",
+              "South Indian",
               "North Indian",
-              "American",
+              "Chinese",
               "Street Food",
-              "Italian",
+              "Biryani",
+              "Seafood",
+              "Healthy",
+              "Desserts",
             ].map((c) => (
               <option key={c} value={c}>
                 {c || "Any"}

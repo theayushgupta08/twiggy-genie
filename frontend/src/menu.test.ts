@@ -21,6 +21,11 @@ test("matches restaurants and dishes", () => {
   expect(filterMenu([dish], " clay ", false, false)).toEqual([dish]);
   expect(filterMenu([dish], "NAAN", false, false)).toEqual([dish]);
 });
+test("finds words in any order, and by cuisine", () => {
+  expect(filterMenu([dish], "oven  naan", false, false)).toEqual([dish]);
+  expect(filterMenu([dish], "indian", false, false)).toEqual([dish]);
+  expect(filterMenu([dish], "naan pizza", false, false)).toEqual([]);
+});
 test("combines vegetarian and strict price filters", () => {
   expect(
     filterMenu(

@@ -38,6 +38,8 @@ ALIASES = {
     "nuts": ("nut", "mixed nuts"),
     "tree nuts": ("tree nut",),
 }
+# The official menus never label sesame, so no dish can be cleared of it.
+CHECKED = ALIASES.keys() - {"sesame"}
 GROUPS = {"nuts": {"cashew", "peanut"}, "tree nuts": {"cashew"}}
 
 
@@ -88,7 +90,7 @@ SEPARATORS = re.compile(r"[,;/&\n]|\b(?:and|or|aur)\b", re.IGNORECASE)
 
 def unlabelled(values):
     """Allergies that no menu label covers, so no dish can be cleared."""
-    return sorted(expand(listed(values)) - ALIASES.keys())
+    return sorted(expand(listed(values)) - CHECKED)
 
 
 def expand(values):

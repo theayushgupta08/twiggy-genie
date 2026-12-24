@@ -156,6 +156,9 @@ def menu_rows(conn, filters: Filters, *, city=None, restaurant_id=None, item_ids
         if filters.max_eta is not None and eta > filters.max_eta:
             continue
         values["allergens"] = sorted(row.allergens or [])
+        if row.diet == "Veg" and row.photo == "ramen":
+            # That photo shows egg and prawns.
+            values["photo"] = "noodles"
         dishes.append(MenuItem(**values, distance_km=km, eta_minutes=eta))
     return dishes
 

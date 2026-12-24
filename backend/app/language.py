@@ -3,6 +3,18 @@
 import re
 
 PROMPTS = {
+    "You can order 1 to 99 of one dish. How many would you like?": (
+        "एक डिश 1 से 99 तक मँगा सकते हैं। कितनी चाहिए?",
+        "Ek dish 1 se 99 tak mangwa sakte hain. Kitni chahiye?",
+    ),
+    "This restaurant can't make that swap within your limits. Your cart is unchanged.": (
+        "इस रेस्टोरेंट में वह बदलाव नहीं हो सकता। कार्ट वैसा ही है।",
+        "Is restaurant mein wo badlaav nahi ho sakta. Cart waisa hi hai.",
+    ),
+    "This is a demo, so no payment is taken and there is nothing to refund.": (
+        "यह डेमो है। कोई भुगतान नहीं लिया जाता, इसलिए रिफंड भी नहीं है।",
+        "Ye demo hai. Koi payment nahi li jaati, isliye refund bhi nahi hai.",
+    ),
     "Those are all the dishes that fit. Would you like to change a limit or name a dish?": (
         "इतनी ही डिश मिलीं। सीमा बदलें या कोई डिश बताएँ?",
         "Bas itni hi dishes mili. Limit badlein ya koi dish batayein?",

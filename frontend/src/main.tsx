@@ -450,6 +450,19 @@ function App() {
                           {profile?.address ? "Change" : "Add address"}
                         </button>
                       </p>
+                      {!!profile && profile.city !== city && (
+                        <p className="blocked" role="status">
+                          You’re browsing {city}, but your delivery address is
+                          in <b className="key">{profile.city}</b>. You can
+                          order once they match.
+                          <span>
+                            <button onClick={() => setCity(profile.city)}>
+                              Back to {profile.city}
+                            </button>
+                            <button onClick={account}>Change address</button>
+                          </span>
+                        </p>
+                      )}
                       {!!unlabelled(profile?.allergens ?? []).length && (
                         <p className="blocked" role="alert">
                           Our menus don’t label{" "}
