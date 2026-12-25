@@ -86,6 +86,10 @@ ORDINALS = {
     3: r"3rd|third|t(?:ee|i)sr[aei]|तीसर[ाेी]",
     4: r"4th|fourth|chauth[aei]|चौथ[ाेी]",
     5: r"5th|fifth|paanchv[aei]|पांचव[ाेी]|पाँचव[ाेी]",
+    6: r"6th|sixth|छठ[ाेी]",
+    7: r"7th|seventh|सातव[ाेी]",
+    8: r"8th|eighth|आठव[ाेी]",
+    9: r"9th|ninth|नौव[ाेी]",
 }
 NUMERALS = {
     1: "1|one|ek|एक",
@@ -93,6 +97,10 @@ NUMERALS = {
     3: "3|three|teen|तीन",
     4: "4|four|चार",
     5: "5|five|पांच|पाँच",
+    6: "6|six|छह|छः",
+    7: "7|seven|सात",
+    8: "8|eight|आठ",
+    9: "9|nine|नौ",
 }
 NOT_A_CHOICE = re.compile(
     r"\b(?:don'?t|not|no|without|remove|delete|cancel|instead|except|other|different|allerg\w*|"
@@ -119,6 +127,8 @@ def chosen(phrase, options):
     label = r"(?:options?|number|choice|dish|item|विकल्प)"
     picks = []
     for number, ordinal in ORDINALS.items():
+        if number > max(5, len(options)):
+            break
         numeral = NUMERALS[number]
         if (
             re.search(rf"{label}\s*(?:no\.?\s*)?(?:{numeral})(?!\w)", rest)

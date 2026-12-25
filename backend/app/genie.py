@@ -29,6 +29,7 @@ from . import (
     preferences,
     push,
     safety,
+    several,
 )
 
 router = APIRouter(prefix="/api/chat")
@@ -329,7 +330,7 @@ async def switch_restaurant(state, call, item):
         raise
 
 
-async def decide(text, state, call, usage, prefs=None, account=None):
+async def decide(text, state, call, usage, prefs=None, account=None, rules=False):
     text = heard.cart(text)
     phrase = text.strip().casefold().strip(" .!?।")
     pending = state.pop("pending", None)
@@ -509,8 +510,9 @@ async def decide(text, state, call, usage, prefs=None, account=None):
         if meant:
             text, said, name = meant
             state["meant"] = [said, name.title()]
-        plan, metrics = await intent.interpret(text)
-        usage.update(metrics)
+        plan, metrics = await intent.interpret(text, rules)
+        if not rules:
+            usage.update(metrics)
         if plan.action in {"ask", "suggest", "add"}:
             if re.search(r"\bsmoothies?\b|स्मूदी", phrase):
                 category = "smoothie"
@@ -580,7 +582,8 @@ async def decide(text, state, call, usage, prefs=None, account=None):
             if not recent:
                 # Before ordering, "how long will it take" is about the cart.
                 waiting = await call("view_cart")
-                if waiting["items"]:
+                status = r"\b(?:status|track)|स्टेटस|ट्रैक"
+                if waiting["items"] and not re.search(status, phrase):
                     return summary(waiting)
                 return "No previous orders found."
             order_id = recent[0]["order_id"]
@@ -977,19 +980,19 @@ async def chat(
                     return result.structuredContent
 
                 try:
-                    answer = await decide(
-                        body.message,
-                        state,
-                        call,
-                        usage,
-                        prefs,
-                        errands.Account(user),
-                    )
+                    account = errands.Account(user)
+
+                    async def one(text, rules):
+                        return await decide(
+                            text, state, call, usage, prefs, account, rules
+                        )
+
+                    answer = await several.answer(body.message, state, one, ToolFailure)
                 except ToolFailure as exc:
                     answer = str(exc)
-                    if needs_address:
-                        # The address can be spoken or typed as the next message.
-                        state["awaiting"] = "checkout"
+                if needs_address:
+                    # The address can be spoken or typed as the next message.
+                    state["awaiting"] = "checkout"
                 if meant := state.pop("meant", None):
                     answer = (
                         f"I heard “{meant[0]}” and took it as {meant[1]}.\n{answer}"

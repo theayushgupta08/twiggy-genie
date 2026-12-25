@@ -176,6 +176,7 @@ JOINED = (
     ("भेल ?(?:पूरी|पुरी)", "भेल पुरी"),
     ("ब(?:ड़|ड)ा ?पाव|व(?:ड़|ड)ापाव", "वडा पाव"),
     ("पावभाजी", "पाव भाजी"),
+    ("(?:चा[ऊउओ]|चौ|चो) ?म[ीिेै]?न", "नूडल्स"),
     ("पीनट चिक्की|मूंगफली (?:की )?चिक्की", "peanut चिक्की"),
 )
 
@@ -205,6 +206,9 @@ def together(text: str) -> str:
     text = re.sub(r"\b(?:gol ?gapp?[aeo]s?|puchkas?|panipuris?)\b", "pani puri", text)
     text = re.sub(r"\b(pav)(bhaji)\b|\b(bhel)(puri)\b", r"\1\3 \2\4", text)
     text = re.sub(r"\b[vw]ada ?pa[vo]\b", "vada pav", text)
+    text = re.sub(
+        r"\b(?:hakka )?ch(?:ow|au|ao|o) ?m(?:ei|ie|ee|i|e)ns?\b", "noodles", text
+    )
     return re.sub(r"\bchill?[iy](?= (?:paneer|chicken))", "chilli", text)
 
 

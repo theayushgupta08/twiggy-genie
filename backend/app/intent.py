@@ -503,7 +503,7 @@ def parse(message):
             i.terms, i.swap_to = old, new
             i.query = old[0] if old else ""
     elif has(
-        rf"(?:clear|empty|reset|delete|remove) {cart}|(?:remove|delete|clear) (?:everything|all)\b|\bsab(?: kuch)? hata|start over|cart (?:khaali|khali|saaf)|कार्ट (?:खाली|साफ)"
+        rf"(?:clear|empty|reset|delete|remove) {cart}|(?:remove|delete|clear) (?:everything|all)\b|\bsab(?: kuch)? hata|start over|cart (?:khaali|khali|saaf)|कार्ट (?:को )?(?:खाली|साफ|क्लियर)|cart (?:ko )?(?:clear|empty)"
     ):
         i.action = "clear"
     elif has(r"remove|delete|\bhata(?:o|iye| ?do| ?dena)\b|\bnikal(?:o| ?do)\b|हटा"):
@@ -899,7 +899,8 @@ def failure(exc) -> str:
     return reason
 
 
-async def interpret(message):
+async def interpret(message, rules=False):
+    """Read a request. `rules` skips the models when the parser already knows it."""
     local = parse(message)
     models = [
         (name, ask, key)
@@ -911,21 +912,26 @@ async def interpret(message):
     ]
     if os.getenv("PRIMARY_MODEL", "").strip().casefold() == "groq":
         models.reverse()
-    if not models or local.action in {
-        "quantity",
-        "remove",
-        "clear",
-        "cart",
-        "track",
-        "preview",
-        "usual",
-        "swap",
-        "cancel",
-        "browse",
-        "note",
-        "venue",
-        "orders",
-    }:
+    if (
+        rules
+        or not models
+        or local.action
+        in {
+            "quantity",
+            "remove",
+            "clear",
+            "cart",
+            "track",
+            "preview",
+            "usual",
+            "swap",
+            "cancel",
+            "browse",
+            "note",
+            "venue",
+            "orders",
+        }
+    ):
         return local, {"provider": "rules", "tokens": 0}
     problems = []
     for position, (name, ask, key) in enumerate(models, 1):

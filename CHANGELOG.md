@@ -3,6 +3,9 @@
 ## A project that stands on its own
 
 - The conversation tests are now [checks](checks), with a short guide to running them.
+- One message can ask for several things, such as “clear my cart, show me chowmein and tell me my order status”. Before, only the first was done. Each request is done in order. Allergies are noted first and a checkout review comes last. A message with several requests never places an order. If one step fails, Genie stops and says the rest is not done.
+- “Show me pizza and biryani” shows both, with one numbering across all the dishes on screen.
+- “Chowmein” finds noodles, in Latin and Hindi script.
 - Loading dots appear on the button that was pressed, such as **Try a demo account**, not always on **Sign in**.
 - The demo video shows the current design on the live site, from a first request to a placed order.
 - Test tokens come from `POST /api/test-token`. The earlier address still works.

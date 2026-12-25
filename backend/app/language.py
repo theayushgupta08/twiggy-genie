@@ -119,6 +119,14 @@ PROMPTS = {
         "रद्द हो गया। कुछ डिलीवर नहीं होगा।",
         "cancel ho gaya. Kuch deliver nahi hoga.",
     ),
+    "I stopped there. The rest of your message is not done.": (
+        "मैं यहीं रुक गया। आपके मैसेज का बाकी काम नहीं हुआ।",
+        "Yahin ruk gaya. Aapke message ka baaki kaam nahi hua.",
+    ),
+    "I can do 10 things at a time. Please send the rest again.": (
+        "एक बार में 10 काम हो सकते हैं। बाकी दोबारा भेजिए।",
+        "Ek baar mein 10 kaam ho sakte hain. Baaki dobara bhejiye.",
+    ),
     "Cart cleared.": ("कार्ट खाली कर दिया।", "Cart khaali kar diya."),
     "No previous orders found.": (
         "कोई पिछला ऑर्डर नहीं मिला।",
