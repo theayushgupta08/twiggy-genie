@@ -19,6 +19,7 @@ import {
 import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import { Languages, Prices } from "./Mark";
+import { Thinking } from "./Thinking";
 import "./chat.css";
 
 type Turn = {
@@ -36,6 +37,7 @@ type Turn = {
   answer: string;
   pending: boolean;
   shopping?: boolean;
+  counting?: boolean;
   approval?: string;
   choosing?: boolean;
   switch?: { from: string; to: string } | null;
@@ -577,7 +579,7 @@ export function Chat({
               <div className="mine">{message}</div>
               <div role="status">
                 <Steps tools={trace} />
-                {partial || "Genie is checking…"}
+                {partial || <Thinking message={message} />}
               </div>
             </>
           )}
@@ -592,6 +594,15 @@ export function Chat({
               <button onClick={() => send("Switch restaurant")}>
                 Switch to {last.switch.to}
               </button>
+            </div>
+          )}
+          {!busy && last?.counting && (
+            <div className="howMany" role="group" aria-label="How many?">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} onClick={() => send(String(n))}>
+                  {n}
+                </button>
+              ))}
             </div>
           )}
           {!busy && last?.shopping && (
@@ -655,7 +666,6 @@ export function Chat({
             draft={setDraft}
             reply={last?.answer || ""}
             menu={menu}
-            orders={orders}
             active={active && panel === "chat"}
             busy={busy}
             turn={turns.length}
@@ -671,7 +681,6 @@ export function Chat({
                     ? "shopping"
                     : "search"
             }
-            cart={() => cart.open()}
             send={send}
           />
         )}

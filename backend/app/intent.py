@@ -29,11 +29,16 @@ class Intent(BaseModel):
         "cancel",
         "browse",
         "note",
+        "venue",
+        "orders",
     ] = "ask"
     query: str = Field("", max_length=90)
     cuisine: str = ""
     terms: list[str] = Field(default_factory=list, max_length=20)
     quantity: int = Field(1, ge=1, le=99)
+    # The person said how many. Without this Genie asks.
+    counted: bool = False
+    venue: str = ""
     budget: int | None = Field(None, gt=0)
     eta: int | None = Field(None, gt=0)
     spice: int = Field(0, ge=0, le=5)
@@ -248,6 +253,17 @@ ARRIVAL = (
 )
 
 
+# Restaurants are named with one word from each list and a branch number.
+BRAND = re.compile(
+    r"\b(biryani|chaat|coastal|desi|dosa|dragon|green|grill|masala|royal|spice|sweet|tadka|tarka|tiffin|urban)"
+    r" (cafe|co|corner|darbar|durbar|express|house|hub|junction|kitchen|point)\b(?: (?:number |no )?(\d{1,3})\b(?! ?(?:min|rs|rupee)))?"
+)
+PAST = (
+    r"\border history\b|^\W*(?:my )?orders\W*$|\b(?:my|previous|past|old|recent|all|earlier) (?:\w+ )?orders\b"
+    r"|\bwhat (?:did|have) i order|(?:पुराने|पिछले|सारे|मेरे) (?:\S+ )?order|\b(?:purane|pichle|mere) (?:\w+ )?orders?\b"
+)
+
+
 def impossible_quantity(message):
     """Zero, a negative number or a hundred and more of one dish."""
     return bool(IMPOSSIBLE.search(message.casefold().replace(",", "")))
@@ -307,6 +323,12 @@ def parse(message):
         r"[a-z][a-z&'-]*\s+){1,5}\d{1,3})\b(?!\s*(?:min|rs|rupees))"
     )
     food = s.replace(venue[0], "") if venue else s
+    brand = BRAND.search(s)
+    if brand:
+        words = (brand[1], brand[2], brand[3] or "")
+        i.venue = " ".join(words).strip()
+        i.venue = i.venue.replace("tarka", "tadka").replace("durbar", "darbar")
+        food = food.replace(brand[0], " ")
     for term, query in WORDS.items():
         if re.search(r"(?<![a-z])" + term + r"s?(?![a-z])", food):
             if not i.query:
@@ -429,6 +451,7 @@ def parse(message):
     )
     if qty and count(qty[1]) != limit and 1 <= count(qty[1]) <= 99:
         i.quantity = count(qty[1])
+        i.counted = True
     else:
         qty = None
     less = has(
@@ -441,8 +464,8 @@ def parse(message):
         i.delta = count(by[1]) if by else 1
     elif not i.terms and less and has(r"^.{0,40}$"):
         i.delta = -count(less[1] or less[2])
-    if venue:
-        i.query = venue[1]
+    if i.venue or venue:
+        i.query = i.venue or venue[1]
     cart = r"(?:my |the |whole |entire )*(?:cart|basket)"
     if restrictions.is_statement(normal) and not i.terms:
         i.action = "note"
@@ -450,12 +473,15 @@ def parse(message):
         r"\bcancel\b.*\border|\border\b.*\bcancel|^\W*cancel(?: it| that| this)?\W*$|रद्द|कैंसिल"
     ):
         i.action = "cancel"
+    elif not i.terms and has(PAST) and not has(r"track|status|repeat|again|स्टेटस"):
+        i.action = "orders"
     elif has(
         ARRIVAL
         + r"|track|status|कहाँ|where(?:'s| is) (?:my |the )?(?:order|food|rider|delivery)|(?:order|khana) (?:kahan|kab)"
+        r"|^\W*(?:show |view |check )?(?:my |the )?order(?: details?)?\W*$"
     ):
         i.action = "track"
-    elif has("usual|repeat|last order|पिछला"):
+    elif has("usual|repeat|reorder|order again|last order|पिछला"):
         i.action = "usual"
     elif has("swap|replace|instead|बदल") or (
         i.terms and has(rf"\b(?:make|change) (?:it|that)(?: to)? (?!{COUNT}\b)")
@@ -509,10 +535,22 @@ def parse(message):
         r"^\W*(?:what do you (?:have|sell|serve)|what(?:'s| is) (?:available|on the menu)|(?:show (?:me )?)?(?:the )?menu|kya kya hai|kya milega|kya kya milta hai|(?:क्या[ -]?क्या|क्या) (?:है|मिलता है|मिलेगा)(?: (?:यहां|यहाँ|आज))?|(?:मेनू|मेन्यू|मेन्यु)(?: में क्या है| दिखाओ| बताओ)?)\W*$"
     ):
         i.action = "browse"
-    elif has(r"(?:show|view) (?:my |the )?cart|my cart|^cart$|my total|^total$") or (
-        not i.terms and i.budget is None and has(BILL)
+    elif not i.terms and (
+        has(
+            r"(?:show|view|open|see|check) (?:me )?(?:my |the )?cart|my cart"
+            r"|\b(?:in|what) (?:the |my )?cart\b|^\W*cart\W*$|my total|^total$"
+        )
+        or (i.budget is None and has(BILL))
     ):
         i.action = "cart"
+    elif (
+        not i.venue
+        and has(r"\brestaurants?\b|रेस्टोरेंट|रेस्टोरेन्ट|रेस्तरां")
+        and not has(r"\b(?:add|order|get|want)\b")
+    ):
+        i.action = "browse"
+    elif i.venue and not i.terms:
+        i.action = "venue"
     elif (
         i.query
         or i.cuisine
@@ -670,7 +708,7 @@ def discard_guesses(data: Intent, message: str, local: Intent):
         data.cuisine = ""
 
 
-INSTRUCTIONS = "Leave query and cuisine empty unless a specific dish or cuisine is named. Do not guess a cuisine. Extract a food request in English, Hindi or Hinglish. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
+INSTRUCTIONS = "Leave query and cuisine empty unless a specific dish or cuisine is named. Do not guess a cuisine. Extract a food request in English, Hindi or Hinglish. Speech recognition may have misheard a dish, so use the likely dish name. Use English dish keywords, max budget INR, eta minutes, minimum spice 0 to 5, exclude allergens. Use add for explicit orders and cart additions, suggest for recommendations, ask if ambiguous. Omit missing fields. Never confirm purchases."
 # Seconds to wait for a model when another one is ready to answer.
 PATIENCE = 8
 ACTIONS = ["ask", "suggest", "add"]
@@ -793,6 +831,8 @@ def combine(data: Intent, local: Intent, message: str) -> Intent:
     """Let the rules parser and the safety rules overrule the model."""
     if local.quantity != 1:
         data.quantity = local.quantity
+    data.counted = local.counted or data.quantity != 1
+    data.venue = local.venue
     for field in (
         "veg",
         "jain",
@@ -883,6 +923,8 @@ async def interpret(message):
         "cancel",
         "browse",
         "note",
+        "venue",
+        "orders",
     }:
         return local, {"provider": "rules", "tokens": 0}
     problems = []
