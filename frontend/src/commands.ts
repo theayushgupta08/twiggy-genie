@@ -24,7 +24,7 @@ export function command(raw: string, confidence: number, stage: Stage) {
   if (/^(close genie|minimi[sz]e|बंद करो|band karo)$/.test(text))
     return { action: "close" };
   if (
-    /^(track my order|track order|orders|ऑर्डर दिखाओ|मेरे ऑर्डर दिखाओ|ट्रैक माय ऑर्डर|order dikhao)$/.test(
+    /^(my orders|show (me )?my orders|orders|ऑर्डर दिखाओ|मेरे ऑर्डर दिखाओ|order dikhao)$/.test(
       text,
     )
   )

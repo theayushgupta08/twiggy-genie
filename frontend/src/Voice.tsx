@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { AudioLines, ArrowUp, Mic, Square } from "lucide-react";
 import { leftover } from "./echo";
 import { command } from "./commands";
+import { mend } from "./heard";
 import { pickVoice, spoken } from "./speech";
 
 import { dictate, type Recognition } from "./dictation";
@@ -31,8 +32,6 @@ type Props = {
   send: (s: string, spoken: string) => void;
   draft: (s: string) => void;
   menu: (veg?: boolean) => void;
-  orders: () => void;
-  cart: () => void;
 };
 function animate(mode: string) {
   window.dispatchEvent(new CustomEvent("genie:voice", { detail: mode }));
@@ -57,6 +56,8 @@ export function Voice(props: Props) {
     if (caption && field.current)
       field.current.scrollLeft = field.current.scrollWidth;
   }, [caption]);
+  /* A spoken message gets a spoken reply, also outside Table Talk. */
+  const spokeLast = useRef(false);
   const enabled = useRef(false),
     last = useRef(props.turn);
   const fresh = useRef(props);
@@ -88,6 +89,7 @@ export function Voice(props: Props) {
   function stop() {
     generation.current++;
     reading.current = null;
+    spokeLast.current = false;
     enabled.current = false;
     setAuto(false);
     ask("");
@@ -211,7 +213,7 @@ export function Voice(props: Props) {
       update: (text) => {
         if (gen !== generation.current) return;
         first ||= Date.now();
-        transcribe(text);
+        transcribe(mend(text));
       },
       fail: (text, note) => {
         if (gen !== generation.current) return;
@@ -219,7 +221,8 @@ export function Voice(props: Props) {
         if (text) fresh.current.draft(text);
         show(note);
       },
-      finish: (transcript, confidence) => {
+      finish: (words, confidence) => {
+        const transcript = mend(words);
         if (gen !== generation.current) return;
         released.current = Date.now();
         const p = fresh.current;
@@ -257,7 +260,28 @@ export function Voice(props: Props) {
           return;
         }
         if (result.action === "send" && result.value) {
+          spokeLast.current = true;
           p.send(result.value, transcript);
+          return;
+        }
+        if (
+          result.action === "cart" ||
+          result.action === "orders" ||
+          (enabled.current &&
+            (result.action === "menu" || result.action === "veg"))
+        ) {
+          // Genie answers these itself, so a spoken conversation carries on.
+          spokeLast.current = true;
+          const hindi = /[\u0900-\u097f]/.test(transcript);
+          p.send(
+            {
+              cart: hindi ? "कार्ट दिखाओ" : "view cart",
+              orders: hindi ? "मेरे ऑर्डर दिखाओ" : "my orders",
+              menu: hindi ? "रेस्टोरेंट दिखाओ" : "show restaurants",
+              veg: hindi ? "वेज खाना दिखाओ" : "suggest veg",
+            }[result.action],
+            transcript,
+          );
           return;
         }
         stop();
@@ -265,12 +289,6 @@ export function Voice(props: Props) {
           case "check":
             p.draft(transcript);
             show("Please check what I heard before sending.");
-            break;
-          case "cart":
-            p.cart();
-            break;
-          case "orders":
-            p.orders();
             break;
           case "close":
           case "menu":
@@ -291,7 +309,10 @@ export function Voice(props: Props) {
     if (props.busy && (mic.current || reading.current)) stop();
     if (!props.busy && props.turn !== last.current) {
       last.current = props.turn;
-      if (enabled.current && !props.busy) say(question());
+      if (enabled.current || spokeLast.current) {
+        spokeLast.current = false;
+        say(question());
+      }
     }
   }, [props.active, props.busy, props.turn]);
   useEffect(() => {

@@ -148,6 +148,29 @@ NUMBERS = {
 }
 
 
+# Words in restaurant names.
+PLACES = {
+    "cafe": "कैफे कैफ",
+    "coastal": "कोस्टल",
+    "corner": "कॉर्नर कार्नर",
+    "darbar": "दरबार",
+    "desi": "देसी",
+    "dragon": "ड्रैगन",
+    "express": "एक्सप्रेस",
+    "green": "ग्रीन",
+    "grill": "ग्रिल",
+    "house": "हाउस",
+    "hub": "हब",
+    "junction": "जंक्शन",
+    "kitchen": "किचन",
+    "point": "पॉइंट पॉइन्ट प्वाइंट",
+    "royal": "रॉयल",
+    "spice": "स्पाइस",
+    "sweet": "स्वीट",
+    "tadka": "तड़का",
+    "tiffin": "टिफिन टिफ़िन",
+    "urban": "अर्बन",
+}
 JOINED = (
     ("(?:गोल ?गप्प[ेाो]|पुचका|पानी ?पू?री|पानी ?पुरी)", "पानी पुरी"),
     ("भेल ?(?:पूरी|पुरी)", "भेल पुरी"),
@@ -164,7 +187,7 @@ def plain(text: str) -> str:
 
 SPELLINGS = {
     plain(word): latin
-    for table in (FOOD, ENGLISH, NUMBERS)
+    for table in (FOOD, ENGLISH, NUMBERS, PLACES)
     for latin, forms in table.items()
     for word in forms.split()
 }

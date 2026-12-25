@@ -18,7 +18,18 @@ from mcp.client.streamable_http import streamable_http_client
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import db, dialogue, identity, intent, language, preferences, push, safety
+from . import (
+    db,
+    dialogue,
+    errands,
+    heard,
+    identity,
+    intent,
+    language,
+    preferences,
+    push,
+    safety,
+)
 
 router = APIRouter(prefix="/api/chat")
 table = db.chats
@@ -211,13 +222,25 @@ def summary(cart):
     )
 
 
-def shopping(state, cart):
+def shopping(state, cart, ask=None):
     """This prompt never owns a checkout confirmation, even after edits."""
     state.pop("pending", None)
     state["shopping"] = True
     state["venue"] = cart["items"][0]["dish"].get("restaurant_id")
     state["cards"] = [{**i["dish"], "quantity": i["quantity"]} for i in cart["items"]]
-    return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\nWould you like to add anything else?"
+    return f"{cart['items'][0]['dish']['restaurant']}\n{summary(cart)}\n{how_many(state, cart, ask)}"
+
+
+def how_many(state, cart, item_id):
+    """The dish is in the cart at once. Its quantity is confirmed right after."""
+    line = next(
+        (i for i in cart["items"] if item_id and i["dish"]["id"] == item_id), None
+    )
+    if not line:
+        return "Would you like to add anything else?"
+    state["counting"] = item_id
+    total = " in total" if line["quantity"] > 1 else ""
+    return f"How many {line['dish']['name']} would you like{total}?"
 
 
 def preview(state, data):
@@ -242,6 +265,7 @@ def option(dish, plan):
     return dict(
         item_id=dish["id"],
         quantity=plan.quantity,
+        counted=plan.counted,
         max_total_inr=plan.budget,
         name=dish["name"],
         restaurant=dish["restaurant"],
@@ -266,7 +290,29 @@ async def pick(state, call, picked):
             return dialogue.offer_switch(state, lines, picked[0])
     for item in picked:
         cart = await put(state, call, item)
-    return shopping(state, cart)
+    return shopping(state, cart, unsaid(picked))
+
+
+def unsaid(picked):
+    """The one dish that was added without saying how many."""
+    if len(picked) == 1 and not picked[0].get("counted"):
+        return picked[0]["item_id"]
+
+
+# Requests that are never a delivery address.
+COMMANDS = {
+    "cart",
+    "preview",
+    "track",
+    "usual",
+    "remove",
+    "clear",
+    "cancel",
+    "browse",
+    "venue",
+    "orders",
+    "note",
+}
 
 
 async def switch_restaurant(state, call, item):
@@ -274,7 +320,7 @@ async def switch_restaurant(state, call, item):
     before = (await call("view_cart"))["items"]
     await call("clear_cart")
     try:
-        return shopping(state, await put(state, call, item))
+        return shopping(state, await put(state, call, item), unsaid([item]))
     except ToolFailure:
         for line in before:
             await call(
@@ -283,11 +329,42 @@ async def switch_restaurant(state, call, item):
         raise
 
 
-async def decide(text, state, call, usage, prefs=None):
+async def decide(text, state, call, usage, prefs=None, account=None):
+    text = heard.cart(text)
     phrase = text.strip().casefold().strip(" .!?।")
     pending = state.pop("pending", None)
     adding = state.pop("shopping", False)
     switch = state.pop("switch", None)
+    counting = state.pop("counting", None)
+    awaiting = state.pop("awaiting", None)
+    if counting and (number := heard.count(text)) is not None:
+        if not 1 <= number <= 99:
+            state["counting"] = counting
+            return dialogue.QUANTITY
+        cart = await call("view_cart")
+        line = next((i for i in cart["items"] if i["dish"]["id"] == counting), None)
+        if line:
+            if line["quantity"] != number:
+                cart = await call("update_cart", item_id=counting, quantity=number)
+            return shopping(state, cart)
+    if switch and (number := heard.count(text)) is not None and 1 <= number <= 99:
+        # A quantity said early belongs to the dish waiting to be added.
+        switch["to"] |= {"quantity": number, "counted": True}
+        state["switch"] = switch
+        return dialogue.SWITCH
+    if awaiting and account and not dialogue.DECLINE.match(phrase):
+        # An address can contain any word, so only a clear command overrides it.
+        if answer := await errands.details(text, state, call, account):
+            return answer
+        if (
+            intent.parse(text).action not in COMMANDS
+            and len(phrase) > 3
+            and not errands.NOT_ADDRESS.search(phrase)
+        ):
+            saved = await errands.deliver_to(text, state, call, account)
+            if awaiting == "checkout":
+                return saved + "\n" + preview(state, await call("preview_order"))
+            return saved + " What would you like?"
     answer = dialogue.switch_reply(phrase, switch) if switch else None
     if answer == "switch":
         return await switch_restaurant(state, call, switch["to"])
@@ -354,10 +431,19 @@ async def decide(text, state, call, usage, prefs=None):
         return "I didn't place an order. Your cart is unchanged."
     if dialogue.SMALLTALK.match(phrase):
         return dialogue.HELP
+    if account and (answer := await errands.details(text, state, call, account)):
+        return answer
     if answer := dialogue.service(phrase):
         return answer
     if intent.impossible_quantity(text):
         return dialogue.QUANTITY
+    venues = state.pop("venues", None)
+    if venues and (choice := dialogue.chosen(phrase, venues)):
+        index = choice[0][0]
+        if index < len(venues):
+            return await errands.show_menu(
+                venues[index]["id"], venues[index]["name"], state, call
+            )
     suggested = state.get("suggested")
     if suggested and dialogue.ADD_IT.match(phrase):
         state.pop("suggested")
@@ -372,7 +458,11 @@ async def decide(text, state, call, usage, prefs=None):
             state,
             call,
             [
-                {**options[i], "quantity": quantity or options[i]["quantity"]}
+                {
+                    **options[i],
+                    "quantity": quantity or options[i]["quantity"],
+                    "counted": bool(quantity) or options[i].get("counted"),
+                }
                 for i in indexes
             ],
         )
@@ -392,6 +482,7 @@ async def decide(text, state, call, usage, prefs=None):
         "bring the heat",
     }
     category = None
+    unsure = False
     if keeping:
         # Carry on in the same kitchen with other dishes from its menu.
         plan = intent.Intent(action="suggest")
@@ -413,6 +504,11 @@ async def decide(text, state, call, usage, prefs=None):
         plan.action = "suggest"
         plan.budget = min(plan.budget or 2147483647, state["price"] * plan.quantity - 1)
     else:
+        text = heard.hindi(text)
+        meant = heard.dish(text)
+        if meant:
+            text, said, name = meant
+            state["meant"] = [said, name.title()]
         plan, metrics = await intent.interpret(text)
         usage.update(metrics)
         if plan.action in {"ask", "suggest", "add"}:
@@ -442,6 +538,10 @@ async def decide(text, state, call, usage, prefs=None):
                     "something",
                 }:
                     plan.query = ""
+        unsure = plan.action == "add" and heard.unfamiliar(text)
+        if unsure:
+            # Part of the name is unknown, so offer the nearest and add nothing.
+            plan.action = "suggest"
     cheapest = dialogue.CHEAPEST.search(phrase)
     if cheapest and plan.action in {"ask", "add"}:
         plan.action = "suggest"
@@ -450,24 +550,20 @@ async def decide(text, state, call, usage, prefs=None):
         plan.action = "cart"
     if plan.action == "ask" and dialogue.OPEN_ENDED.search(phrase):
         plan.action = "suggest"
+    if plan.action == "ask" and counting:
+        state["counting"] = counting
+        return dialogue.QUANTITY
     if plan.action == "ask":
         return "Which dish, cuisine or spice level would you like?"
     if plan.action == "note":
         return dialogue.acknowledge(state)
     if plan.action == "browse":
-        found = await call("search_restaurants", limit=5)
-        if found.get("unlabelled_allergies"):
-            return dialogue.saved_unlabelled(found["unlabelled_allergies"])
-        if not found["restaurants"]:
-            return "No open restaurant fits your profile right now. Try another city?"
-        return (
-            f"{found['total']} restaurants are open for your profile. Top picks:\n"
-            + "\n".join(
-                f"{r['name']} · {r['cuisine']} · ★ {r['rating']}"
-                for r in found["restaurants"]
-            )
-            + "\nWhich one would you like to order from?"
-        )
+        best = re.search(r"\b(?:best|top|rated|rating)\b|अच्छ|बेस्ट|achh?[aei]", phrase)
+        return await errands.browse(plan, state, call, bool(best))
+    if plan.action == "venue":
+        return await errands.visit(plan.venue, state, call)
+    if plan.action == "orders":
+        return await errands.past(call)
     if plan.action == "cancel":
         recent = (await call("get_order_history"))["orders"]
         active = [o for o in recent if o["status"] not in {"DELIVERED", "CANCELLED"}]
@@ -490,7 +586,7 @@ async def decide(text, state, call, usage, prefs=None):
             order_id = recent[0]["order_id"]
         state["order_id"] = order_id
         order = await call("track_order", order_id=order_id)
-        return "Order status · " + order["status"].replace("_", " ").lower()
+        return errands.progress(order)
     if plan.action == "clear":
         await call("clear_cart")
         dialogue.reset(state)
@@ -506,7 +602,7 @@ async def decide(text, state, call, usage, prefs=None):
     if plan.action in {"quantity", "remove", "swap"}:
         if not lines and suggested and plan.action == "quantity":
             suggested["quantity"] = plan.quantity
-            return shopping(state, await call("add_to_cart", **suggested))
+            return shopping(state, await put(state, call, suggested))
         selected = [
             line
             for line in lines
@@ -524,8 +620,23 @@ async def decide(text, state, call, usage, prefs=None):
             selected = [r for r in lines if r["dish"]["id"] == state.get("last_item")]
         if phrase == "remove last item" and state.get("last_item"):
             selected = [row for row in lines if row["dish"]["id"] == state["last_item"]]
+        if plan.action == "remove" and len(plan.terms) > 1 and not selected:
+            # "Remove the dosa and the idli".
+            named = [
+                line
+                for line in lines
+                if any(t in line["dish"]["name"].casefold() for t in plan.terms)
+            ]
+            if named and re.search(r"\b(?:and|aur|plus)\b|और|,", text.casefold()):
+                for line in named:
+                    await call("remove_from_cart", item_id=line["dish"]["id"])
+                return "\n".join(f"Removed {r['dish']['name']}." for r in named)
         if len(selected) != 1:
-            return "Which cart item should I change?"
+            if not lines:
+                return "Your cart is empty. What would you like?"
+            if plan.terms and not selected:
+                return f"{' '.join(plan.terms).title()} isn't in your cart.\n{summary(cart)}"
+            return "Which cart item should I change?\n" + summary(cart)
         line = selected[0]
         old = line["dish"]
         if plan.action == "remove" and 0 < -plan.delta < line["quantity"]:
@@ -564,7 +675,21 @@ async def decide(text, state, call, usage, prefs=None):
             return "No previous order yet. Which dish would you like?"
         saved = recent[0]["cart"]["items"]
         if len(saved) != 1:
-            return "Which dish from your last order would you like?"
+            if any(dialogue.rejects(state, i["dish"]) for i in saved):
+                return "Which dish from your last order would you like?"
+            if (
+                lines
+                and lines[0]["dish"]["restaurant_id"]
+                != saved[0]["dish"]["restaurant_id"]
+            ):
+                return "Your last order was from another restaurant. Say “clear cart” first, then ask again."
+            for item in saved:
+                cart = await call(
+                    "add_to_cart",
+                    item_id=item["dish"]["id"],
+                    quantity=item["quantity"],
+                )
+            return shopping(state, cart)
         plan.quantity = saved[0]["quantity"]
         plan.query = saved[0]["dish"]["name"]
     blocked = set(state.get("exclude", []))
@@ -608,10 +733,16 @@ async def decide(text, state, call, usage, prefs=None):
     if category == "dessert" and not plan.cuisine:
         args["q"] = ""
         args["cuisine"] = "Desserts"
-    dishes = await find_dishes()
+    at = state.get("at")
+    local = None
+    if at and plan.action in {"add", "suggest"} and plan.terms and not plan.venue:
+        # The person is looking at this restaurant's menu.
+        if not lines or lines[0]["dish"]["restaurant_id"] != at["id"]:
+            local = (await call("get_menu", restaurant_id=at["id"], **args))["dishes"]
+    dishes = local if local and not lines else await find_dishes()
     if unlabelled:
         return dialogue.saved_unlabelled(unlabelled)
-    intro = ""
+    intro = "I don't know that exact dish. The closest I found: " if unsure else ""
     if category and not dishes:
         # Retry only the missing category. Retain the restaurant, other terms
         # and all dietary, allergy, price, spice and delivery limits.
@@ -646,6 +777,11 @@ async def decide(text, state, call, usage, prefs=None):
         ]
 
     named = bool(plan.query or plan.swap_to) and not category
+    if local and lines and plan.action == "add":
+        there = eligible(local, named, 0)
+        if there:
+            best = max(there, key=lambda d: d["rating"])
+            return dialogue.offer_switch(state, lines, option(best, plan))
     found = dishes
     dishes = eligible(found, named)
     if not dishes and lines and plan.action == "suggest" and not cheaper:
@@ -767,8 +903,11 @@ async def decide(text, state, call, usage, prefs=None):
     else:
         changed = await call("add_to_cart", **params)
     state["last_item"] = d["id"]
+    state.pop("at", None)
     note = dialogue.caution(plan).strip()
-    return (note + "\n" if note else "") + shopping(state, changed)
+    return (note + "\n" if note else "") + shopping(
+        state, changed, d["id"] if plan.action == "add" and not plan.counted else None
+    )
 
 
 @router.post("", dependencies=identity.browser)
@@ -838,9 +977,23 @@ async def chat(
                     return result.structuredContent
 
                 try:
-                    answer = await decide(body.message, state, call, usage, prefs)
+                    answer = await decide(
+                        body.message,
+                        state,
+                        call,
+                        usage,
+                        prefs,
+                        errands.Account(user),
+                    )
                 except ToolFailure as exc:
                     answer = str(exc)
+                    if needs_address:
+                        # The address can be spoken or typed as the next message.
+                        state["awaiting"] = "checkout"
+                if meant := state.pop("meant", None):
+                    answer = (
+                        f"I heard “{meant[0]}” and took it as {meant[1]}.\n{answer}"
+                    )
         except Exception:
             state.pop("pending", None)
             answer = "I couldn't verify that request. Check your cart and orders before retrying."
@@ -860,6 +1013,7 @@ async def chat(
             "order_id": state.get("order_id"),
             "pending": "pending" in state,
             "shopping": bool(state.get("shopping")),
+            "counting": bool(state.get("counting")),
             "choosing": bool(state.get("options")),
             "switch": {
                 "from": state["switch"]["from"],

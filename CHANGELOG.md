@@ -1,5 +1,15 @@
 # Release notes
 
+## Everything by talking to Genie
+
+- Genie finds restaurants by name, cuisine, dish or rating, opens a menu, and adds from it. “Is Dosa Cafe open” used to add a dosa.
+- It lists past orders, repeats a whole order, explains each delivery stage, and changes the delivery address, city and budget. An address asked for at checkout can be spoken. Saved diet and allergies still change only in Profile, because a misheard word there could be unsafe.
+- “Card” is understood and shown as “cart”, in English and Hindi. Close mishearings of dishes are corrected, and Genie says what it heard and what it took it to mean. Sentences that rule food out are never corrected, and a correction can never confirm an order.
+- A name with an unknown word gets suggestions instead of the nearest dish. “Add idli to my cart” adds idli instead of showing the cart.
+- After adding a dish without a quantity, Genie asks how many. Reply by voice, by typing or with a button.
+- A spoken message gets a spoken reply, also outside Table Talk. Asking for the cart, orders or menu no longer ends Table Talk.
+- Changing words show that Genie is working. They stay still when reduced motion is on.
+
 ## The right dish, the bill, and deleting chats
 
 - Every word in a dish name is now known, in Latin and Hindi script. “पानी पुरी” added Bhel Puri, because only “puri” was recognized. In a check of all 46 dishes, 27 of 140 requests added the wrong dish or quantity. Now none do.

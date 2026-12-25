@@ -84,8 +84,16 @@ ORDINALS = {
     1: r"1st|first|pehl[aei]|पहल[ाेी]",
     2: r"2nd|second|d(?:oo|u)sr[aei]|दूसर[ाेी]",
     3: r"3rd|third|t(?:ee|i)sr[aei]|तीसर[ाेी]",
+    4: r"4th|fourth|chauth[aei]|चौथ[ाेी]",
+    5: r"5th|fifth|paanchv[aei]|पांचव[ाेी]|पाँचव[ाेी]",
 }
-NUMERALS = {1: "1|one|ek|एक", 2: "2|two|do|दो", 3: "3|three|teen|तीन"}
+NUMERALS = {
+    1: "1|one|ek|एक",
+    2: "2|two|do|दो",
+    3: "3|three|teen|तीन",
+    4: "4|four|चार",
+    5: "5|five|पांच|पाँच",
+}
 NOT_A_CHOICE = re.compile(
     r"\b(?:don'?t|not|no|without|remove|delete|cancel|instead|except|other|different|allerg\w*|"
     r"is|are|does|what|why|how|which|tell|compare|show|suggest|under|below|less|cheaper|nahi|mat|hatao)\b|\?|नहीं|हटा"
@@ -183,8 +191,8 @@ def offer_switch(state, lines, option):
 
 SWITCH = "One order can only come from one restaurant. Switch and remove your current items, or keep them?"
 HELP = (
-    "I find dishes that fit your diet, allergies, budget and delivery time, and I ask before ordering. "
-    "Try “spicy veg under ₹300 in 30 minutes”, “cancel my order” or “where is my order”. What would you like?"
+    "I can do everything here: find restaurants and dishes, change your cart, place, track or cancel an order, and update your address. I always ask before ordering. "
+    "Try “spicy veg under ₹300”, “clear my cart” or “where is my order”. What would you like?"
 )
 # Questions about the service itself. Without these Genie asks for a dish again.
 ANSWERS = (

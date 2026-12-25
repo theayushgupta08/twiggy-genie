@@ -159,7 +159,33 @@ with sync_playwright() as runtime:
     field.type("z")
     expect(field).to_have_value("order piz")
     assert not page.evaluate("rec.on") and len(sent) == 4
+    assert len(page.locator(".mine").all()) == 4
+
+    # A message spoken once is answered aloud once. "Card" is shown as "cart".
+    field.fill("")
+    button("Speak").click()
+    say("show my card")
+    speaking()
+    expect(page.locator(".mine").last).to_have_text("show my cart")
+    assert sent[-1] == "view cart"
+    page.evaluate("finish()")
+    expect(button("Speak")).to_be_visible()
+    assert not page.evaluate("rec.on")
+    # A typed message is answered in writing.
+    field.fill("my orders")
+    field.press("Enter")
+    expect(page.locator(".mine")).to_have_count(6)
+    expect(page.locator(".replyActions")).to_have_count(6)
+    assert page.evaluate("!playback")
+    # Asking for the cart keeps Table Talk going.
+    talk.click()
+    say("show cart")
+    speaking()
+    page.evaluate("finish()")
+    listening()
+    expect(talk).to_have_attribute("aria-pressed", "true")
+    talk.click()
     assert page.evaluate("overlap") == 0
     assert not errors, errors
-    print("Table Talk button, reading aloud and typing over speech passed", flush=True)
+    print("Buttons, spoken replies, misheard cart and typing passed", flush=True)
     browser.close()

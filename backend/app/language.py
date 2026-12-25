@@ -63,9 +63,9 @@ PROMPTS = {
         "एक ही रेस्टोरेंट में ये सब डिश नहीं मिलीं। पहले कौन सी लें?",
         "Ek hi restaurant mein ye sab dishes nahi mili. Pehle kaunsi lein?",
     ),
-    "I find dishes that fit your diet, allergies, budget and delivery time, and I ask before ordering. Try “spicy veg under ₹300 in 30 minutes”, “cancel my order” or “where is my order”. What would you like?": (
-        "मैं आपकी पसंद, एलर्जी, बजट और समय के हिसाब से खाना ढूँढता हूँ, और ऑर्डर से पहले पूछता हूँ। “300 रुपये के अंदर कुछ तीखा”, “मेरा बिल बताओ” या “मेरा ऑर्डर कहाँ है” कहकर देखें। क्या लेंगे?",
-        "Main aapki pasand, allergy, budget aur time ke hisaab se khana dhoondhta hoon, aur order se pehle poochta hoon. “300 ke andar kuch teekha”, “bill batao” ya “order kahan hai” bolkar dekhein. Kya lenge?",
+    "I can do everything here: find restaurants and dishes, change your cart, place, track or cancel an order, and update your address. I always ask before ordering. Try “spicy veg under ₹300”, “clear my cart” or “where is my order”. What would you like?": (
+        "मैं रेस्टोरेंट और खाना ढूँढ सकता हूँ, कार्ट बदल सकता हूँ, ऑर्डर कर, ट्रैक या रद्द कर सकता हूँ, और पता बदल सकता हूँ। ऑर्डर से पहले हमेशा पूछता हूँ। “300 रुपये के अंदर कुछ तीखा”, “मेरा बिल बताओ” या “मेरा ऑर्डर कहाँ है” कहकर देखें। क्या लेंगे?",
+        "Main restaurant aur khana dhoondh sakta hoon, cart badal sakta hoon, order kar, track ya cancel kar sakta hoon, aur address badal sakta hoon. Order se pehle hamesha poochta hoon. “300 ke andar kuch teekha”, “bill batao” ya “order kahan hai” bolkar dekhein. Kya lenge?",
     ),
     "restaurants are open for your profile. Top picks:": (
         "रेस्टोरेंट खुले हैं। सबसे अच्छे:",
@@ -74,6 +74,50 @@ PROMPTS = {
     "Which one would you like to order from?": (
         "किससे मँगाना है?",
         "Kis se mangwana hai?",
+    ),
+    "Which dish should I add?": ("कौन सी डिश जोड़ूँ?", "Kaunsi dish add karoon?"),
+    "I don't know that exact dish. The closest I found:": (
+        "वह डिश ठीक से नहीं पहचानी। सबसे करीबी:",
+        "Wo dish theek se nahi pehchani. Sabse kareeb:",
+    ),
+    "On the menu:": ("मेनू में:", "Menu mein:"),
+    "Your recent orders:": ("आपके पिछले ऑर्डर:", "Aapke pichle orders:"),
+    "Say “show restaurants” to see what is open.": (
+        "खुले रेस्टोरेंट देखने के लिए “रेस्टोरेंट दिखाओ” कहें।",
+        "Khule restaurants ke liye “restaurants dikhao” boliye.",
+    ),
+    "You have no saved address.": ("कोई पता सेव नहीं है।", "Koi address save nahi hai."),
+    "What is the full delivery address?": (
+        "पूरा डिलीवरी पता क्या है?",
+        "Poora delivery address kya hai?",
+    ),
+    "Delivery address saved:": (
+        "डिलीवरी पता सेव हो गया:",
+        "Delivery address save ho gaya:",
+    ),
+    "placed. Waiting for the restaurant to accept it.": (
+        "ऑर्डर मिल गया। रेस्टोरेंट के स्वीकार करने का इंतज़ार है।",
+        "order mil gaya. Restaurant ke accept karne ka intezaar hai.",
+    ),
+    "accepted. The restaurant will start cooking soon.": (
+        "रेस्टोरेंट ने स्वीकार कर लिया। खाना जल्दी बनना शुरू होगा।",
+        "restaurant ne accept kar liya. Khana jaldi banna shuru hoga.",
+    ),
+    "preparing. Your food is being cooked.": (
+        "खाना बन रहा है।",
+        "khana ban raha hai.",
+    ),
+    "out for delivery. Your food is on the way.": (
+        "खाना रास्ते में है।",
+        "khana raaste mein hai.",
+    ),
+    "delivered. Enjoy your meal!": (
+        "खाना पहुँच गया। मज़े से खाइए!",
+        "khana pahunch gaya. Mazze se khaiye!",
+    ),
+    "cancelled. Nothing will be delivered.": (
+        "रद्द हो गया। कुछ डिलीवर नहीं होगा।",
+        "cancel ho gaya. Kuch deliver nahi hoga.",
     ),
     "Cart cleared.": ("कार्ट खाली कर दिया।", "Cart khaali kar diya."),
     "No previous orders found.": (
@@ -137,6 +181,65 @@ PROMPTS = {
         "Add karne ke liye ‘add karo’ boliye.",
     ),
     "Order status": ("ऑर्डर की स्थिति", "Order ka status"),
+    # Last, because longer sentences above end the same way.
+    "What would you like?": ("क्या लेंगे?", "Kya lenge?"),
+}
+
+
+ASKED = (
+    (
+        r"How many ([^\n]+?) would you like in total\?",
+        r"\1 कुल कितने चाहिए?",
+        r"\1 total kitne chahiye?",
+    ),
+    (
+        r"How many ([^\n]+?) would you like\?",
+        r"\1 कितने चाहिए?",
+        r"\1 kitne chahiye?",
+    ),
+    (
+        r"I heard “([^”\n]+)” and took it as ([^\n]+?)\.(?=\n)",
+        r"मैंने “\1” सुना और \2 समझा।",
+        r"Maine “\1” suna aur \2 samjha.",
+    ),
+    (r"(?m)^(.+) isn't in your cart\.", r"\1 कार्ट में नहीं है।", r"\1 cart mein nahi hai."),
+    (r"(.+) is open\. ", r"\1 खुला है। ", r"\1 khula hai. "),
+    (
+        r"There is more than one ([^\n]+):",
+        r"\1 नाम के एक से ज़्यादा रेस्टोरेंट हैं:",
+        r"\1 naam ke ek se zyada restaurants hain:",
+    ),
+    (
+        r"I couldn't find an open ([^\n]+?) for you in your city\.",
+        r"आपके शहर में खुला \1 नहीं मिला।",
+        r"Aapke city mein khula \1 nahi mila.",
+    ),
+    (
+        r"Your delivery address is ([^\n]+)\.",
+        r"आपका डिलीवरी पता: \1",
+        r"Aapka delivery address: \1",
+    ),
+    (r"Your delivery city is (\w+)\.", r"आपका शहर \1 है।", r"Aapka city \1 hai."),
+    (
+        r"Delivery city changed to (\w+)\.",
+        r"शहर बदलकर \1 कर दिया।",
+        r"City badalkar \1 kar diya.",
+    ),
+    (
+        r"Your budget is (?:now )?₹(\d+) an order\.",
+        r"आपका बजट ₹\1 प्रति ऑर्डर है।",
+        r"Aapka budget ₹\1 per order hai.",
+    ),
+)
+
+
+STAGES = {
+    "placed": ("मिल गया", "mil gaya"),
+    "accepted": ("स्वीकार हुआ", "accept hua"),
+    "preparing": ("बन रहा है", "ban raha hai"),
+    "out for delivery": ("रास्ते में", "raaste mein"),
+    "delivered": ("पहुँच गया", "pahunch gaya"),
+    "cancelled": ("रद्द", "cancel"),
 }
 
 
@@ -166,6 +269,13 @@ def localize(text, language):
         r"कुल बिल ₹\1 है।" if language == "hi" else r"Total bill ₹\1 hai.",
         text,
     )
+    text = re.sub(
+        rf"(?m)(₹\\d+ · )({'|'.join(STAGES)})$",
+        lambda m: m[1] + STAGES[m[2]][language == "mixed"],
+        text,
+    )
+    for pattern, hindi, mixed in ASKED:
+        text = re.sub(pattern, hindi if language == "hi" else mixed, text)
     text = re.sub(
         r"(?m)^Removed ([^\n]+)\.$",
         r"\1 हटा दिया।" if language == "hi" else r"\1 hata diya.",
