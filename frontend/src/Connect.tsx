@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { friendly } from "./feedback";
+import { Loader } from "./Loader";
 import "./connect.css";
 
 type Asking = { name: string; returns_to: string };
@@ -93,8 +94,7 @@ export function Connect() {
   if (!asking || kind === undefined)
     return (
       <main className="connect">
-        <img src="/genie.svg" alt="" />
-        <p role="status">Opening Twiggy Genie…</p>
+        <Loader label="Opening Twiggy Genie" />
       </main>
     );
   const name = asking.name || "An assistant";
@@ -124,7 +124,12 @@ export function Connect() {
               orders. No payment is real
             </li>
           </ul>
-          <button className="primary" disabled={busy} onClick={allow}>
+          <button
+            className="primary"
+            disabled={busy}
+            aria-busy={busy}
+            onClick={allow}
+          >
             Allow
           </button>
           <button disabled={busy} onClick={refuse}>
@@ -171,7 +176,7 @@ export function Connect() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <button className="primary" disabled={busy}>
+          <button className="primary" disabled={busy} aria-busy={busy}>
             {signup ? "Create account" : "Sign in"}
           </button>
           <button

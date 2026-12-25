@@ -77,7 +77,8 @@ export function Delivery({ order }: { order: Order }) {
             ? remaining >= 60
               ? "About " + Math.ceil(remaining / 60) + " min left"
               : "Less than a minute left"
-            : "Refreshing…"}
+            : "Refreshing"}
+          {!remaining && <span className="simmer" aria-hidden="true" />}
         </b>
       </p>
     </div>

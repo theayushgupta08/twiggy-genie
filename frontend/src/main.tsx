@@ -26,6 +26,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import { filterMenu, type Catalogue } from "./menu";
+import { Loader } from "./Loader";
 import "@fontsource-variable/anek-latin/wght.css";
 import "@fontsource-variable/baloo-2/wght.css";
 import "@fontsource-variable/anek-devanagari/wght.css";
@@ -331,9 +332,9 @@ function App() {
       {basket.panel}
       <main className={signed && chat && !invite ? "geniePage" : ""}>
         {checking ? (
-          <p className="opening" role="status">
-            Opening Twiggy Genie…
-          </p>
+          <div className="opening">
+            <Loader label="Opening Twiggy Genie" />
+          </div>
         ) : (
           <>
             {(!signed || landing) && (
@@ -588,15 +589,7 @@ function App() {
                       <button onClick={() => location.reload()}>Retry</button>
                     </p>
                   ) : !data ? (
-                    <div
-                      role="status"
-                      className="skeleton"
-                      aria-label="Loading menu"
-                    >
-                      {[1, 2, 3, 4].map((i) => (
-                        <div key={i} />
-                      ))}
-                    </div>
+                    <Loader label="Loading the menu" />
                   ) : !dishes.length ? (
                     <p role="status">
                       No dishes match.{" "}

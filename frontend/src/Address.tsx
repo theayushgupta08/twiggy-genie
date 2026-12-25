@@ -68,8 +68,8 @@ export function Address({
       {profile?.kind === "demo" && (
         <p>For this demo, type a fictional address.</p>
       )}
-      <button disabled={saving || !value.trim()}>
-        {saving ? "Saving…" : "Save and review"}
+      <button disabled={saving || !value.trim()} aria-busy={saving}>
+        {saving ? "Saving" : "Save and review"}
       </button>
       {error && <p role="alert">{error}</p>}
     </form>

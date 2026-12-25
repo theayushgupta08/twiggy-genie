@@ -247,15 +247,9 @@ header.checking .account {
 }
 .opening {
   margin: 0;
-  padding: 30vh 16px;
+  padding: 18vh 16px;
   text-align: center;
   color: var(--muted);
-  animation: opening 0.2s 0.4s both;
-}
-@keyframes opening {
-  from {
-    opacity: 0;
-  }
 }
 .voice .composer button.tableTalk {
   flex: 0 0 auto;

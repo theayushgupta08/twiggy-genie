@@ -105,7 +105,9 @@ export function Memory() {
             ))}
           </select>
         </label>
-        <button disabled={busy}>Remember preferences</button>
+        <button disabled={busy} aria-busy={busy}>
+          Remember preferences
+        </button>
         <button disabled={busy} type="button" onClick={() => request("DELETE")}>
           Forget preferences
         </button>

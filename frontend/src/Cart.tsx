@@ -311,7 +311,12 @@ export function useBasket(
           Edit profile
         </button>
       )}
-      {busy && <p role="status">Updating…</p>}
+      {busy && (
+        <p role="status">
+          Updating
+          <span className="simmer" aria-hidden="true" />
+        </p>
+      )}
       {!busy && !error && !count && (
         <p>Your cart is empty. Add a dish from the menu.</p>
       )}
@@ -392,7 +397,7 @@ export function useBasket(
                   }}
                 />
               ) : !review ? (
-                <button disabled={busy} onClick={reviewCart}>
+                <button disabled={busy} aria-busy={busy} onClick={reviewCart}>
                   Preview order
                 </button>
               ) : (
@@ -410,7 +415,11 @@ export function useBasket(
                         Your usual budget is ₹{basket.budget_inr}. Allow ₹
                         {basket.total_inr} for this cart?
                       </p>
-                      <button disabled={busy} onClick={reviewCart}>
+                      <button
+                        disabled={busy}
+                        aria-busy={busy}
+                        onClick={reviewCart}
+                      >
                         Approve budget exception
                       </button>
                     </>
@@ -421,7 +430,11 @@ export function useBasket(
                         This total exceeds ₹2,000. Confirm the full amount
                         separately.
                       </p>
-                      <button disabled={busy} onClick={reviewCart}>
+                      <button
+                        disabled={busy}
+                        aria-busy={busy}
+                        onClick={reviewCart}
+                      >
                         Confirm ₹{basket.total_inr} total
                       </button>
                     </>
@@ -432,7 +445,7 @@ export function useBasket(
                         Demo in {basket.items[0].dish.city}. No payment or real
                         delivery.
                       </p>
-                      <button disabled={busy} onClick={place}>
+                      <button disabled={busy} aria-busy={busy} onClick={place}>
                         Place order · ₹{basket.total_inr}
                       </button>
                     </>

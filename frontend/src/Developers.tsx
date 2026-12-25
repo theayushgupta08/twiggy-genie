@@ -2,6 +2,7 @@ import { TechnicalDetails } from "./Comfort";
 import "./lab.css";
 import { GenieWidget } from "./GenieWidget";
 import { useEffect, useState } from "react";
+import { Loader } from "./Loader";
 type Tool = {
   name: string;
   description: string;
@@ -160,7 +161,7 @@ export function Developers() {
         without revoking access.
       </p>
       <div className="switches">
-        <button onClick={session} disabled={busy}>
+        <button onClick={session} disabled={busy} aria-busy={busy}>
           {token ? "Revoke token" : "Generate test token"}
         </button>
         {token && (
@@ -215,7 +216,7 @@ export function Developers() {
         <a href="/api/tools">Raw schemas</a>
       </div>
       {!tools ? (
-        <p>Loading tools…</p>
+        <Loader label="Loading the tools" />
       ) : !tools.length ? (
         <p role="alert">Tools unavailable. Reload to retry.</p>
       ) : (
