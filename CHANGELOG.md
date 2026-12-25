@@ -1,5 +1,13 @@
 # Release notes
 
+## The right dish, the bill, and deleting chats
+
+- Every word in a dish name is now known, in Latin and Hindi script. “पानी पुरी” added Bhel Puri, because only “puri” was recognized. In a check of all 46 dishes, 27 of 140 requests added the wrong dish or quantity. Now none do.
+- A size said with a dish, such as “combo”, is used when the restaurant has it.
+- “कितना हुआ मेरा टोटल बिल” shows the bill. Common Hindi questions about delivery time, the menu, restaurants, payment and help are understood.
+- Asking what a dish costs no longer adds it to the cart.
+- Chats can be deleted one at a time or all together. They are removed from the database. Orders and saved preferences stay.
+
 ## Table Talk in Hindi
 
 | Problem | Now |

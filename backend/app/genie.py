@@ -172,6 +172,36 @@ def messages(cid: UUID, user: identity.User, response: Response):
     return turns
 
 
+def erase(uid, cid=None):
+    """Remove chats from the database for good. Nothing is kept or marked.
+
+    Saved preferences and group orders share this table. Their fixed ids are not
+    version 4, so they are never treated as a chat. A reply that is still being
+    written cannot bring a chat back, because save() only updates a stored row.
+    """
+    with db.engine().begin() as conn:
+        mine = sa.select(table.c.id).where(table.c.profile_id == uid)
+        if cid is not None:
+            mine = mine.where(table.c.id == cid)
+        chats = [i for i in conn.scalars(mine) if i.version == 4]
+        if chats:
+            conn.execute(
+                table.delete().where(table.c.profile_id == uid, table.c.id.in_(chats))
+            )
+        return len(chats)
+
+
+@router.delete("/{cid}", status_code=204, dependencies=identity.browser)
+def delete_one(cid: UUID, user: identity.User):
+    if not erase(user.id, cid):
+        raise HTTPException(404, "Conversation not found")
+
+
+@router.delete("", status_code=204, dependencies=identity.browser)
+def delete_all(user: identity.User):
+    erase(user.id)
+
+
 def summary(cart):
     return (
         ", ".join(
@@ -452,6 +482,10 @@ async def decide(text, state, call, usage, prefs=None):
         if not order_id:
             recent = (await call("get_order_history"))["orders"]
             if not recent:
+                # Before ordering, "how long will it take" is about the cart.
+                waiting = await call("view_cart")
+                if waiting["items"]:
+                    return summary(waiting)
                 return "No previous orders found."
             order_id = recent[0]["order_id"]
         state["order_id"] = order_id
@@ -467,7 +501,7 @@ async def decide(text, state, call, usage, prefs=None):
         if not lines:
             return "Your cart is empty. What would you like?"
         if plan.action == "cart":
-            return summary(cart)
+            return summary(cart) + f"\nYour total is ₹{cart['total_inr']}."
         return preview(state, await call("preview_order"))
     if plan.action in {"quantity", "remove", "swap"}:
         if not lines and suggested and plan.action == "quantity":
@@ -682,10 +716,12 @@ async def decide(text, state, call, usage, prefs=None):
         # Suggest something new when the menu allows it.
         ordered = {line["dish"]["id"] for line in lines}
         dishes = [d for d in dishes if d["id"] not in ordered] or dishes
+    wanted = intent.sizes(text) if plan.terms else []
     ranked = sorted(
         dishes,
         key=lambda x: (
             x["price_inr"] * plan.quantity + total > cap,
+            sum(size not in x["name"].casefold() for size in wanted),
             x["price_inr"] if cheapest else 0,
             preferences.rank(x, prefs or {}),
             x["eta_minutes"],

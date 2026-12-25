@@ -119,6 +119,55 @@ body:has(.geniePage) header nav {
   background: var(--act);
   color: var(--on-act);
 }
+.threads .thread {
+  display: flex;
+  align-items: center;
+}
+.threads .thread button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.threads .thread .eraseChat {
+  flex: 0 0 42px;
+  width: 42px;
+  justify-content: center;
+  color: var(--muted);
+}
+.threads .thread .eraseChat:hover,
+.threads .eraseAll {
+  color: var(--accent);
+}
+.threads .eraseAll {
+  margin-top: 14px;
+}
+.threads .confirmErase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 12px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.confirmErase p {
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.threads .confirmErase button {
+  flex: 1;
+  width: auto;
+  margin: 0;
+  justify-content: center;
+  border: 1px solid var(--line);
+}
+.threads .confirmErase .danger,
+.threads .confirmErase .danger:hover {
+  background: var(--act);
+  color: var(--on-act);
+}
 .cartRail h2 {
   margin-top: 4px;
 }

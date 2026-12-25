@@ -8,6 +8,7 @@ import { Group } from "./Extras";
 import { useEffect, useState, useRef } from "react";
 import {
   Plus,
+  Trash2,
   ShoppingBag,
   MessagesSquare,
   MessageCircle,
@@ -87,6 +88,10 @@ export function Chat({
   );
   const [history, setHistory] = useState<History[]>([]);
   const [id, setId] = useState("");
+  /* The chat whose permanent deletion is being confirmed, or "all". */
+  const [asking, setAsking] = useState("");
+  const [erasing, setErasing] = useState(false);
+  const [notice, setNotice] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [partial, setPartial] = useState("");
@@ -165,6 +170,34 @@ export function Chat({
     );
     setReading(stop ? -1 : index);
   }
+  /** Delete one chat, or every chat, from the server for good. */
+  async function erase(value: string) {
+    const all = value === "all";
+    setErasing(true);
+    setError("");
+    setNotice("");
+    try {
+      const r = await fetch("/api/chat" + (all ? "" : "/" + value), {
+        method: "DELETE",
+        headers: { "X-Twiggy": "web" },
+      });
+      // Already gone, for example deleted in another tab, is the same result.
+      if (!r.ok && r.status !== 404) throw Error();
+      setHistory((old) => (all ? [] : old.filter((h) => h.id !== value)));
+      if (all || value === id) {
+        setTurns([]);
+        setId("");
+        setDraft("");
+      }
+      setAsking("");
+      setNotice(all ? "All chats deleted." : "Chat deleted.");
+      void load().catch(() => {});
+    } catch {
+      setNotice("Couldn’t delete. Nothing was removed. Please try again.");
+    } finally {
+      setErasing(false);
+    }
+  }
   async function resume(value: string) {
     setBusy(true);
     setError("");
@@ -182,7 +215,7 @@ export function Chat({
     }
   }
   async function send(text: string, spoken?: string) {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || erasing) return;
     const ctrl = new AbortController();
     request.current = ctrl;
     sessionStorage.removeItem("twiggy:request");
@@ -307,18 +340,63 @@ export function Chat({
         </button>
         <h2>Recent chats</h2>
         {!history.length && <p>Your conversations will appear here.</p>}
-        {history.map((h) => (
-          <button
-            disabled={busy}
-            key={h.id}
-            aria-current={h.id === id ? "true" : undefined}
-            title={h.title}
-            onClick={() => resume(h.id)}
-          >
-            <MessageCircle size={16} />
-            <span>{h.title}</span>
-          </button>
-        ))}
+        {history.map((h) =>
+          asking === h.id ? (
+            <Confirm
+              key={h.id}
+              question={`Delete “${h.title}” forever?`}
+              busy={busy || erasing}
+              yes={() => void erase(h.id)}
+              no={() => setAsking("")}
+            />
+          ) : (
+            <div className="thread" key={h.id}>
+              <button
+                disabled={busy}
+                aria-current={h.id === id ? "true" : undefined}
+                title={h.title}
+                onClick={() => resume(h.id)}
+              >
+                <MessageCircle size={16} />
+                <span>{h.title}</span>
+              </button>
+              <button
+                className="eraseChat"
+                disabled={busy || erasing}
+                aria-label={"Delete chat: " + h.title}
+                title="Delete chat"
+                onClick={() => {
+                  setNotice("");
+                  setAsking(h.id);
+                }}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ),
+        )}
+        {asking === "all" ? (
+          <Confirm
+            question="Delete all your chats forever?"
+            busy={busy || erasing}
+            yes={() => void erase("all")}
+            no={() => setAsking("")}
+          />
+        ) : (
+          history.length > 1 && (
+            <button
+              className="eraseAll"
+              disabled={busy || erasing}
+              onClick={() => {
+                setNotice("");
+                setAsking("all");
+              }}
+            >
+              <Trash2 size={16} /> Delete all chats
+            </button>
+          )
+        )}
+        <p role="status">{notice}</p>
       </aside>
       <div className={"conversation" + (engaged ? " engaged" : "")}>
         <div className="threadTitle">
@@ -659,6 +737,30 @@ export function Chat({
           Order history
         </button>
       </aside>
+    </div>
+  );
+}
+
+function Confirm({
+  question,
+  busy,
+  yes,
+  no,
+}: {
+  question: string;
+  busy: boolean;
+  yes: () => void;
+  no: () => void;
+}) {
+  return (
+    <div className="confirmErase" role="group" aria-label={question}>
+      <p>{question} This can’t be undone. Your orders stay.</p>
+      <button className="danger" disabled={busy} onClick={yes}>
+        Delete
+      </button>
+      <button autoFocus disabled={busy} onClick={no}>
+        Cancel
+      </button>
     </div>
   );
 }

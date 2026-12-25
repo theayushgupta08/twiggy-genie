@@ -53,7 +53,7 @@ class Intent(BaseModel):
 
 WORDS = {
     **{
-        w: w
+        w: w.partition("(?=")[0]
         for w in (
             "prawn",
             "crab",
@@ -98,8 +98,55 @@ WORDS = {
             "jeera",
             "makhani",
             "mysore",
+            "aloo",
+            "bowl",
+            "chettinad",
+            "chocolate",
+            "dum",
+            "fry",
+            "grilled",
+            "hyderabadi",
+            "josh",
+            "kathi",
+            "kung",
+            "medu",
+            "millet",
+            "pao",
+            "rava",
+            "rogan",
+            "sprout",
+            # Words that also mean something else: water, heat, any fruit.
+            r"pani(?= puri)",
+            r"chilli(?= (?:paneer|chicken))",
+            r"fruit(?= custard)",
             # Common requests that this menu does not carry. Recognising them
-            # lets Genie say so instead of asking the same question again.
+            # lets Genie say so instead of adding the nearest name.
+            "coffee",
+            "dahi",
+            "dhokla",
+            "falooda",
+            "fries",
+            "gobi",
+            "halwa",
+            "ice cream",
+            "jalebi",
+            "kachori",
+            "keema",
+            "kheer",
+            "kofta",
+            "kulfi",
+            "malai",
+            "matar",
+            "palak",
+            "poha",
+            "pulao",
+            "rajma",
+            "sev",
+            "shahi",
+            "soup",
+            "spring",
+            "tandoori",
+            "uttapam",
             "naan",
             "roti",
             "lassi",
@@ -187,6 +234,20 @@ IMPOSSIBLE = re.compile(
 )
 
 
+# What is in the cart, and what it costs.
+BILL = (
+    r"\bbill\b|\bhow much (?:is|does|do|will|for|did)\b|\bkitn[aei] (?:hua|hue|hui|paisa|paise|rupaye|dena|lagega|banta)"
+    r"|\bcart (?:mein|me|batao|dikhao)|बिल|टोटल|कुल (?:कितन|मिला|रकम|राशि)"
+    r"|कितन[ाेी] (?:हुआ|हुए|हुई|पैसा|पैसे|रुपये|रुपए|देना|देने|लगेगा|लगेंगे|बना|बने)"
+    r"|(?:कार्ट|बास्केट|टोकरी) (?:में|दिखा|बता|देख)|मेरा कार्ट|(?:क्या[ -]?क्या|क्या) (?:ऑर्डर|order|add) किया"
+)
+# When the food arrives.
+ARRIVAL = (
+    r"कब (?:तक )?(?:आएगा|आयेगा|आएगी|पहुँचेगा|पहुंचेगा|मिलेगा)|कितनी देर|कितना (?:टाइम|समय|वक्त)|कहां|डिलीवरी कब"
+    r"|\bkitni der\b|\bkitna (?:time|samay)\b|\bkab (?:tak )?(?:aayega|ayega|aaega|milega)\b|ट्रैक|स्टेटस"
+)
+
+
 def impossible_quantity(message):
     """Zero, a negative number or a hundred and more of one dish."""
     return bool(IMPOSSIBLE.search(message.casefold().replace(",", "")))
@@ -198,6 +259,15 @@ def foods(text):
     ]
 
 
+SIZES = ("combo", "large", "regular", "special")
+
+
+def sizes(message):
+    """Sizes named with a dish: "pani puri combo"."""
+    said = normalise(message)
+    return [size for size in SIZES if re.search(rf"\b{size}\b", said)]
+
+
 def count(text):
     return NUMBERS.get(text) or (int(text) if text.isdigit() else 1)
 
@@ -206,6 +276,7 @@ def normalise(message):
     """Rewrite spoken amounts as digits so one set of patterns reads them all."""
     # Hindi letters with a dot have two spellings. NFC leaves one.
     s = spoken.latin(unicodedata.normalize("NFC", message).casefold())
+    s = spoken.together(s)
     s = s.replace("’", "'")
     s = re.sub(r"(?<=\d),(?=\d)", "", s)
     s = re.sub(r"\b(\d+(?:\.\d+)?)\s?k\b", lambda m: str(int(float(m[1]) * 1000)), s)
@@ -380,7 +451,8 @@ def parse(message):
     ):
         i.action = "cancel"
     elif has(
-        r"track|status|कहाँ|where(?:'s| is) (?:my |the )?(?:order|food|rider|delivery)|(?:order|khana) (?:kahan|kab)"
+        ARRIVAL
+        + r"|track|status|कहाँ|where(?:'s| is) (?:my |the )?(?:order|food|rider|delivery)|(?:order|khana) (?:kahan|kab)"
     ):
         i.action = "track"
     elif has("usual|repeat|last order|पिछला"):
@@ -424,17 +496,22 @@ def parse(message):
         )
     ):
         i.action = "quantity"
-    elif has("preview|checkout|check out"):
+    elif has(
+        "preview|checkout|check out|रिव्यू|^\\W*बस(?: इतना)?(?: ही)?\\W*$|^\\W*हो गया\\W*$"
+    ) or (not i.terms and has(r"^\W*(?:मेरा )?(?:order|ऑर्डर) (?:कर|place|प्लेस)")):
         i.action = "preview"
     elif has(
         r"\b(?:restaurants?|places|outlets)\b.*\b(?:near|open|available|list|deliver)|\b(?:show|list|which|what|find)\b.*\b(?:restaurants?|places|outlets|cuisines)\b"
+        r"|(?:रेस्टोरेंट|रेस्टोरेन्ट|रेस्तरां).*(?:खुल|दिखा|बता|कौन)|कौन.*(?:रेस्टोरेंट|रेस्टोरेन्ट|रेस्तरां)"
     ):
         i.action = "browse"
     elif not i.terms and has(
-        r"^\W*(?:what do you (?:have|sell|serve)|what(?:'s| is) (?:available|on the menu)|(?:show (?:me )?)?(?:the )?menu|kya kya hai|kya milega)\W*$"
+        r"^\W*(?:what do you (?:have|sell|serve)|what(?:'s| is) (?:available|on the menu)|(?:show (?:me )?)?(?:the )?menu|kya kya hai|kya milega|kya kya milta hai|(?:क्या[ -]?क्या|क्या) (?:है|मिलता है|मिलेगा)(?: (?:यहां|यहाँ|आज))?|(?:मेनू|मेन्यू|मेन्यु)(?: में क्या है| दिखाओ| बताओ)?)\W*$"
     ):
         i.action = "browse"
-    elif has(r"(?:show|view) (?:my |the )?cart|my cart|^cart$|my total|^total$"):
+    elif has(r"(?:show|view) (?:my |the )?cart|my cart|^cart$|my total|^total$") or (
+        not i.terms and i.budget is None and has(BILL)
+    ):
         i.action = "cart"
     elif (
         i.query
@@ -454,7 +531,7 @@ def parse(message):
         # Without a dish or a request verb, offer choices instead of guessing.
         named = i.terms or venue or requests_cart(message, i)
         looking = has(
-            r"suggest|recommend|show|find|options|what|दिखाओ|batao|सुझाओ|\b(?:don't|do not) order"
+            r"suggest|recommend|show|find|options|what|how much|price|\bkitne k[aie]\b|कितने (?:का|की|के)|कीमत|दाम|रेट|दिखाओ|batao|सुझाओ|\b(?:don't|do not) order"
         )
         i.action = (
             "add" if not looking and (named or wanted and not i.avoid) else "suggest"

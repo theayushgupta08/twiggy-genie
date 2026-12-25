@@ -56,7 +56,7 @@ REVIEW = {
     "ऑर्डर दिखाओ",
 }
 SMALLTALK = re.compile(
-    r"^(?:hi+|hello|hey|namaste|नमस्ते|thanks?|thank you|shukriya|धन्यवाद|help|"
+    r"^(?:hi+|hello|hey|namaste|नमस्ते|नमस्कार|हेलो|हैलो|हाय|शुक्रिया|थैंक यू|मदद(?: करो| चाहिए)?|हेल्प|(?:तुम |आप )?क्या(?:-| )?(?:क्या )?कर सकते (?:हो|हैं)|(?:kya|tum kya|aap kya) kar sakte (?:ho|hain)|thanks?|thank you|shukriya|धन्यवाद|help|"
     r"(?:hi |hey )?(?:what|how) (?:can|do) (?:you|i|this).*(?:do|help|work|order|use))"
     r"(?: genie| there)?$"
 )
@@ -78,7 +78,7 @@ OPEN_ENDED = re.compile(
 MORE = re.compile(
     r"^(?:please |can you |could you )*(?:(?:show|suggest|give|find|recommend)(?: me)? )?"
     r"(?:something else|(?:some )?(?:other|more|different) (?:options?|dishes|choices|suggestions)|more|"
-    r"kuch aur(?: dikhao| batao)?|aur dikhao|कुछ और(?: दिखाओ)?)(?: please)?$"
+    r"kuch aur(?: dikhao| batao)?|aur dikhao|और (?:दिखाओ|बताओ|ऑप्शन)|दूसरे (?:दिखाओ|ऑप्शन|विकल्प)(?: दिखाओ)?|कुछ और(?: दिखाओ)?)(?: please)?$"
 )
 ORDINALS = {
     1: r"1st|first|pehl[aei]|पहल[ाेी]",
@@ -189,7 +189,7 @@ HELP = (
 # Questions about the service itself. Without these Genie asks for a dish again.
 ANSWERS = (
     (
-        r"\b(?:pay|payment|upi|gpay|paytm|cash|cod|credit card|debit card|refund)\b|भुगतान|रिफंड",
+        r"\b(?:pay|payment|upi|gpay|paytm|cash|cod|credit card|debit card|refund)\b|भुगतान|रिफंड|पेमेंट|यूपीआई|पैसे कैसे|कैश",
         "This is a demo, so no payment is taken and there is nothing to refund.",
     ),
     (

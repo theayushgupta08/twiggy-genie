@@ -63,6 +63,18 @@ PROMPTS = {
         "एक ही रेस्टोरेंट में ये सब डिश नहीं मिलीं। पहले कौन सी लें?",
         "Ek hi restaurant mein ye sab dishes nahi mili. Pehle kaunsi lein?",
     ),
+    "I find dishes that fit your diet, allergies, budget and delivery time, and I ask before ordering. Try “spicy veg under ₹300 in 30 minutes”, “cancel my order” or “where is my order”. What would you like?": (
+        "मैं आपकी पसंद, एलर्जी, बजट और समय के हिसाब से खाना ढूँढता हूँ, और ऑर्डर से पहले पूछता हूँ। “300 रुपये के अंदर कुछ तीखा”, “मेरा बिल बताओ” या “मेरा ऑर्डर कहाँ है” कहकर देखें। क्या लेंगे?",
+        "Main aapki pasand, allergy, budget aur time ke hisaab se khana dhoondhta hoon, aur order se pehle poochta hoon. “300 ke andar kuch teekha”, “bill batao” ya “order kahan hai” bolkar dekhein. Kya lenge?",
+    ),
+    "restaurants are open for your profile. Top picks:": (
+        "रेस्टोरेंट खुले हैं। सबसे अच्छे:",
+        "restaurants khule hain. Sabse achhe:",
+    ),
+    "Which one would you like to order from?": (
+        "किससे मँगाना है?",
+        "Kis se mangwana hai?",
+    ),
     "Cart cleared.": ("कार्ट खाली कर दिया।", "Cart khaali kar diya."),
     "No previous orders found.": (
         "कोई पिछला ऑर्डर नहीं मिला।",
@@ -149,6 +161,11 @@ def localize(text, language):
         return text
     if language == "hi":
         text = re.sub(r"(\d+) min\b", r"\1 मिनट", text)
+    text = re.sub(
+        r"Your total is ₹(\d+)\.",
+        r"कुल बिल ₹\1 है।" if language == "hi" else r"Total bill ₹\1 hai.",
+        text,
+    )
     text = re.sub(
         r"(?m)^Removed ([^\n]+)\.$",
         r"\1 हटा दिया।" if language == "hi" else r"\1 hata diya.",
