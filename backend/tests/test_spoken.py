@@ -1,9 +1,13 @@
 """Hindi the way a phone writes it: dish names and English words in Hindi script."""
 
+import json
+import re
+from pathlib import Path
+
 import pytest
 
 from app import language, spoken
-from app.intent import parse
+from app.intent import parse, sizes
 
 
 @pytest.mark.parametrize(
@@ -42,3 +46,55 @@ def test_other_text_is_untouched():
 
 def test_removal_is_confirmed_in_hindi():
     assert language.localize("Removed Vada Pav.", "hi") == "Vada Pav हटा दिया।"
+
+
+def test_every_dish_on_the_menu_is_known_by_its_full_name():
+    """A word that is not known is dropped, and the nearest name is ordered instead."""
+    menu = json.loads(Path("app/v1/dishes.json").read_text())
+    names = {re.sub(r" \(.*", "", dish["name"]) for dish in menu}
+    assert len(names) > 40
+    for name in names:
+        words = set(name.casefold().rstrip("s").split()) - {"veg", "peanut"}
+        known = {w for term in parse(f"add 2 {name}").terms for w in term.split()}
+        missing = {w for w in words if not any(w.startswith(k) for k in known)}
+        assert not missing, f"{name}: {missing}"
+
+
+@pytest.mark.parametrize(
+    "said",
+    ["पानी पुरी ऐड कर दो", "पानीपुरी चाहिए", "गोलगप्पे खिलाओ", "add gol gappe", "panipuri"],
+)
+def test_pani_puri_is_not_any_puri(said):
+    assert set(parse(said).terms) == {"pani", "puri"}
+
+
+def test_words_with_another_meaning_are_not_dishes():
+    for said in ("पानी चाहिए", "less chilli please"):
+        assert parse(said).terms == []
+    # Not on the menu, so it must not become another dish.
+    assert "sev" in parse("सेव पूरी जोड़ दो").terms
+
+
+def test_a_named_size_is_read():
+    assert sizes("पानी पुरी कोंबो ऐड कर दो") == sizes("pani puri combo") == ["combo"]
+
+
+@pytest.mark.parametrize(
+    ("said", "action"),
+    [
+        ("कितना हुआ मेरा टोटल बिल", "cart"),
+        ("मेरा बिल बताओ", "cart"),
+        ("kitna hua", "cart"),
+        ("what is my bill", "cart"),
+        ("कितनी देर लगेगी", "track"),
+        ("मेरा ऑर्डर कहां है", "track"),
+        ("बस इतना ही", "preview"),
+        ("मेन्यू में क्या है", "browse"),
+        ("कौन से रेस्टोरेंट खुले हैं", "browse"),
+        # Asking for a price does not order the dish.
+        ("पानी पुरी कितने की है", "suggest"),
+        ("how much is paneer tikka", "suggest"),
+    ],
+)
+def test_everyday_questions(said, action):
+    assert parse(said).action == action

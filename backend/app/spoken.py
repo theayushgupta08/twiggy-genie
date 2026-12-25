@@ -11,6 +11,7 @@ NUKTA = "\u093c"
 FOOD = {
     "aloo": "आलू",
     "bhaji": "भाजी",
+    "bowl": "बाउल बोल",
     "bhature": "भटूरे भटूरा",
     "bhel": "भेल",
     "biryani": "बिरयानी बिरियानी",
@@ -18,44 +19,82 @@ FOOD = {
     "burger": "बर्गर",
     "butter": "बटर",
     "chaat": "चाट",
+    "chettinad": "चेट्टिनाड चेट्टीनाड चेटिनाड",
     "chicken": "चिकन",
     "chikki": "चिक्की",
+    "chilli": "चिली चिल्ली",
+    "chocolate": "चॉकलेट चोकलेट",
     "chole": "छोले",
+    "coffee": "कॉफी कॉफ़ी",
     "crab": "क्रैब केकड़ा",
     "curry": "करी",
     "custard": "कस्टर्ड",
     "dabeli": "दाबेली",
+    "dahi": "दही",
+    "dhokla": "ढोकला",
+    "dum": "दम",
+    "egg": "एग",
     "dal": "दाल",
     "dosa": "डोसा डोसे दोसा",
     "fish": "मछली फिश",
-    "fried": "फ्राइड",
+    "fried": "फ्राइड फ्राईड",
+    "fries": "फ्राइज",
+    "fruit": "फ्रूट",
+    "fry": "फ्राई",
+    "gobi": "गोभी",
+    "grilled": "ग्रिल्ड ग्रील्ड",
     "gulab": "गुलाब",
     "hakka": "हक्का",
+    "halwa": "हलवा",
+    "hyderabadi": "हैदराबादी",
+    "ice cream": "आइसक्रीम आइस्क्रीम",
     "idli": "इडली",
+    "jalebi": "जलेबी",
     "jamun": "जामुन",
     "jeera": "जीरा",
+    "josh": "जोश",
+    "kachori": "कचौड़ी कचोरी",
     "kadai": "कढ़ाई कड़ाही कढ़ाही",
+    "kathi": "काठी काठि",
+    "keema": "कीमा",
+    "kheer": "खीर",
     "khichdi": "खिचड़ी",
+    "kofta": "कोफ्ता",
     "korma": "कोरमा",
+    "kulfi": "कुल्फी",
+    "kung": "कुंग",
     "lassi": "लस्सी",
     "lemon": "लेमन",
     "makhani": "मखनी",
+    "malai": "मलाई",
     "manchurian": "मंचूरियन",
     "masala": "मसाला",
+    "matar": "मटर",
+    "medu": "मेदु मेदू",
+    "millet": "मिलेट",
     "momo": "मोमो मोमोज मोमोस",
     "mutton": "मटन",
     "mysore": "मैसूर",
     "naan": "नान",
     "noodle": "नूडल नूडल्स",
+    "palak": "पालक",
     "paneer": "पनीर",
+    "pani": "पानी",
+    "pao": "पाओ",
     "paratha": "पराठा पराठे परांठा परांठे",
     "pasta": "पास्ता",
     "pav": "पाव",
+    "poha": "पोहा",
+    "pulao": "पुलाव",
     "pizza": "पिज्जा पिज़्ज़ा पीजा पीज़ा",
     "prawn": "झींगा झींगे प्रॉन",
     "puri": "पूरी पुरी",
+    "quinoa": "क्विनोआ किनोआ",
+    "rajma": "राजमा",
     "rasmalai": "रसमलाई",
+    "rava": "रवा",
     "rice": "चावल राइस",
+    "rogan": "रोगन",
     "roll": "रोल",
     "roti": "रोटी",
     "salad": "सलाद",
@@ -63,20 +102,28 @@ FOOD = {
     "samosa": "समोसा समोसे",
     "sandwich": "सैंडविच",
     "schezwan": "शेजवान शेज़वान सेजवान",
+    "sev": "सेव",
+    "shahi": "शाही",
+    "soup": "सूप",
+    "sprout": "स्प्राउट्स स्प्राउट",
     "thali": "थाली",
     "tikka": "टिक्का",
     "upma": "उपमा",
-    "vada": "वड़ा वडा बड़ा",
+    "vada": "वड़ा वडा",
 }
 ENGLISH = {
     "add": "ऐड एड",
     "checkout": "चेकआउट",
+    "combo": "कॉम्बो कॉम्बो कोम्बो कोंबो कॉंबो",
+    "large": "लार्ज",
     "me": "मी",
     "my": "माय माई",
     "non": "नॉन",
     "order": "ऑर्डर आर्डर",
     "please": "प्लीज प्लीज़",
+    "regular": "रेगुलर",
     "show": "शो",
+    "special": "स्पेशल",
     "spicy": "स्पाइसी",
     "under": "अंडर",
     "veg": "वेज",
@@ -101,6 +148,15 @@ NUMBERS = {
 }
 
 
+JOINED = (
+    ("(?:गोल ?गप्प[ेाो]|पुचका|पानी ?पू?री|पानी ?पुरी)", "पानी पुरी"),
+    ("भेल ?(?:पूरी|पुरी)", "भेल पुरी"),
+    ("ब(?:ड़|ड)ा ?पाव|व(?:ड़|ड)ापाव", "वडा पाव"),
+    ("पावभाजी", "पाव भाजी"),
+    ("पीनट चिक्की|मूंगफली (?:की )?चिक्की", "peanut चिक्की"),
+)
+
+
 def plain(text: str) -> str:
     """One spelling for letters that are written with or without a dot."""
     return unicodedata.normalize("NFC", text).replace(NUKTA, "")
@@ -121,6 +177,14 @@ GIVES = {plain(word) for word in GIVE.split()}
 HUNDREDS = {"सौ": 100, "हजार": 1000}
 
 
+def together(text: str) -> str:
+    """Dish names typed as one word, or by another common name."""
+    text = re.sub(r"\b(?:gol ?gapp?[aeo]s?|puchkas?|panipuris?)\b", "pani puri", text)
+    text = re.sub(r"\b(pav)(bhaji)\b|\b(bhel)(puri)\b", r"\1\3 \2\4", text)
+    text = re.sub(r"\b[vw]ada ?pa[vo]\b", "vada pav", text)
+    return re.sub(r"\bchill?[iy](?= (?:paneer|chicken))", "chilli", text)
+
+
 def latin(text: str) -> str:
     """Spell known dishes, numbers and English words in Latin letters.
 
@@ -129,6 +193,9 @@ def latin(text: str) -> str:
     """
     if not re.search("[ऀ-ॿ]", text):
         return text
+    # Names written as one word, other names, and a common mishearing of vada pav.
+    for said, name in JOINED:
+        text = re.sub(said, name, text)
     previous = ""
 
     def swap(match):
