@@ -42,8 +42,8 @@ No password is shared, because every login creates its own isolated profile.
 | Tool | Used for | How the result was checked |
 | --- | --- | --- |
 | OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, order journeys |
-| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `checks/conversations.py` | 46 new backend tests, 16 multi-turn conversations, order journeys |
-| Gemini (runtime, optional) | Extracts dish, budget, diet and time from a message | Output is schema-checked. It cannot select tools, approve amounts or place orders |
+| Claude Code | End-to-end audit, conversation and allergy fixes, visual redesign, Table Talk voice mode, OAuth sign-in for assistants, Groq support, database and loading speed fixes, loaders and notifications, demo video, documentation | Backend and frontend unit tests, browser and voice checks, 200 order journeys, 16 multi-turn conversations, MCP and OAuth checks, then a check on the live site |
+| Groq and Gemini (runtime, optional) | Extract dish, budget, diet and time from a message. The live site tries Groq first, then Gemini, then built-in rules | Output is schema-checked. Models cannot select tools, approve amounts or place orders |
 
 Conversations that went wrong and what changed are recorded in the [release notes](CHANGELOG.md).
 
