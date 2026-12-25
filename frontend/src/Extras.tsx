@@ -1,5 +1,6 @@
 import { explain } from "./feedback";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "./toasts";
 
 const headers = { "X-Twiggy": "web", "Content-Type": "application/json" };
 export function Group({
@@ -9,14 +10,13 @@ export function Group({
   refresh: () => void;
   setSharing: (v: boolean) => void;
 }) {
-  const [link, setLink] = useState(""),
-    [notice, setNotice] = useState("");
+  const [link, setLink] = useState("");
   useEffect(() => {
     if (!link) return;
     setSharing(true);
     const timer = setTimeout(() => {
       setLink("");
-      setNotice("Invite expired.");
+      toast("Invite expired.", "info");
     }, 3600000);
     return () => {
       clearTimeout(timer);
@@ -32,20 +32,21 @@ export function Group({
           ? location.origin + "/#group=" + (await res.json()).invite
           : "",
       );
-      setNotice(
-        method === "POST"
-          ? "Copy this one-hour link. Signed-in friends can add dishes. This cart refreshes automatically."
-          : "Sharing stopped.",
-      );
+      toast(method === "POST" ? "Invite ready." : "Sharing stopped.", "done");
     } catch {
-      setNotice("Could not update sharing. Please sign in and try again.");
+      toast("Could not update sharing. Please sign in and try again.");
     }
   }
   return (
     <details>
       <summary>Group order</summary>
       <button onClick={() => change("POST")}>Create new invite</button>
-      <p role="status">{notice}</p>
+      {link && (
+        <p>
+          Copy this one-hour link. Signed-in friends can add dishes. This cart
+          refreshes automatically.
+        </p>
+      )}
       {link && (
         <input
           aria-label="Invite link"
@@ -61,9 +62,12 @@ export function Group({
             navigator.clipboard
               .writeText(link)
               .then(() =>
-                setNotice("Link copied. Keep this tab open for live updates."),
+                toast(
+                  "Link copied. Keep this tab open for live updates.",
+                  "done",
+                ),
               )
-              .catch(() => setNotice("Select and copy the link above."))
+              .catch(() => toast("Select and copy the link above.", "info"))
           }
         >
           Copy invite
@@ -86,23 +90,31 @@ export async function contribute(item_id: string) {
     });
     if (res.ok) {
       window.dispatchEvent(new Event("twiggy:guest"));
-      return "Added to the host’s cart.";
+      return { ok: true, text: "Added to the host’s cart." };
     }
-    if (res.status === 401) return "Sign in or use a demo account first.";
-    return explain(
-      res.status,
-      (await res.json()).detail,
-      "Check your invite, preferences and restaurant before trying again.",
-    );
+    if (res.status === 401)
+      return { ok: false, text: "Sign in or use a demo account first." };
+    return {
+      ok: false,
+      text: explain(
+        res.status,
+        (await res.json()).detail,
+        "Check your invite, preferences and restaurant before trying again.",
+      ),
+    };
   } catch {
-    return "Connection lost. Check with your host before trying again.";
+    return {
+      ok: false,
+      text: "Connection lost. Check with your host before trying again.",
+    };
   }
 }
 
 type Person = { name: string; ready: boolean; items: number; total: number };
 export function Room({ code, host = false }: { code: string; host?: boolean }) {
   const [people, set] = useState<Person[]>([]);
-  const [message, note] = useState("");
+  // The room refreshes every few seconds. Report an outage once, not each time.
+  const lost = useRef(false);
   const [busy, wait] = useState(false);
   const [closed, close] = useState(false);
   useEffect(() => {
@@ -124,10 +136,12 @@ export function Room({ code, host = false }: { code: string; host?: boolean }) {
         const data = await r.json();
         if (!c.signal.aborted) {
           set(host ? data.members : [data]);
-          note("");
+          lost.current = false;
         }
       } catch {
-        if (!c.signal.aborted) note("Can’t refresh the group right now.");
+        if (c.signal.aborted || lost.current) return;
+        lost.current = true;
+        toast("Can’t refresh the group right now.");
       }
     }
     if (closed || busy) return;
@@ -151,7 +165,7 @@ export function Room({ code, host = false }: { code: string; host?: boolean }) {
       if (!r.ok) throw Error();
       set([await r.json()]);
     } catch {
-      note("Couldn’t update your status. Try again.");
+      toast("Couldn’t update your status. Try again.");
     } finally {
       wait(false);
     }
@@ -175,7 +189,6 @@ export function Room({ code, host = false }: { code: string; host?: boolean }) {
         </button>
       )}
       <small>What each guest added. The host can still edit the cart.</small>
-      {message && <p role="status">{message}</p>}
     </div>
   );
 }

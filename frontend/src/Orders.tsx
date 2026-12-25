@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { useAlerts } from "./Alerts";
 import { explain } from "./feedback";
 import { useEffect, useState, useRef } from "react";
@@ -28,7 +29,7 @@ export function useOrders(
   const [rows, setRows] = useState<Order[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [active, setActive] = useState(false);
-  const [error, setError] = useState("");
+  const [failed, fail] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -55,7 +56,8 @@ export function useOrders(
         const r = await fetch("/api/orders", { signal: c.signal });
         if (!r.ok) {
           setRows([]);
-          setError(
+          fail(true);
+          toast(
             r.status === 401
               ? "Sign in to see your orders."
               : "Could not load orders.",
@@ -68,7 +70,7 @@ export function useOrders(
           sorted.sort((a, b) => Number(live(b)) - Number(live(a)));
           setRows(sorted);
           setLoaded(true);
-          setError("");
+          fail(false);
           if (
             data.orders.some((o: Order) =>
               stages.slice(0, 4).includes(o.status),
@@ -77,8 +79,9 @@ export function useOrders(
             timer = window.setTimeout(load, active ? 4000 : 8500);
         }
       } catch {
-        if (!c.signal.aborted)
-          setError("Connection lost. Reopen orders to retry.");
+        if (c.signal.aborted) return;
+        fail(true);
+        toast("Connection lost. Your orders didn’t refresh.");
       }
     }
     void load();
@@ -94,7 +97,6 @@ export function useOrders(
 
   function open() {
     setConfirm("");
-    setError("");
     setActive(true);
     ref.current?.showModal();
   }
@@ -111,27 +113,25 @@ export function useOrders(
   const [rebuilding, setRebuilding] = useState(false);
   async function reorder(id: string) {
     setRebuilding(true);
-    setError("");
     try {
       const r = await fetch("/api/orders/" + id + "/reorder", {
         method: "POST",
         headers: { "X-Twiggy": "web" },
       });
       if (!r.ok) {
-        setError(
+        toast(
           explain(
             r.status,
             null,
             "Check that your cart is empty and the dishes are available.",
           ),
         );
-        ref.current?.scrollTo(0, 0);
         return;
       }
       ref.current?.close();
       showCart();
     } catch {
-      setError("Check the cart before retrying.");
+      toast("Check the cart before retrying.");
     } finally {
       setRebuilding(false);
     }
@@ -147,23 +147,22 @@ export function useOrders(
         method: "POST",
         headers: { "X-Twiggy": "web" },
       });
-      setError(
-        r.ok
-          ? ""
-          : explain(
-              r.status,
-              null,
-              "We couldn’t cancel this order. Check its latest status.",
-            ),
-      );
+      if (r.ok) toast("Order cancelled.", "done");
+      else
+        toast(
+          explain(
+            r.status,
+            null,
+            "We couldn’t cancel this order. Check its latest status.",
+          ),
+        );
       setVersion((v) => v + 1);
     } catch {
-      setError("Could not cancel. Check status before retrying.");
+      toast("Could not cancel. Check status before retrying.");
     }
   }
   return {
     open,
-    toast: alerts.toast,
     active,
     rows,
     pill:
@@ -199,9 +198,21 @@ export function useOrders(
         <small>TWIGGY GENIE</small>
         <h2>Your orders</h2>
         {alerts.controls}
-        {error && <p role="alert">{error}</p>}
+        {failed && !rows.length && (
+          <p>
+            Your orders didn’t load.{" "}
+            <button
+              onClick={() => {
+                fail(false);
+                setVersion((v) => v + 1);
+              }}
+            >
+              Try again
+            </button>
+          </p>
+        )}
         {!rows.length &&
-          !error &&
+          !failed &&
           (loaded ? (
             <p role="status">No recent orders.</p>
           ) : (

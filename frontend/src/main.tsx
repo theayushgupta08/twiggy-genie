@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { filterMenu, type Catalogue } from "./menu";
 import { Loader } from "./Loader";
+import { Toasts } from "./Toasts";
+import { toast } from "./toasts";
 import "@fontsource-variable/anek-latin/wght.css";
 import "@fontsource-variable/baloo-2/wght.css";
 import "@fontsource-variable/anek-devanagari/wght.css";
@@ -122,7 +124,6 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, [signed]);
-  const [result, setResult] = useState("");
   const [data, setData] = useState<Catalogue>();
   const [failed, setFailed] = useState(false);
   const [city, setCity] = useState("Bengaluru");
@@ -191,8 +192,8 @@ function App() {
   async function add(d: Dish, q = 1) {
     setDetail(undefined);
     if (invite) {
-      setResult(await contribute(d.id));
-      document.querySelector(".invite")?.scrollIntoView();
+      const { ok, text } = await contribute(d.id);
+      toast(text, ok ? "done" : "error");
     } else basket.open(d.id, q, d);
   }
   const [query, setQuery] = useState("");
@@ -225,7 +226,9 @@ function App() {
         setData(menu);
       })
       .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
+        if (controller.signal.aborted) return;
+        setFailed(true);
+        toast("Menu unavailable. Please try again.");
       });
     return () => controller.abort();
   }, [city]);
@@ -328,7 +331,6 @@ function App() {
       </header>
       {orders.panel}
       {orders.pill}
-      {orders.toast}
       {basket.panel}
       <main className={signed && chat && !invite ? "geniePage" : ""}>
         {checking ? (
@@ -356,7 +358,7 @@ function App() {
                 {invite && (
                   <div className="invite">
                     <p role="status">
-                      Group order · Add dishes from the menu. {result}{" "}
+                      Group order · Add dishes from the menu.{" "}
                       <a href="/">Leave group</a>
                     </p>
                     <Room code={invite} />
@@ -584,8 +586,8 @@ function App() {
                     </div>
                   )}
                   {failed ? (
-                    <p role="alert">
-                      Menu unavailable.{" "}
+                    <p>
+                      The menu didn’t load.{" "}
                       <button onClick={() => location.reload()}>Retry</button>
                     </p>
                   ) : !data ? (
@@ -707,11 +709,14 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/developers" ? (
-    <Developers />
-  ) : location.pathname === "/connect" ? (
-    <Connect />
-  ) : (
-    <App />
-  ),
+  <>
+    {location.pathname === "/developers" ? (
+      <Developers />
+    ) : location.pathname === "/connect" ? (
+      <Connect />
+    ) : (
+      <App />
+    )}
+    <Toasts />
+  </>,
 );

@@ -1,5 +1,10 @@
 # Release notes
 
+## Messages in one place
+
+- Errors, confirmations and voice problems appear as toasts at the top of the screen, above any open cart, orders or sign-in window. They pause under the pointer, can be dismissed, and never repeat. Removing a dish offers Undo there, also from the chat cart.
+- Notes about the page itself, such as an allergy our menus don’t label, stay where they apply. A cart, menu or order list that didn’t load has its own retry.
+
 ## One loader you can play with
 
 - Genie's bowl is the loading screen everywhere: opening the site, the menu, the cart, orders, tools, assistant sign-in and each chat reply. It leans towards the pointer, and a tap or key press tosses in an ingredient. Buttons that are working show matching bubbles. A quick answer does not flash it, and it stays still when reduced motion is on.

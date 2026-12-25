@@ -48,7 +48,8 @@ type Options = {
   wait?: number;
   update: (value: string) => void;
   finish: (value: string, confidence: number) => void;
-  fail: (value: string, notice: string) => void;
+  /** Broken means the microphone or browser failed, not a quiet speaker. */
+  fail: (value: string, notice: string, broken: boolean) => void;
 };
 export function dictate({
   Recognizer,
@@ -86,10 +87,10 @@ export function dictate({
     active = undefined;
     old?.abort();
   }
-  function fallback(notice: string) {
+  function fallback(notice: string, broken = false) {
     if (closed) return;
     cancel();
-    fail(text(), notice);
+    fail(text(), notice, broken);
   }
   function submit() {
     if (closed) return;
@@ -190,6 +191,7 @@ export function dictate({
             : error === "language-not-supported"
               ? "This browser can’t listen in your language. Type your order instead."
               : "Voice was interrupted. Check your message or try again."),
+        true,
       );
     };
     mic.onend = () => {
@@ -218,7 +220,7 @@ export function dictate({
     } catch {
       active = undefined;
       if (++failures < 4) restart = setTimeout(start, 400);
-      else fallback("Microphone unavailable. Type instead.");
+      else fallback("Microphone unavailable. Type instead.", true);
     }
   }
   schedule(

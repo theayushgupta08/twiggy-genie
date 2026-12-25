@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { useEffect, useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { friendly } from "./feedback";
@@ -26,7 +27,6 @@ export function Connect() {
   const [password, setPassword] = useState("");
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
   const query = new URLSearchParams(location.search);
   const theme = localStorage.getItem("twiggy-theme") === "dark";
   useEffect(() => {
@@ -41,11 +41,10 @@ export function Connect() {
   }, [theme]);
   async function run(work: () => Promise<void>) {
     setBusy(true);
-    setNotice("");
     try {
       await work();
     } catch (error) {
-      setNotice(friendly(error, "We couldn’t finish that. Please try again."));
+      toast(friendly(error, "We couldn’t finish that. Please try again."));
     }
     setBusy(false);
   }
@@ -54,7 +53,7 @@ export function Connect() {
       const result = await api("auth/" + action, body);
       if (result.status === "confirm_email") {
         setSignup(false);
-        setNotice("Confirm your email, then come back here and sign in.");
+        toast("Confirm your email, then come back here and sign in.", "info");
         return;
       }
       setPassword("");
@@ -196,7 +195,6 @@ export function Connect() {
           </button>
         </form>
       )}
-      <p role="status">{notice}</p>
     </main>
   );
 }

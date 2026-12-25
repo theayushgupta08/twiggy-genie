@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { useState } from "react";
 import type { Profile } from "./Account";
 import { MapPin } from "lucide-react";
@@ -16,7 +17,6 @@ export function Address({
 }) {
   const [value, change] = useState("");
   const [saving, save] = useState(false);
-  const [error, warn] = useState("");
   const profile = delivery.profile;
   return (
     <form
@@ -25,7 +25,6 @@ export function Address({
         e.preventDefault();
         if (!value.trim() || saving) return;
         save(true);
-        warn("");
         try {
           const response = await fetch("/api/profile/address", {
             method: "PATCH",
@@ -33,7 +32,7 @@ export function Address({
             body: JSON.stringify({ address: value.trim() }),
           });
           if (!response.ok) {
-            warn(
+            toast(
               response.status === 401
                 ? "Please sign in again."
                 : "Couldn’t save this address. Check it and try again.",
@@ -43,7 +42,7 @@ export function Address({
           delivery.setProfile(await response.json());
           resume();
         } catch {
-          warn(
+          toast(
             "Couldn’t save the address. Check your connection and try again.",
           );
         } finally {
@@ -71,7 +70,6 @@ export function Address({
       <button disabled={saving || !value.trim()} aria-busy={saving}>
         {saving ? "Saving" : "Save and review"}
       </button>
-      {error && <p role="alert">{error}</p>}
     </form>
   );
 }

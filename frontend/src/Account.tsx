@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { Comfort } from "./Comfort";
 import { LABELLED, others, unlabelled } from "./allergies";
 import { Notice, explain, friendly } from "./feedback";
@@ -61,7 +62,6 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     setReset(false);
     setPassword("");
     setEmail("");
-    setNotice("");
     setSignup(false);
   }
   function signedOut() {
@@ -72,7 +72,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
   function mail(purpose: string) {
     void run(async () => {
       await api("account/email/" + purpose, "POST", { email });
-      setNotice("If your address is eligible, check your inbox.");
+      toast("If your address is eligible, check your inbox.", "info");
       if (purpose === "recover") {
         setSignup(false);
         setReset(true);
@@ -82,7 +82,6 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
   }
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(true);
-  const [notice, setNotice] = useState("");
   function apply(p: Profile | null) {
     setProfile(p);
     selectCity(p?.city ?? "Bengaluru", !!p);
@@ -94,7 +93,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     api("profile")
       .then(apply)
       .catch(() => {
-        setNotice("Unable to load profile");
+        toast("Unable to load profile");
         selectCity("Bengaluru", false);
       })
       .finally(() => setBusy(false));
@@ -108,11 +107,10 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
   }, []);
   async function run(work: () => Promise<void>) {
     setBusy(true);
-    setNotice("");
     try {
       await work();
     } catch (error) {
-      setNotice(friendly(error, "We couldn’t finish that. Please try again."));
+      toast(friendly(error, "We couldn’t finish that. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -127,7 +125,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
         setPassword("");
         setShow(false);
         setSignup(false);
-        setNotice("Confirm your email, then sign in.");
+        toast("Confirm your email, then sign in.", "info");
         return;
       }
       const account = await api("profile");
@@ -156,7 +154,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
         });
         setReset(false);
         setPassword("");
-        setNotice("Password updated. Sign in again.");
+        toast("Password updated. Sign in again.", "done");
       });
     if (!profile)
       return authenticate(signup ? "signup" : "login", {
@@ -474,7 +472,6 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     setShow(false);
                     setPassword("");
                     setSignup(reset ? false : !signup);
-                    setNotice("");
                   }}
                 >
                   {reset
@@ -522,11 +519,6 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
               Permanently delete
             </button>
           </form>
-        )}
-        {notice && (
-          <p role="alert" ref={(e) => e?.scrollIntoView({ block: "nearest" })}>
-            {notice}
-          </p>
         )}
       </dialog>
     </>

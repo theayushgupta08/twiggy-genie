@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AudioLines, ArrowUp, Mic, Square } from "lucide-react";
@@ -47,7 +48,6 @@ export function Voice(props: Props) {
   const [asking, ask] = useState<"" | "talk" | "once">("");
   const [auto, setAuto] = useState(false);
   const [mode, setMode] = useState("");
-  const [notice, show] = useState("");
   const mic = useRef<ReturnType<typeof dictate> | null>(null);
   const [caption, transcribe] = useState("");
   const field = useRef<HTMLInputElement>(null);
@@ -174,7 +174,6 @@ export function Voice(props: Props) {
   function toggle(kind: "talk" | "once") {
     if (mode || auto) return stop();
     if (chosen) return begin(kind);
-    show("");
     ask(asking === kind ? "" : kind);
   }
   function setLanguage(value: VoiceLanguage) {
@@ -200,7 +199,6 @@ export function Voice(props: Props) {
       return;
     }
     const gen = ++generation.current;
-    show("");
     transcribe("");
     change("listen");
     let first = 0;
@@ -215,11 +213,11 @@ export function Voice(props: Props) {
         first ||= Date.now();
         transcribe(mend(text));
       },
-      fail: (text, note) => {
+      fail: (text, note, broken) => {
         if (gen !== generation.current) return;
         stop();
         if (text) fresh.current.draft(text);
-        show(note);
+        toast(note, broken ? "error" : "info");
       },
       finish: (words, confidence) => {
         const transcript = mend(words);
@@ -288,7 +286,7 @@ export function Voice(props: Props) {
         switch (result.action) {
           case "check":
             p.draft(transcript);
-            show("Please check what I heard before sending.");
+            toast("Please check what I heard before sending.", "info");
             break;
           case "close":
           case "menu":
@@ -371,8 +369,8 @@ export function Voice(props: Props) {
           <button onClick={() => setLanguage("en-IN")}>English</button>
         </div>
       )}
-      <span role="status" className={notice ? undefined : "unseen"}>
-        {notice || status}
+      <span role="status" className="unseen">
+        {status}
       </span>
       <form
         className={"composer" + (hearing ? " hearing" : "")}
@@ -390,7 +388,6 @@ export function Voice(props: Props) {
           placeholder={status || "Ask Genie for a dish…"}
           onChange={(e) => {
             if (mode || auto) stop();
-            show("");
             props.draft(e.target.value);
           }}
         />

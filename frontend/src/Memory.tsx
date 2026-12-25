@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "./toasts";
 const blank = {
   cuisine: "",
   restaurant: "",
@@ -7,7 +8,6 @@ const blank = {
 };
 export function Memory() {
   const [data, setData] = useState(blank),
-    [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(true);
   async function request(method: string) {
     setBusy(true);
@@ -19,15 +19,19 @@ export function Memory() {
       });
       if (!r.ok) throw Error();
       setData(await r.json());
-      setNotice(
-        method === "GET"
-          ? ""
-          : method === "PUT"
+      if (method !== "GET")
+        toast(
+          method === "PUT"
             ? "Saved for your future chats."
             : "Preferences removed.",
-      );
+          "done",
+        );
     } catch {
-      setNotice("Unable to update preferences. Check your connection.");
+      toast(
+        method === "GET"
+          ? "Couldn’t load your taste preferences."
+          : "Unable to update preferences. Check your connection.",
+      );
     } finally {
       setBusy(false);
     }
@@ -112,7 +116,6 @@ export function Memory() {
           Forget preferences
         </button>
       </form>
-      <p role="status">{notice}</p>
     </details>
   );
 }

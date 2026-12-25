@@ -1,3 +1,4 @@
+import { dismiss, toast } from "./toasts";
 import { Address, type Delivery } from "./Address";
 import { Notice, explain, friendly } from "./feedback";
 import { ShoppingBag, Trash2, X } from "lucide-react";
@@ -35,20 +36,32 @@ export function useBasket(
     const timer = window.setTimeout(
       () => {
         setReview(undefined);
-        setError("Review expired. Preview the cart again.");
+        warn("Review expired. Preview the cart again.");
       },
       Math.max(0, Date.parse(review.expires_at) - Date.now()),
     );
     return () => window.clearTimeout(timer);
   }, [review]);
-  const [error, setError] = useState("");
+  function warn(text: string) {
+    toast(
+      text,
+      "error",
+      text.endsWith("in Profile.")
+        ? {
+            label: "Edit profile",
+            run: () => {
+              dialog.current?.close();
+              window.dispatchEvent(new Event("twiggy:account"));
+            },
+          }
+        : undefined,
+    );
+  }
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const pending = useRef<AbortController | null>(null);
-  const [removed, undo] = useState<{
-    line: Basket["items"][number];
-    cap: number | null;
-  }>();
+  // "Removed … Undo" is only true until the cart changes again.
+  const undo = useRef<number>(undefined);
   const [other, switching] = useState<{ dish: Dish; quantity: number }>();
   async function request(
     method = "GET",
@@ -57,12 +70,11 @@ export function useBasket(
     cap?: number | null,
   ) {
     switching(undefined);
-    undo(undefined);
+    dismiss(undo.current);
     setReview(undefined);
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
-    setError("");
     setBusy(true);
     const path =
       method === "POST"
@@ -97,21 +109,25 @@ export function useBasket(
       if (res.status === 401) {
         setBasket(undefined);
         if (method !== "GET")
-          setError("Sign in or try a demo account to add dishes.");
+          warn("Sign in or try a demo account to add dishes.");
       } else if (!res.ok)
-        setError(
-          explain(res.status, data.detail, "Could not update your cart."),
-        );
+        warn(explain(res.status, data.detail, "Could not update your cart."));
       else {
         const line = basket?.items.find((i) => i.dish.id === item);
-        if (method === "DELETE" && line)
-          undo({ line, cap: basket?.max_total_inr ?? null });
+        if (method === "DELETE" && line) {
+          const cap = basket?.max_total_inr;
+          undo.current = toast("Removed " + line.dish.name, "done", {
+            label: "Undo",
+            run: () =>
+              void request("POST", line.dish.id, line.quantity, cap ?? null),
+          });
+        }
         setBasket(data);
         return true;
       }
     } catch {
       if (!controller.signal.aborted)
-        setError("Cart unavailable. Please try again.");
+        warn("Cart unavailable. Please try again.");
     } finally {
       if (!controller.signal.aborted) setBusy(false);
     }
@@ -142,8 +158,7 @@ export function useBasket(
             ) {
               setBasket(next);
               setReview(undefined);
-              if (review)
-                setError("Shared cart changed. Preview the new total.");
+              if (review) warn("Shared cart changed. Preview the new total.");
             }
           } else if (r.status === 401) setSharing(false);
         }
@@ -163,7 +178,6 @@ export function useBasket(
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
-    setError("");
     try {
       const res = await fetch(
         "/api/checkout/" + (review ? "approve" : "preview"),
@@ -195,7 +209,7 @@ export function useBasket(
     } catch (err) {
       if (!controller.signal.aborted) {
         setReview(undefined);
-        setError(friendly(err, "Please review your cart again."));
+        warn(friendly(err, "Please review your cart again."));
       }
     } finally {
       if (!controller.signal.aborted) setBusy(false);
@@ -204,7 +218,6 @@ export function useBasket(
   async function place() {
     if (!review || review.required_approval || busy) return;
     setBusy(true);
-    setError("");
     try {
       const r = await fetch("/api/orders", {
         method: "POST",
@@ -213,7 +226,7 @@ export function useBasket(
       });
       if (!r.ok) {
         if (r.status >= 500) throw new Error();
-        setError(explain(r.status, null, "Please review your cart again."));
+        warn(explain(r.status, null, "Please review your cart again."));
         return;
       }
       setBasket(undefined);
@@ -223,7 +236,7 @@ export function useBasket(
       dialog.current?.close();
       void request();
       showOrders();
-      setError("Check Orders before retrying. We lost the connection.");
+      warn("Check Orders before retrying. We lost the connection.");
     } finally {
       setReview(undefined);
       setBusy(false);
@@ -238,8 +251,7 @@ export function useBasket(
     ) {
       switching({ dish, quantity });
       setReview(undefined);
-      undo(undefined);
-      setError("");
+      dismiss(undo.current);
       return;
     }
     void request(item ? "POST" : "GET", item, quantity);
@@ -282,44 +294,22 @@ export function useBasket(
           </button>
         </div>
       )}
-      {removed && (
-        <div className="receipt" role="status">
-          Removed {removed.line.dish.name}
-          <button
-            onClick={() =>
-              request(
-                "POST",
-                removed.line.dish.id,
-                removed.line.quantity,
-                removed.cap,
-              )
-            }
-          >
-            Undo
-          </button>
-        </div>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {error.endsWith("in Profile.") && (
-        <button
-          className="primary"
-          onClick={() => {
-            dialog.current?.close();
-            window.dispatchEvent(new Event("twiggy:account"));
-          }}
-        >
-          Edit profile
-        </button>
-      )}
       {busy && (
         <p role="status">
           Updating
           <span className="simmer" aria-hidden="true" />
         </p>
       )}
-      {!busy && !error && !count && (
-        <p>Your cart is empty. Add a dish from the menu.</p>
-      )}
+      {!busy &&
+        !count &&
+        (basket ? (
+          <p>Your cart is empty. Add a dish from the menu.</p>
+        ) : (
+          <p>
+            Your cart didn’t load.{" "}
+            <button onClick={() => void request()}>Try again</button>
+          </p>
+        ))}
       {basket && count > 0 && (
         <>
           <h3>{basket.items[0].dish.restaurant}</h3>

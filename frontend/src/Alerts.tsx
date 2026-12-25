@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { useState, useEffect, useRef } from "react";
 import { Bell, BellRing, Download } from "lucide-react";
 import type { Order } from "./Orders";
@@ -71,14 +72,10 @@ export function useAlerts(
 ) {
   const [enabled, set] = useState(false);
   const [busy, wait] = useState(false);
-  const [note, notice] = useState("");
-  const [toast, notify] = useState("");
   const previous = useRef(new Map<string, string>());
   useEffect(() => {
     previous.current.clear();
     set(false);
-    notice("");
-    notify("");
     if (!signed || !supported || Notification.permission !== "granted") return;
     let current = true;
     api("", "GET")
@@ -101,15 +98,10 @@ export function useAlerts(
         copy[o.status] &&
         !document.hidden
       )
-        notify(copy[o.status]);
+        toast(copy[o.status], "info", { label: "Track", run: open });
       previous.current.set(o.order_id, o.status);
     }
   }, [rows, watching, signed]);
-  useEffect(() => {
-    if (!toast) return;
-    const id = window.setTimeout(() => notify(""), 6500);
-    return () => clearTimeout(id);
-  }, [toast]);
   useEffect(() => {
     if (!enabled || !signed || !watching) return;
     function mark(visible: boolean) {
@@ -135,16 +127,16 @@ export function useAlerts(
   }, [watching, enabled, signed]);
   async function toggle() {
     if (!supported) {
-      notice(
+      toast(
         "Your browser supports updates here in Orders. On iPhone, add Twiggy to your Home Screen for alerts.",
+        "info",
       );
       return;
     }
     wait(true);
-    notice("");
     try {
       if (!enabled && (await Notification.requestPermission()) !== "granted") {
-        notice(
+        toast(
           "Notifications are off. You can change this in browser settings.",
         );
         return;
@@ -156,7 +148,7 @@ export function useAlerts(
         await api("", "DELETE");
         set(false);
         await existing?.unsubscribe();
-        notice("Delivery alerts are off.");
+        toast("Delivery alerts are off.", "done");
       } else {
         const key = await api("/key", "POST");
         await existing?.unsubscribe();
@@ -171,10 +163,10 @@ export function useAlerts(
           throw Error();
         }
         set(true);
-        notice("You’ll get updates when you leave Orders.");
+        toast("You’ll get updates when you leave Orders.", "done");
       }
     } catch {
-      notice(
+      toast(
         "Alerts aren’t available right now. Follow your meal here in Orders.",
       );
     } finally {
@@ -188,22 +180,7 @@ export function useAlerts(
           {enabled ? <BellRing size={16} /> : <Bell size={16} />}
           {enabled ? "Turn off delivery alerts" : "Notify me about deliveries"}
         </button>
-        {note && <p role="status">{note}</p>}
       </div>
     ),
-    toast:
-      !watching && signed && toast ? (
-        <button
-          className="update"
-          aria-live="polite"
-          onClick={() => {
-            notify("");
-            open();
-          }}
-        >
-          <Bell size={18} />
-          {toast}
-        </button>
-      ) : null,
   };
 }
