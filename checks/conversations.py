@@ -136,6 +136,19 @@ CASES = [
         ("add option 2", [has("one restaurant"), count(1)]),
         ("cancel the earlier one and choose this", [count(1), one_venue]),
     ]),
+    ("several requests in one message", {}, [
+        ("order dosa", [count(1)]),
+        ("मेरा कार्ट खाली कर दो और मुझे चाऊमीन दिखाओ", [count(0), shown, every(lambda d: "noodle" in d["name"].casefold())]),
+        ("add it, show my cart and tell me my order status", [count(1), has("noodle")]),
+        ("clear my cart, show me pani puri and paneer biryani, then show past orders", [count(0), lambda t, c, o: len(t["cards"]) > 3]),
+        ("add option 4 and review my order", [count(1), orders(0), lambda t, c, o: t["pending"]]),
+        ("show my cart and place the order", [orders(0), lambda t, c, o: t["pending"]]),
+        ("yes", [orders(1)]),
+    ]),
+    ("an allergy in a long message covers every dish", {}, [
+        ("show me dal, show me paneer and I am allergic to milk", [free_of("dairy"), count(0)]),
+        ("order dal", [free_of("dairy")]),
+    ]),
 ]  # fmt: skip
 
 
