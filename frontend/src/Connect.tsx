@@ -26,7 +26,9 @@ export function Connect() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [signup, setSignup] = useState(false);
-  const [busy, setBusy] = useState(false);
+  // The button that was pressed, so only that one shows it is working.
+  const [working, setWorking] = useState("");
+  const busy = !!working;
   const query = new URLSearchParams(location.search);
   const theme = localStorage.getItem("twiggy-theme") === "dark";
   useEffect(() => {
@@ -39,17 +41,17 @@ export function Connect() {
       .then((p) => setKind(p.kind))
       .catch(() => setKind(null));
   }, [theme]);
-  async function run(work: () => Promise<void>) {
-    setBusy(true);
+  async function run(button: string, work: () => Promise<void>) {
+    setWorking(button);
     try {
       await work();
     } catch (error) {
       toast(friendly(error, "We couldn’t finish that. Please try again."));
     }
-    setBusy(false);
+    setWorking("");
   }
   const enter = (action: string, body: unknown = {}) =>
-    run(async () => {
+    run(action === "demo" ? "demo" : "submit", async () => {
       const result = await api("auth/" + action, body);
       if (result.status === "confirm_email") {
         setSignup(false);
@@ -64,7 +66,7 @@ export function Connect() {
     void enter(signup ? "signup" : "login", { email, password });
   }
   const allow = () =>
-    run(async () => {
+    run("allow", async () => {
       const { redirect } = await api(
         "oauth/approve",
         Object.fromEntries(query.entries()),
@@ -126,7 +128,7 @@ export function Connect() {
           <button
             className="primary"
             disabled={busy}
-            aria-busy={busy}
+            aria-busy={working === "allow"}
             onClick={allow}
           >
             Allow
@@ -142,8 +144,9 @@ export function Connect() {
           <button
             className="switch"
             disabled={busy}
+            aria-busy={working === "logout"}
             onClick={() =>
-              run(async () => {
+              run("logout", async () => {
                 await api("auth/logout", {});
                 setKind(null);
               })
@@ -175,13 +178,18 @@ export function Connect() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <button className="primary" disabled={busy} aria-busy={busy}>
+          <button
+            className="primary"
+            disabled={busy}
+            aria-busy={working === "submit"}
+          >
             {signup ? "Create account" : "Sign in"}
           </button>
           <button
             type="button"
             className="demo"
             disabled={busy}
+            aria-busy={working === "demo"}
             onClick={() => enter("demo")}
           >
             Try a demo account

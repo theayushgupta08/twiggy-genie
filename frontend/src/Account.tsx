@@ -70,7 +70,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     dialog.current?.close();
   }
   function mail(purpose: string) {
-    void run(async () => {
+    void run(purpose, async () => {
       await api("account/email/" + purpose, "POST", { email });
       toast("If your address is eligible, check your inbox.", "info");
       if (purpose === "recover") {
@@ -81,7 +81,9 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     });
   }
   const [signup, setSignup] = useState(false);
-  const [busy, setBusy] = useState(true);
+  // The button that was pressed, so only that one shows it is working.
+  const [working, setWorking] = useState("load");
+  const busy = !!working;
   function apply(p: Profile | null) {
     setProfile(p);
     selectCity(p?.city ?? "Bengaluru", !!p);
@@ -96,7 +98,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
         toast("Unable to load profile");
         selectCity("Bengaluru", false);
       })
-      .finally(() => setBusy(false));
+      .finally(() => setWorking(""));
   }, []);
   useEffect(() => {
     function open() {
@@ -105,18 +107,18 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     window.addEventListener("twiggy:account", open);
     return () => window.removeEventListener("twiggy:account", open);
   }, []);
-  async function run(work: () => Promise<void>) {
-    setBusy(true);
+  async function run(button: string, work: () => Promise<void>) {
+    setWorking(button);
     try {
       await work();
     } catch (error) {
       toast(friendly(error, "We couldn’t finish that. Please try again."));
     } finally {
-      setBusy(false);
+      setWorking("");
     }
   }
   function authenticate(action: string, credentials?: unknown) {
-    return run(async () => {
+    return run(action === "demo" ? "demo" : "submit", async () => {
       const result = await api("auth/" + action, "POST", credentials);
       setPassword("");
       setShow(false);
@@ -146,7 +148,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     if (reset)
-      return run(async () => {
+      return run("submit", async () => {
         await api("account/reset", "POST", {
           email,
           code: form.get("code"),
@@ -170,7 +172,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
       budget: Number(form.get("budget")),
       allergens: form.getAll("allergens").map(String),
     };
-    run(async () => {
+    run("submit", async () => {
       apply(await api("profile", "PUT", data));
       if (step) localStorage.setItem("twiggy-onboard", "done");
       dialog.current?.close();
@@ -315,7 +317,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     shows all dishes.
                   </p>
                 </div>
-                <button className="primary" aria-busy={busy}>
+                <button className="primary" aria-busy={working === "submit"}>
                   {step && step < 3 ? "Continue" : "Save preferences"}
                 </button>
                 {step > 1 && (
@@ -328,8 +330,9 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                   <h3>Your account</h3>
                   <button
                     type="button"
+                    aria-busy={working === "logout"}
                     onClick={() =>
-                      run(async () => {
+                      run("logout", async () => {
                         await api("auth/logout", "POST");
                         setProfile(null);
                         selectCity("Bengaluru", false);
@@ -342,8 +345,9 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                   </button>
                   <button
                     type="button"
+                    aria-busy={working === "everywhere"}
                     onClick={() =>
-                      run(async () => {
+                      run("everywhere", async () => {
                         await api("account/logout-all", "POST");
                         signedOut();
                       })
@@ -429,7 +433,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     Remember me for 7 days
                   </label>
                 )}
-                <button className="primary" aria-busy={busy}>
+                <button className="primary" aria-busy={working === "submit"}>
                   {reset
                     ? "Update password"
                     : signup
@@ -446,10 +450,18 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                 )}
                 {config.email && !reset && (
                   <>
-                    <button type="button" onClick={() => mail("recover")}>
+                    <button
+                      type="button"
+                      aria-busy={working === "recover"}
+                      onClick={() => mail("recover")}
+                    >
                       Forgot password?
                     </button>
-                    <button type="button" onClick={() => mail("resend")}>
+                    <button
+                      type="button"
+                      aria-busy={working === "resend"}
+                      onClick={() => mail("resend")}
+                    >
                       Resend confirmation
                     </button>
                   </>
@@ -460,6 +472,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                 <button
                   type="button"
                   className="demo"
+                  aria-busy={working === "demo"}
                   onClick={() => authenticate("demo")}
                 >
                   Try a demo account
@@ -489,7 +502,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
             onSubmit={(e) => {
               e.preventDefault();
               const data = Object.fromEntries(new FormData(e.currentTarget));
-              run(async () => {
+              run("delete", async () => {
                 await api("account", "DELETE", data);
                 signedOut();
               });
@@ -515,7 +528,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
               Type DELETE to confirm
               <input name="confirm" required pattern="DELETE" />
             </label>
-            <button disabled={busy} aria-busy={busy}>
+            <button disabled={busy} aria-busy={working === "delete"}>
               Permanently delete
             </button>
           </form>
