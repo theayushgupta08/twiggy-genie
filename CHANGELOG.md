@@ -3,6 +3,7 @@
 ## A project that stands on its own
 
 - The conversation tests are now [checks](checks), with a short guide to running them.
+- Loading dots appear on the button that was pressed, such as **Try a demo account**, not always on **Sign in**.
 - The demo video shows the current design on the live site, from a first request to a placed order.
 - Test tokens come from `POST /api/test-token`. The earlier address still works.
 

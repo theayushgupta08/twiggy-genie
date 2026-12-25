@@ -8,9 +8,10 @@ const blank = {
 };
 export function Memory() {
   const [data, setData] = useState(blank),
-    [busy, setBusy] = useState(true);
+    [working, setWorking] = useState("GET");
+  const busy = !!working;
   async function request(method: string) {
-    setBusy(true);
+    setWorking(method);
     try {
       const r = await fetch("/api/preferences", {
         method,
@@ -33,7 +34,7 @@ export function Memory() {
           : "Unable to update preferences. Check your connection.",
       );
     } finally {
-      setBusy(false);
+      setWorking("");
     }
   }
   useEffect(() => {
@@ -109,10 +110,15 @@ export function Memory() {
             ))}
           </select>
         </label>
-        <button disabled={busy} aria-busy={busy}>
+        <button disabled={busy} aria-busy={working === "PUT"}>
           Remember preferences
         </button>
-        <button disabled={busy} type="button" onClick={() => request("DELETE")}>
+        <button
+          disabled={busy}
+          aria-busy={working === "DELETE"}
+          type="button"
+          onClick={() => request("DELETE")}
+        >
           Forget preferences
         </button>
       </form>
