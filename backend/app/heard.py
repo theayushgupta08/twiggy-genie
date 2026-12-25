@@ -42,6 +42,8 @@ COMMON = set(
     "status address budget city option options offer sweets healthy light heavy filling mild usual "
     "restaurant restaurants profile delivery veg vegetarian nonveg non jain vegan hello thanks "
     "indian chinese italian japanese street coastal south north desserts dessert cuisine people "
+    "veggie veggies eggless boneless homemade fresh crispy crunchy creamy cheesy juicy yummy delicious "
+    "extra double single big small medium half full hungry real classic famous favourite favorite "
     "comforting quick fast late order orders what which how when where who why".split()
 )
 

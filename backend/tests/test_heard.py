@@ -67,6 +67,9 @@ def test_nothing_is_guessed(said):
 def test_an_unknown_name_is_not_swapped_for_a_known_one():
     assert heard.unfamiliar("add paneer lababdar")
     assert not heard.unfamiliar("add paneer tikka")
+    # A description is not part of the name.
+    for said in ("add a veggie burger", "order a crispy masala dosa", "add extra rice"):
+        assert not heard.unfamiliar(said)
     assert not heard.unfamiliar("add three masala dosa to my cart")
 
 
