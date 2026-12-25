@@ -1,13 +1,16 @@
 import { vi, test, expect, beforeEach, afterEach } from "vitest";
-import { dictate, pauseMs, quietMs, type Recognition } from "./dictation";
+import {
+  dictate,
+  joined,
+  pauseMs,
+  quietMs,
+  type Recognition,
+} from "./dictation";
 const part = (transcript: string, isFinal = true, confidence = 0.94) => ({
   0: { transcript, confidence },
   isFinal,
 });
-function harness(
-  onSpeech?: () => void,
-  more: { conversation?: boolean; playing?: () => boolean } = {},
-) {
+function harness(onSpeech?: () => void, more: { conversation?: boolean } = {}) {
   let current: Recognition;
   class Engine implements Recognition {
     lang = "";
@@ -181,10 +184,16 @@ test("brief faults are retried, lasting ones and refusals are explained", () => 
   denied.mic().onerror({ error: "not-allowed" });
   expect(denied.fail).toHaveBeenCalledOnce();
 });
-test("a fault during playback does not restart the microphone", () => {
-  const h = harness(undefined, { conversation: true, playing: () => true });
-  h.mic().onerror({ error: "aborted" });
-  expect(h.fail).toHaveBeenCalledOnce();
+test("phones that repeat the sentence so far do not repeat it in the order", () => {
+  expect(joined(["मुझे", "मुझे दो", "मुझे दो समोसे", "चाहिए"])).toBe(
+    "मुझे दो समोसे चाहिए",
+  );
+  expect(joined(["one", "one more pizza"])).toBe("one more pizza");
+  expect(joined(["add two", "samosas"])).toBe("add two samosas");
+  const h = harness();
+  h.emit(part("एक"), part("एक वड़ा"), part("एक वड़ा पाव"));
+  vi.advanceTimersByTime(pauseMs);
+  expect(h.finish).toHaveBeenCalledExactlyOnceWith("एक वड़ा पाव", 0.94);
 });
 test("unclear words in a conversation are sent with no confidence", () => {
   const h = harness(undefined, { conversation: true });

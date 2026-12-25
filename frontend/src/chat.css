@@ -275,28 +275,48 @@ aside {
   border-radius: 24px;
   width: 100%;
 }
-.voice .liveWords {
+.voice .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.voice .voiceAsk {
   flex: 0 0 100%;
-  padding: 10px 14px;
-  background: var(--soft);
-  border-radius: 16px;
-  font-size: 16px;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-  max-height: min(17dvh, 7.6em);
-  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  font-size: 14px;
 }
-.liveWords::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  background: var(--accent);
-  vertical-align: text-bottom;
-  margin-inline-start: 4px;
-  animation: breathe 0.65s alternate infinite;
+.voiceAsk span {
+  flex: 1 1 260px;
 }
-.voice button.voiceDone {
+.voice .voiceAsk button {
+  min-height: 40px;
+  padding: 0 16px;
+  font-weight: 700;
   background: var(--act);
   color: var(--on-act);
+}
+.voice .composer.hearing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.voice .composer button.voiceLanguage {
+  background: transparent;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+}
+.voice .composer button.sendNow {
+  background: var(--act);
+  color: var(--on-act);
+}
+.voice form.composer button[aria-pressed="true"] {
+  background: var(--deep);
+  color: #fff;
 }

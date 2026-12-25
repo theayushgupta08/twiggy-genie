@@ -44,15 +44,17 @@ export function heardItself(
   });
 }
 
-/** While Genie is speaking: is this partial transcript a person, not playback? */
-export function someoneElse(partial: string, reply: string) {
-  const heard = words(partial);
-  if (!heard.length) return false;
-  const source = words(reply);
-  const known = heard.filter((word, i) =>
-    source.some(
-      (s) => s === word || (i === heard.length - 1 && s.startsWith(word)),
-    ),
-  ).length;
-  return known / heard.length < 0.5;
+/**
+ * The microphone is off while Genie speaks, but the room can still carry the last
+ * words. Judge what was heard right after a reply. One word is never judged:
+ * the reply may have asked for it.
+ */
+export function leftover(
+  transcript: string,
+  reply: string,
+  names: string[] = [],
+) {
+  return (
+    words(transcript).length > 1 && heardItself(transcript, reply, false, names)
+  );
 }

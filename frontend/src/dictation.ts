@@ -26,14 +26,24 @@ const passing: Record<string, string> = {
   network:
     "This browser can’t reach its speech service. Try Chrome, or type your order.",
 };
+/** Some phones repeat the whole sentence so far in each part. Keep the longest. */
+export function joined(parts: string[]) {
+  return parts
+    .reduce<string[]>((kept, part) => {
+      const last = kept.at(-1)?.toLowerCase();
+      const next = part.toLowerCase();
+      if (last && (next === last || next.startsWith(last + " ")))
+        return [...kept.slice(0, -1), part];
+      return [...kept, part];
+    }, [])
+    .join(" ");
+}
 type Options = {
   Recognizer: new () => Recognition;
   lang: string;
   onSpeech?: () => void;
   /** A conversation waits longer and sends unclear words marked as unsure. */
   conversation?: boolean;
-  /** True while a reply is playing. Restarting then would cut the audio. */
-  playing?: () => boolean;
   /** Phones refuse a new session just after the last one was released. */
   wait?: number;
   update: (value: string) => void;
@@ -48,7 +58,6 @@ export function dictate({
   fail,
   onSpeech,
   conversation = false,
-  playing,
   wait = 0,
 }: Options) {
   let active: Recognition | undefined;
@@ -149,7 +158,7 @@ export function dictate({
     mic.onresult = ({ results }) => {
       if (active !== mic) return;
       const parts = Array.from(results).filter((r) => r[0]?.transcript.trim());
-      session = parts.map((r) => r[0].transcript.trim()).join(" ");
+      session = joined(parts.map((r) => r[0].transcript.trim()));
       provisional = parts.some((r) => r.isFinal === false);
       confidence = Math.min(1, ...parts.map((r) => r[0].confidence || 0));
       if (session) {
@@ -173,7 +182,7 @@ export function dictate({
       if (active !== mic) return;
       if (error === "no-speech") return; // onend will reconnect if needed.
       // One dropped connection is normal on a phone. onend starts it again.
-      if (error in passing && !playing?.() && ++failures < 4) return;
+      if (error in passing && ++failures < 4) return;
       fallback(
         passing[error] ??
           (error === "not-allowed" || error === "service-not-allowed"
@@ -199,10 +208,7 @@ export function dictate({
         provisional = false;
         emptyEnds = 0;
         waitForPause();
-      } else if (++emptyEnds > 3 && playing?.()) {
-        fallback("");
-        return;
-      }
+      } else emptyEnds++;
       // Many phones end a quiet session within a second. Keep listening, a
       // little slower each time. The quiet timer decides when to give up.
       restart = setTimeout(start, Math.min(150 * 2 ** emptyEnds, 1500));

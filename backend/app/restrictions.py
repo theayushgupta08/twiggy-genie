@@ -119,7 +119,8 @@ def avoided(message: str, words: dict[str, str]) -> tuple[list[str], list[str]]:
         for m in re.finditer(
             NEGATION
             # "not too spicy noodles" rejects the heat, not the noodles.
-            + r"\s+(?!(?:(?:too|very|so|that|anything|any) )*(?:spic|teekha|tikha))(.*?)(?=,|[.!?;]|\b(?:but|order|get|give|show|suggest|please|just|under|within|in|i|allerg\w*)\b|$)",
+            + r"\s+(?!(?:(?:too|very|so|that|anything|any) )*(?:spic|teekha|tikha))(.*?)(?=,|[.!?;]|\b(?:but|order|get|give|show|suggest|please|just|under|within|in|i|allerg\w*|wal[aei])\b"
+            r"|वाल[ाेी]|$)",
             s,
         )
     ]

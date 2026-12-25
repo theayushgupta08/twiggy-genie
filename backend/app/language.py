@@ -59,6 +59,10 @@ PROMPTS = {
         "आपका कार्ट खाली है। क्या लेंगे?",
         "Cart khaali hai. Kya lenge?",
     ),
+    "No matching restaurant has all of those dishes within your limits. Which one should I start with?": (
+        "एक ही रेस्टोरेंट में ये सब डिश नहीं मिलीं। पहले कौन सी लें?",
+        "Ek hi restaurant mein ye sab dishes nahi mili. Pehle kaunsi lein?",
+    ),
     "Cart cleared.": ("कार्ट खाली कर दिया।", "Cart khaali kar diya."),
     "No previous orders found.": (
         "कोई पिछला ऑर्डर नहीं मिला।",
@@ -145,6 +149,11 @@ def localize(text, language):
         return text
     if language == "hi":
         text = re.sub(r"(\d+) min\b", r"\1 मिनट", text)
+    text = re.sub(
+        r"(?m)^Removed ([^\n]+)\.$",
+        r"\1 हटा दिया।" if language == "hi" else r"\1 hata diya.",
+        text,
+    )
     text = re.sub(r" at (?=[^\n]+ · ₹)", " — ", text)
     text = re.sub(
         r"Your cart is from ([^\n]+?)\. ([^\n]+) is from ([^\n]+)\.",
