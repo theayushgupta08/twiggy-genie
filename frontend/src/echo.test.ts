@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { heardItself, overlapsReply, someoneElse } from "./echo";
+import { heardItself, leftover, overlapsReply } from "./echo";
 test("recognizes readback fragments without treating unrelated speech as echo", () => {
   const reply = "Would you like to add anything else?";
   expect(overlapsReply("ADD anything else.", reply)).toBe(true);
@@ -27,10 +27,15 @@ test("an order confirmation keeps the strict rule", () => {
     true,
   );
 });
-test("playback does not interrupt itself, a person does", () => {
-  expect(someoneElse("jeera ri", suggestion)).toBe(false);
-  expect(someoneElse("jeera rise at spice express", suggestion)).toBe(false);
-  expect(someoneElse("make", suggestion)).toBe(true);
-  expect(someoneElse("no I want pizza", suggestion)).toBe(true);
-  expect(someoneElse("", suggestion)).toBe(false);
+test("the end of a reply carried by the room is ignored, an answer is not", () => {
+  const asked = "Would you like to add anything else?";
+  expect(leftover("add anything else", asked)).toBe(true);
+  expect(leftover("और कुछ जोड़ना है", "और कुछ जोड़ना है?")).toBe(true);
+  // One word is an answer, even when the reply offered it.
+  expect(
+    leftover("no", "To confirm, say: Place order. To stop, say: no."),
+  ).toBe(false);
+  expect(leftover("नहीं", "रोकने के लिए बोलिए, नहीं।")).toBe(false);
+  expect(leftover("दो समोसे चाहिए", "और कुछ जोड़ना है?")).toBe(false);
+  expect(leftover("add jeera rice", suggestion, ["Jeera Rice"])).toBe(false);
 });

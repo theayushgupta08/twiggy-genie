@@ -268,8 +268,11 @@ header.checking .account {
   .voice .composer button.tableTalk {
     padding: 0;
   }
-  .tableTalk span {
+  .tableTalk[aria-pressed="false"] span {
     display: none;
+  }
+  .voice .composer button.tableTalk[aria-pressed="true"] {
+    padding: 0 12px;
   }
 }
 /* Profile: named groups, switches for settings, one clear row per action. */

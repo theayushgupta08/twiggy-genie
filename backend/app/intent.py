@@ -10,7 +10,7 @@ from typing import Literal
 import httpx
 from pydantic import BaseModel, Field
 
-from . import restrictions, safety
+from . import restrictions, safety, spoken
 
 
 class Intent(BaseModel):
@@ -205,7 +205,8 @@ def count(text):
 def normalise(message):
     """Rewrite spoken amounts as digits so one set of patterns reads them all."""
     # Hindi letters with a dot have two spellings. NFC leaves one.
-    s = unicodedata.normalize("NFC", message).casefold().replace("’", "'")
+    s = spoken.latin(unicodedata.normalize("NFC", message).casefold())
+    s = s.replace("’", "'")
     s = re.sub(r"(?<=\d),(?=\d)", "", s)
     s = re.sub(r"\b(\d+(?:\.\d+)?)\s?k\b", lambda m: str(int(float(m[1]) * 1000)), s)
     s = re.sub(
@@ -349,6 +350,9 @@ def parse(message):
         )
         # "do" opens a Hinglish order. Elsewhere it is the English verb.
         or has(rf"(?:^\W*|\b(?:aur|mujhe|bhai) )(do|ek)\s+(?:plates?\s+)?(?:{FOOD})")
+        or has(
+            rf"^\W*({COUNT}) (?:kar do|kar dijiye|kar dena|कर दो|कर दीजिए|कर देना)\W*$"
+        )
         or has(rf"\bfor ({COUNT})\b(?!\s*(?:min|rs|rupee|₹|/-))")
         or has(rf"\b({COUNT})\s+(?:people|persons|plates?|portions?|log)\b")
     )
@@ -416,6 +420,7 @@ def parse(message):
         or qty
         and has(
             r"make (?:it|that)|quantity|set to|(?:change|increase|reduce|decrease)\b.*\bto "
+            r"|^\W*\w+ (?:kar d|कर द)"
         )
     ):
         i.action = "quantity"

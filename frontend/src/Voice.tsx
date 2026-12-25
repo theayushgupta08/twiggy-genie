@@ -1,10 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AudioLines, ArrowUp, Mic, Square } from "lucide-react";
-import { heardItself, overlapsReply, someoneElse } from "./echo";
+import { leftover } from "./echo";
 import { command } from "./commands";
 import { pickVoice, spoken } from "./speech";
 
 import { dictate, type Recognition } from "./dictation";
+import {
+  phrases,
+  savedLanguage,
+  saveLanguage,
+  type VoiceLanguage,
+} from "./voiceLanguage";
 type SpeechWindow = {
   SpeechRecognition?: new () => Recognition;
   webkitSpeechRecognition?: new () => Recognition;
@@ -30,21 +37,25 @@ type Props = {
 function animate(mode: string) {
   window.dispatchEvent(new CustomEvent("genie:voice", { detail: mode }));
 }
+/** The room can carry the end of a reply for this long after playback. */
+const echoMs = 2500;
 export function Voice(props: Props) {
-  const lang =
-    props.language === "hi" ||
-    (!props.language && navigator.language.startsWith("hi"))
-      ? "hi-IN"
-      : "en-IN";
+  // Asked once, on first use. Guessing wrong turns every sentence into nonsense.
+  const [chosen, choose] = useState(savedLanguage);
+  const lang = chosen ?? "en-IN";
+  const spokenIn = useRef<VoiceLanguage>(lang);
+  spokenIn.current = lang;
+  const [asking, ask] = useState<"" | "talk" | "once">("");
   const [auto, setAuto] = useState(false);
   const [mode, setMode] = useState("");
   const [notice, show] = useState("");
   const mic = useRef<ReturnType<typeof dictate> | null>(null);
   const [caption, transcribe] = useState("");
-  const captionBox = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const box = captionBox.current;
-    if (box) box.scrollTop = box.scrollHeight;
+    // Keep the newest words in view while someone speaks.
+    if (caption && field.current)
+      field.current.scrollLeft = field.current.scrollWidth;
   }, [caption]);
   const enabled = useRef(false),
     last = useRef(props.turn);
@@ -58,19 +69,17 @@ export function Voice(props: Props) {
     mic.current = null;
   }
   const reading = useRef<SpeechSynthesisUtterance | null>(null);
-  const interrupted = useRef("");
-  // Everything read in this reply, so an echo of any part is recognized.
-  const aloud = useRef("");
+  // The last thing read aloud, and when it ended.
+  const aloud = useRef({ text: "", ended: 0 });
+  /** Stop the reply and listen. The microphone is off until then. */
   function cutIn() {
-    const reply = reading.current;
-    if (!reply || !enabled.current) return;
-    // Invalidate both playback callbacks before cancel(), which may fire
-    // onerror synchronously. Keep the recognizer that heard the first word.
+    if (!reading.current || !enabled.current) return;
+    // Forget the reply first: cancel() may call its onerror at once.
     reading.current = null;
-    interrupted.current = aloud.current;
-    change("listen");
     window.speechSynthesis.cancel();
-    if (!mic.current) listen();
+    aloud.current.ended = Date.now();
+    released.current = Date.now();
+    listen();
   }
   function change(value: string) {
     setMode(value);
@@ -79,9 +88,9 @@ export function Voice(props: Props) {
   function stop() {
     generation.current++;
     reading.current = null;
-    interrupted.current = "";
     enabled.current = false;
     setAuto(false);
+    ask("");
     release();
     transcribe("");
     window.speechSynthesis?.cancel();
@@ -95,10 +104,14 @@ export function Voice(props: Props) {
     }
     reading.current = null;
     window.speechSynthesis.cancel();
+    // Never listen while speaking, or Genie answers its own voice.
+    generation.current++;
+    release();
+    transcribe("");
     // One sentence at a time gives natural pauses and avoids the cutoff some
     // browsers apply to long passages.
     const lines = spoken(value);
-    const locale = /[ऀ-ॿ]/.test(value) ? "hi-IN" : lang;
+    const locale = /[ऀ-ॿ]/.test(value) ? "hi-IN" : "en-IN";
     const voice = pickVoice(window.speechSynthesis.getVoices?.() ?? [], locale);
     const queue = lines.map((line) => {
       const u = new SpeechSynthesisUtterance(line);
@@ -111,15 +124,12 @@ export function Voice(props: Props) {
       else stop();
       return;
     }
-    aloud.current = lines.join(" ");
-    interrupted.current = "";
+    aloud.current = { text: lines.join(" "), ended: 0 };
     function finished() {
       reading.current = null;
       if (!enabled.current) return change("");
-      // Start a clean transcript, or the end of this reply would be joined to
-      // the person's next sentence and rejected as an echo.
-      generation.current++;
-      release();
+      aloud.current.ended = Date.now();
+      released.current = Date.now();
       listen();
     }
     queue.forEach((u, i) => {
@@ -136,9 +146,44 @@ export function Voice(props: Props) {
     });
     reading.current = queue[0];
     change("speak");
-    // Only Hands-free grants permission to keep the mic on during a reply.
-    if (enabled.current) listen();
-    if (reading.current === queue[0]) window.speechSynthesis.speak(queue[0]);
+    window.speechSynthesis.speak(queue[0]);
+  }
+  /** The reply as it should be heard. An order needs its exact phrase. */
+  function question() {
+    const { reply, stage } = fresh.current;
+    const { confirm } = phrases(spokenIn.current, stage);
+    if (!confirm || !enabled.current) return reply;
+    return (
+      reply.replace(
+        /\s*(Reply yes or no\.|हाँ या नहीं कहें।|Haan ya nahi boliye\.)\s*$/,
+        "",
+      ) +
+      "\n" +
+      confirm
+    );
+  }
+  function begin(kind: "talk" | "once") {
+    ask("");
+    enabled.current = kind === "talk";
+    setAuto(enabled.current);
+    listen();
+  }
+  /** Tap once to start. The same button stops it. */
+  function toggle(kind: "talk" | "once") {
+    if (mode || auto) return stop();
+    if (chosen) return begin(kind);
+    show("");
+    ask(asking === kind ? "" : kind);
+  }
+  function setLanguage(value: VoiceLanguage) {
+    saveLanguage(value);
+    // The next recognizer must start inside this tap, already in the new language.
+    flushSync(() => choose(value));
+    if (asking) return begin(asking);
+    if (!mic.current) return;
+    generation.current++;
+    release();
+    listen();
   }
   function listen() {
     if (
@@ -155,30 +200,21 @@ export function Voice(props: Props) {
     const gen = ++generation.current;
     show("");
     transcribe("");
-    if (!reading.current) change("listen");
+    change("listen");
+    let first = 0;
     const session = dictate({
       Recognizer,
-      lang,
+      lang: spokenIn.current,
       conversation: enabled.current,
-      playing: () => !!reading.current,
-      wait: Math.max(0, released.current + 300 - Date.now()),
+      // Let the room go quiet, and the phone let go of its speaker.
+      wait: Math.max(0, released.current + 500 - Date.now()),
       update: (text) => {
-        // The microphone also hears the reply. Stop only for someone else.
-        if (reading.current) {
-          if (!someoneElse(text, aloud.current)) return;
-          cutIn();
-        }
+        if (gen !== generation.current) return;
+        first ||= Date.now();
         transcribe(text);
       },
       fail: (text, note) => {
         if (gen !== generation.current) return;
-        if (reading.current && (!text || overlapsReply(text, aloud.current))) {
-          // Some phones cannot play and record at once, and an unclear echo is
-          // not a draft. Listening starts again when the reply ends.
-          generation.current++;
-          mic.current = null;
-          return;
-        }
         stop();
         if (text) fresh.current.draft(text);
         show(note);
@@ -197,29 +233,27 @@ export function Voice(props: Props) {
           return;
         }
         transcribe("");
-        const echo = heardItself(
-          transcript,
-          reading.current ? aloud.current : interrupted.current,
-          p.stage === "approval" || p.stage === "placement",
-          p.names,
-        );
-        interrupted.current = "";
-        if (echo) {
+        if (
+          first < aloud.current.ended + echoMs &&
+          leftover(transcript, aloud.current.text, p.names)
+        ) {
           mic.current = null;
           listen();
-          if (!reading.current)
-            show("I didn't catch that. Please say it again.");
           return;
-        }
-        if (reading.current) {
-          reading.current = null;
-          window.speechSynthesis.cancel();
         }
         const result = command(transcript, confidence, p.stage);
         mic.current = null;
         change("");
         if (result.action === "repeat") {
-          say(p.reply);
+          say(question());
+          return;
+        }
+        if (result.action === "check" && enabled.current) {
+          // Keep the conversation going. Only a clear phrase can place an order.
+          const { confirm, unclear } = phrases(spokenIn.current, p.stage);
+          if (confirm) say(confirm);
+          else if (p.stage === "switch") say(unclear);
+          else p.send(transcript, transcript);
           return;
         }
         if (result.action === "send" && result.value) {
@@ -230,7 +264,7 @@ export function Voice(props: Props) {
         switch (result.action) {
           case "check":
             p.draft(transcript);
-            show("Please check what I heard. Use the buttons to confirm.");
+            show("Please check what I heard before sending.");
             break;
           case "cart":
             p.cart();
@@ -257,7 +291,7 @@ export function Voice(props: Props) {
     if (props.busy && (mic.current || reading.current)) stop();
     if (!props.busy && props.turn !== last.current) {
       last.current = props.turn;
-      if (enabled.current && !props.busy) say(props.reply);
+      if (enabled.current && !props.busy) say(question());
     }
   }, [props.active, props.busy, props.turn]);
   useEffect(() => {
@@ -293,125 +327,119 @@ export function Voice(props: Props) {
       stop();
     };
   }, []);
-  const hint =
-    props.stage === "placement"
-      ? "Place order"
-      : props.stage === "approval"
-        ? "Approve amount"
-        : props.stage === "switch"
-          ? "Keep my order"
-          : props.stage === "shopping"
-            ? "Review my order"
-            : "Show me the menu";
+  const text = phrases(lang, props.stage);
+  const hearing = mode === "listen";
+  const status = hearing
+    ? text.listening
+    : mode === "speak"
+      ? text.speaking
+      : auto
+        ? text.thinking
+        : "";
+  const typed = !!props.text.trim() && !mode && !auto;
   return (
     <div className="voice">
-      {mode === "listen" && caption && (
+      {asking && (
         <div
-          ref={captionBox}
-          className="liveWords"
-          aria-label="Live transcript"
+          className="voiceAsk"
+          role="group"
+          aria-label="Which language will you speak?"
         >
-          {caption}
+          <span>आप किस भाषा में बोलेंगे? · Which language?</span>
+          <button onClick={() => setLanguage("hi-IN")}>हिंदी / Hinglish</button>
+          <button onClick={() => setLanguage("en-IN")}>English</button>
         </div>
       )}
-      {mode === "listen" && caption && (
-        <button className="voiceDone" onClick={() => mic.current?.done()}>
-          Done speaking
-        </button>
-      )}
-      {auto && mode === "speak" && (
-        <button className="voiceDone" onClick={cutIn}>
-          <Mic size={15} />
-          Interrupt
-        </button>
-      )}
-      {(mode || auto) && (
-        <button onClick={stop}>
-          <Square size={14} /> {auto ? "End Table Talk" : "Stop voice"}
-        </button>
-      )}
-      <span role="status">
-        {notice ||
-          (mode === "listen"
-            ? "Listening…"
-            : mode === "speak"
-              ? auto
-                ? "Speak to interrupt"
-                : "Reading aloud…"
-              : auto
-                ? "Table Talk is on"
-                : "")}
+      <span role="status" className={notice ? undefined : "unseen"}>
+        {notice || status}
       </span>
-      {Recognizer && !caption && mode === "listen" && (
-        <span className="hint">
-          Say “{hint}”
-          {mode === "listen" && (
-            <i className="levels" aria-hidden="true">
-              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                <i key={n} style={{ animationDelay: n * 0.13 + "s" }} />
-              ))}
-            </i>
-          )}
-        </span>
-      )}
       <form
-        className="composer"
+        className={"composer" + (hearing ? " hearing" : "")}
         onSubmit={(e) => {
           e.preventDefault();
-          if (props.text.trim()) props.submit();
+          if (hearing) mic.current?.done();
+          else if (props.text.trim()) props.submit();
         }}
       >
         <input
-          value={props.text}
+          ref={field}
+          value={hearing ? caption : mode || auto ? "" : props.text}
           maxLength={1000}
           aria-label="Message Genie"
-          placeholder="Ask Genie for a dish…"
+          placeholder={status || "Ask Genie for a dish…"}
           onChange={(e) => {
             if (mode || auto) stop();
             show("");
             props.draft(e.target.value);
           }}
         />
-        {Recognizer && !mode && !auto && (
+        {Recognizer && !typed && mode !== "speak" && !caption && (
           <button
             type="button"
-            title="Speak"
-            aria-label="Speak"
-            disabled={props.busy}
-            onClick={listen}
+            className="voiceLanguage"
+            title={
+              lang === "hi-IN"
+                ? "Listening language: Hindi. Tap for English."
+                : "Listening language: English. Tap for Hindi."
+            }
+            aria-label={
+              "Voice language: " + (lang === "hi-IN" ? "Hindi" : "English")
+            }
+            onClick={() => setLanguage(lang === "hi-IN" ? "en-IN" : "hi-IN")}
+          >
+            {lang === "hi-IN" ? "हिं" : "EN"}
+          </button>
+        )}
+        {auto && mode === "speak" && (
+          <button
+            type="button"
+            title="Interrupt and speak"
+            aria-label="Interrupt"
+            onClick={cutIn}
           >
             <Mic size={20} />
           </button>
         )}
-        {props.text.trim() ? (
+        {(typed || (hearing && caption)) && (
           <button
             type="submit"
+            className="sendNow"
             disabled={props.busy}
             aria-label="Send message"
             title="Send message"
           >
             <ArrowUp size={22} />
           </button>
-        ) : (
-          Recognizer &&
-          window.speechSynthesis &&
-          !mode &&
-          !auto && (
-            <button
-              type="button"
-              className="tableTalk"
-              title="Table Talk: a spoken conversation with Genie"
-              aria-label="Table Talk"
-              disabled={props.busy}
-              onClick={() => {
-                enabled.current = true;
-                setAuto(true);
-                listen();
-              }}
-            >
-              <AudioLines size={21} /> <span>Table Talk</span>
-            </button>
-          )
+        )}
+        {Recognizer && !auto && (!typed || !!mode) && (
+          <button
+            type="button"
+            title={mode ? "Stop" : "Speak"}
+            aria-label={mode ? "Stop voice" : "Speak"}
+            aria-pressed={!!mode}
+            disabled={props.busy}
+            onClick={() => toggle("once")}
+          >
+            {mode ? <Square size={16} /> : <Mic size={20} />}
+          </button>
+        )}
+        {Recognizer && window.speechSynthesis && !typed && (!mode || auto) && (
+          <button
+            type="button"
+            className="tableTalk"
+            title={
+              auto
+                ? "End Table Talk"
+                : "Table Talk: a spoken conversation with Genie"
+            }
+            aria-label="Table Talk"
+            aria-pressed={auto}
+            disabled={props.busy && !auto}
+            onClick={() => toggle("talk")}
+          >
+            {auto ? <Square size={16} /> : <AudioLines size={21} />}{" "}
+            <span>{auto ? "End" : "Table Talk"}</span>
+          </button>
         )}
       </form>
     </div>

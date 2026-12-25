@@ -1,5 +1,17 @@
 # Release notes
 
+## Table Talk in Hindi
+
+| Problem | Now |
+| --- | --- |
+| Hindi speech was heard as English on devices set to English | The first use asks for Hindi / Hinglish or English. A button in the message box changes it at any time |
+| Genie answered its own voice | The microphone is off while Genie speaks. The last words of a reply carried by the room are ignored. Tap the microphone to interrupt |
+| Unsure words ended the conversation | An unsure dish request is sent, and an unsure answer to an order question is asked again. An order still needs a clear phrase |
+| Phones that repeat the sentence so far repeated it in the order | Only the full sentence is kept |
+| Live words and the End button were above the message box | Words appear in the message box, and the Table Talk button also ends it |
+
+Dish names, numbers and common English words in Hindi script are now understood: “दो मसाला डोसा” adds two, and “तीन सौ के अंदर” sets a ₹300 limit.
+
 ## Blocked font
 
 The build embedded one small font file in the CSS, which the security policy blocked, leaving an error in the browser console on every page. Fonts are now always separate files.
