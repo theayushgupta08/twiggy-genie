@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [38-second demo](docs/demo.mp4)
+[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [70-second demo](docs/demo.mp4)
 
 Order a demo meal through a web conversation, or from ChatGPT, Claude and other MCP clients that support Streamable HTTP with OAuth sign-in or bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
