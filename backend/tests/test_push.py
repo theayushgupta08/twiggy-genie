@@ -7,7 +7,7 @@ client = TestClient(app)
 
 def fresh():
     token = client.post(
-        "/api/eval/token",
+        "/api/test-token",
         json={"city": "Pune", "budget": 500, "diet": "veg", "allergens": []},
     ).json()["token"]
     return {"Authorization": "Bearer " + token}

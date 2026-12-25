@@ -1,5 +1,4 @@
 from pathlib import Path
-import json
 
 import pytest
 from pydantic import ValidationError
@@ -7,12 +6,11 @@ from pydantic import ValidationError
 from app import seed, intent, safety
 
 
-def test_assessment_data():
+def test_menu_data():
     folder = Path(seed.__file__).with_name("v1")
     data = seed.load(folder)
     assert len(data.dishes) == 3000 and len(data.restaurants) == 120
     assert sum(not r.is_open for r in data.restaurants) == 9
-    assert len(json.loads((folder / "intents.json").read_text())) == 40
     first = data.dishes[0]
     assert (first.id, first.restaurant_id, first.price_inr, first.spice) == (
         "D0001",

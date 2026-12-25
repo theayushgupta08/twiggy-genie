@@ -1,9 +1,9 @@
 """Multi-turn regressions on Twiggy v1. Each case once lost or reversed a constraint.
 
 Checks the real cart and order history after each turn, never only the reply text.
-Creates throwaway evaluator profiles. Safe to run against a deployment:
+Creates throwaway profiles. Safe to run against a deployment:
 
-    uv run python ../evals/conversations.py --base-url https://YOUR-DOMAIN
+    uv run python ../checks/conversations.py --base-url https://YOUR-DOMAIN
 """
 
 import argparse
@@ -147,7 +147,7 @@ async def check(client, name, profile, turns):
         "budget": 500,
         **profile,
     }
-    token = (await client.post("eval/token", json=body)).raise_for_status().json()
+    token = (await client.post("test-token", json=body)).raise_for_status().json()
     headers = {"Authorization": "Bearer " + token["token"]}
     cid = None
     for number, (message, checks) in enumerate(turns, 1):

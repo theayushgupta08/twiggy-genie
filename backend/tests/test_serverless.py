@@ -12,7 +12,7 @@ def test_embedded_streamable_http(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     client = TestClient(app)
     profile = {"diet": "veg", "budget": 500, "city": "Bengaluru", "allergens": []}
-    token = client.post("/api/eval/token", json=profile).json()["token"]
+    token = client.post("/api/test-token", json=profile).json()["token"]
     headers = {"Authorization": "Bearer " + token}
     assert client.post("/mcp", json={}).status_code == 401
     response = client.post(
@@ -74,7 +74,7 @@ def test_production_hostname(monkeypatch):
     monkeypatch.setenv("MCP_HOSTS", "127.0.0.1:8000")
     client = TestClient(app, base_url="https://" + host)
     profile = {"diet": "veg", "budget": 500, "city": "Bengaluru", "allergens": []}
-    token = client.post("/api/eval/token", json=profile).json()["token"]
+    token = client.post("/api/test-token", json=profile).json()["token"]
     headers = {
         "Authorization": "Bearer " + token,
         "Accept": "application/json, text/event-stream",
@@ -116,7 +116,7 @@ def test_preferences_are_private_and_reversible():
         body = {"city": "Pune", "diet": "veg", "budget": 500, "allergens": []}
         return {
             "Authorization": "Bearer "
-            + client.post("/api/eval/token", json=body).json()["token"]
+            + client.post("/api/test-token", json=body).json()["token"]
         }
 
     a, b = user(), user()
@@ -139,7 +139,7 @@ def test_discovery_never_adds_alternatives(monkeypatch):
         "city": "Bengaluru",
         "allergens": ["peanut"],
     }
-    token = client.post("/api/eval/token", json=profile).json()["token"]
+    token = client.post("/api/test-token", json=profile).json()["token"]
     headers = {"Authorization": "Bearer " + token}
     cid = None
     for message, lang in [

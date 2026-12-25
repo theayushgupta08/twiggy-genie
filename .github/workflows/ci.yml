@@ -55,28 +55,20 @@ jobs:
       - name: Exercise all MCP tools over Streamable HTTP
         run: uv run --locked python ../scripts/check_mcp.py
         working-directory: backend
-      - name: Run synthetic conversations against the isolated stack
+      - name: Order journeys against the isolated stack
         working-directory: backend
-        run: uv run --locked python ../evals/run.py --emit-rows --output ../eval-report.json
+        run: uv run --locked python ../checks/journeys.py
       - name: Exercise browser preview, assistant sign-in and developer tokens
         run: uv run --no-project --with playwright==1.56.0 python scripts/browser.py
       - name: Verify Table Talk interruptions with scripted browser speech events
         run: uv run --no-project --with playwright==1.56.0 python scripts/check_voice.py
-      - name: Upgrade the populated stack to Twiggy v1 and test MCP and all supplied intents
+      - name: Upgrade the populated stack to the default menu and test MCP and conversations
         run: |
           docker compose exec -T -e TWIGGY_INSTALL_V1=1 api .venv/bin/python -c "from app.db import engine; engine()"
           cd backend
           uv run --locked python ../scripts/check_mcp.py
-          uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json
-          uv run --locked python ../evals/conversations.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: synthetic-evaluation
-          path: |
-            eval-report.json
-            assessment-report.json
-          if-no-files-found: ignore
+          uv run --locked python ../checks/sample_requests.py --data app/v1
+          uv run --locked python ../checks/conversations.py
       - if: failure()
         run: docker compose logs
       - if: always()

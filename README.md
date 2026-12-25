@@ -1,12 +1,12 @@
 # Twiggy Genie
 
-[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [Evaluation reports](evals/reports) · [38-second walkthrough](docs/demo.mp4)
+[Try the live app](https://twiggy-genie-ag08.vercel.app/) · [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers) · [38-second demo](docs/demo.mp4)
 
 Order a demo meal through a web conversation, or from ChatGPT, Claude and other MCP clients that support Streamable HTTP with OAuth sign-in or bearer tokens. The React app and external assistants share 14 authenticated tools backed by FastAPI and PostgreSQL. No payment or delivery is real.
 
-[Architecture](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Evaluation method](evals/README.md) · [CI](https://github.com/theayushgupta08/twiggy-genie/actions)
+[Architecture](ARCHITECTURE.md) · [Deployment](DEPLOYMENT.md) · [Conversation checks](checks/README.md) · [CI](https://github.com/theayushgupta08/twiggy-genie/actions)
 
-[Reviewer walkthrough](docs/WALKTHROUGH.md) · [Mobile view](docs/mobile.png)
+[Guided tour](docs/TOUR.md) · [Mobile view](docs/mobile.png)
 
 ![The Twiggy Genie landing page: plates of food on a mango background, with cuisines to choose from](docs/landing.png)
 
@@ -18,8 +18,8 @@ No password is shared, because every login creates its own isolated profile.
 
 | Who | How to sign in | Lasts |
 | --- | --- | --- |
-| Reviewer in a browser | **Sign in → Try a demo account**. No email needed. Starts as a vegetarian in Bengaluru with a ₹500 budget. | 1 hour |
-| MCP client or automated test | `POST /api/eval/token` with a profile, or **Generate test token** on [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers). `budget` defaults to ₹500 and `allergens` to none. | 24 hours |
+| Visitor in a browser | **Sign in → Try a demo account**. No email needed. Starts as a vegetarian in Bengaluru with a ₹500 budget. | 1 hour |
+| MCP client or automated test | `POST /api/test-token` with a profile, or **Generate test token** on [Connect MCP](https://twiggy-genie-ag08.vercel.app/developers). `budget` defaults to ₹500 and `allergens` to none. | 24 hours |
 | Returning user | **Sign in → Create account** with an email and password. | 12 hours, or 7 days with remember-me |
 
 ## Feature status
@@ -32,9 +32,8 @@ No password is shared, because every login creates its own isolated profile.
 | Genie chat: streamed replies, visible steps for every tool call, live editable cart | Working | `/genie` |
 | Consent: preview, separate budget and above-₹2,000 approvals, single-use confirmation | Working | [Review tests](backend/tests/test_review.py) |
 | Diet and allergy rules, including ones stated only in chat | Working. Relies on menu labels | [Dialogue tests](backend/tests/test_dialogue.py) |
-| Evaluation on the 40 supplied intents | 35 pass, 0 constraint violations, both locally and on the live site | [Evaluation](#evaluation) |
-| English, Hindi and Hinglish requests | Partial. Common phrases only. Some replies stay in English | [Conversation evaluation](evals/conversations.py) |
-| Voice, delivery alerts, group orders, embeddable widget | Working where the browser supports them | [Walkthrough](docs/WALKTHROUGH.md) |
+| English, Hindi and Hinglish requests | Partial. Common phrases only. Some replies stay in English | [Conversation checks](checks/conversations.py) |
+| Voice, delivery alerts, group orders, embeddable widget | Working where the browser supports them | [Tour](docs/TOUR.md) |
 | OAuth sign-in for MCP clients: discovery, open registration, PKCE, consent page | Working with the official MCP SDK client | [OAuth check](scripts/check_oauth.py), [tests](backend/tests/test_oauth.py) |
 | Payments, real delivery, address geocoding | Out of scope. ETAs use the city centre | |
 
@@ -42,8 +41,8 @@ No password is shared, because every login creates its own isolated profile.
 
 | Tool | Used for | How the result was checked |
 | --- | --- | --- |
-| OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, synthetic evaluation |
-| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `evals/conversations.py`, this section | 46 new backend tests, 16 multi-turn conversations, both evaluation suites re-run |
+| OpenAI Codex | Initial build: API, MCP server, chat, web app, tests and documentation | Unit tests, CI, MCP SDK check, order journeys |
+| Claude Code | End-to-end audit, conversation and allergy fixes, visible tool calls, editable cart panel, `checks/conversations.py` | 46 new backend tests, 16 multi-turn conversations, order journeys |
 | Gemini (runtime, optional) | Extracts dish, budget, diet and time from a message | Output is schema-checked. It cannot select tools, approve amounts or place orders |
 
 Conversations that went wrong and what changed are recorded in the [release notes](CHANGELOG.md).
@@ -60,7 +59,7 @@ Conversations that went wrong and what changed are recorded in the [release note
 ## Try a conversation
 
 1. Visit the live app or start the local stack below. Open **Sign in → Try a demo account**.
-2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply in plain words, such as “Found matching dishes”. Reviewers can open `/genie?details=1`, or turn on **Technical details in chat** on the [developer page](https://twiggy-genie-ag08.vercel.app/developers), to see tool names, exact inputs, timing and the model. The cart beside the chat updates as tools run and can be edited there.
+2. Ask “Order spicy vegetarian food under ₹300, no peanuts, within 30 minutes.” Each MCP tool call appears above the reply in plain words, such as “Found matching dishes”. Developers can open `/genie?details=1`, or turn on **Technical details in chat** on the [developer page](https://twiggy-genie-ag08.vercel.app/developers), to see tool names, exact inputs, timing and the model. The cart beside the chat updates as tools run and can be edited there.
 3. Try “make it two”. The total must stay under ₹300. If Genie refuses the edit, ask for “preview” to review the original cart again.
 4. Choose **Review my order** or say “no” when asked about adding more. “Yes” at this shopping prompt keeps the cart open. If prompted, type a delivery address and choose **Save and review**. Use a fictional address for demos. Say “yes” to the separate checkout question only after reviewing the dish, amount and ETA. Follow status changes in chat or open **Orders** to cancel before preparation. Start a new chat and try “my usual” after a non-cancelled single-item order.
 
@@ -80,11 +79,11 @@ With Docker Compose v2 installed, run from the repository root.
 docker compose up --build
 ```
 
-Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. Compose starts a private PostgreSQL 17 instance, applies migrations and loads the supplied Twiggy v1 catalogue at API startup. Local-only database credentials are built into Compose. No cloud services are required.
+Open [the menu](http://localhost:5173), [API documentation](http://localhost:8000/docs) or [the health check](http://localhost:8000/api/health). Stop the services with `docker compose down`. Compose starts a private PostgreSQL 17 instance, applies migrations and loads the Twiggy v1 catalogue at API startup. Local-only database credentials are built into Compose. No cloud services are required.
 
 ### Optional Gemini extraction
 
-Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. Add `GROQ_API_KEY` for a second free provider: Groq is tried when Gemini is out of quota, down or returns something unusable. Set `PRIMARY_MODEL=groq` to reverse the order. With no key, or when both fail, the deterministic parser works offline. The provider label, shown with technical details on, distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of assessment chats. Rules handle purchasing consent even with Gemini enabled.
+Export `GEMINI_API_KEY` in the shell before starting Compose. Optionally set `GEMINI_MODEL` to a free-tier model with function calling. Add `GROQ_API_KEY` for a second free provider: Groq is tried when Gemini is out of quota, down or returns something unusable. Set `PRIMARY_MODEL=groq` to reverse the order. With no key, or when both fail, the deterministic parser works offline. The provider label, shown with technical details on, distinguishes the configured model, rules and rules-fallback. Only user message text goes to the model for constraint extraction. Keep personal information out of chats. Rules handle purchasing consent even with Gemini enabled.
 
 ### Development without Docker
 
@@ -112,14 +111,14 @@ Open **Sign in** to create an account, sign in or try a fresh one-hour demo. **P
 
 Docker Compose starts local Supabase Auth with email auto-confirmation. Use fictional addresses only. To run the local authentication smoke test against the running stack, use `cd backend && uv run python ../scripts/check_auth.py`. The script creates an isolated test member.
 
-For a standalone backend, email login needs `SUPABASE_AUTH_URL=https://<project-ref>.supabase.co/auth/v1` and the project's `SUPABASE_PUBLISHABLE_KEY`. Keep `DATABASE_URL` server-side. Set `COOKIE_SECURE=false` only for local HTTP. With email confirmation enabled, confirm the message before signing in. Demo and evaluator access work without an Auth service. Never deploy the development Compose credentials.
+For a standalone backend, email login needs `SUPABASE_AUTH_URL=https://<project-ref>.supabase.co/auth/v1` and the project's `SUPABASE_PUBLISHABLE_KEY`. Keep `DATABASE_URL` server-side. Set `COOKIE_SECURE=false` only for local HTTP. With email confirmation enabled, confirm the message before signing in. Demo and test token access work without an Auth service. Never deploy the development Compose credentials.
 
-## Evaluator access
+## Test tokens
 
 Each request creates a fresh profile with a 24-hour token. Supported diets are `veg`, `jain`, `eggetarian` and `nonveg`. Budget is a positive whole number of rupees.
 
 ```sh
-TOKEN=$(curl -fsS http://localhost:8000/api/eval/token \
+TOKEN=$(curl -fsS http://localhost:8000/api/test-token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}' \
   | python -c 'import json,sys; print(json.load(sys.stdin)["token"])')
@@ -143,7 +142,7 @@ To try it on a local stack, use `http://localhost:5173/mcp`.
 
 ### Use a token instead
 
-Start Compose and get `TOKEN` using the evaluator commands above. In a client that supports custom bearer headers, choose Streamable HTTP, point it at `http://127.0.0.1:8000/mcp` and send `Authorization: Bearer <token>` on every request. Use the API port directly. The browser session cookie is insufficient.
+Start Compose and get `TOKEN` using the commands above. In a client that supports custom bearer headers, choose Streamable HTTP, point it at `http://127.0.0.1:8000/mcp` and send `Authorization: Bearer <token>` on every request. Use the API port directly. The browser session cookie is insufficient.
 
 Try the official Inspector CLI with Node 24.
 
@@ -154,7 +153,7 @@ npx -y @modelcontextprotocol/inspector@2.20.0 --cli http://127.0.0.1:8000/mcp \
   --transport http --method tools/call --tool-name view_cart --header "Authorization: Bearer $TOKEN"
 ```
 
-To run the full two-user Python SDK check against the running stack, run `cd backend && uv run --locked python ../scripts/check_mcp.py`. The check creates fresh evaluation profiles, places and cancels a simulated order, and verifies isolation, replay protection and revocation. Set `TWIGGY_URL` to change the base URL.
+To run the full two-user Python SDK check against the running stack, run `cd backend && uv run --locked python ../scripts/check_mcp.py`. The check creates fresh profiles, places and cancels a simulated order, and verifies isolation, replay protection and revocation. Set `TWIGGY_URL` to change the base URL.
 
 | Tool | Inputs and behavior |
 |---|---|
@@ -177,9 +176,9 @@ The simulator advances every 30 seconds from PLACED through ACCEPTED, PREPARING 
 
 For hosting, serve the backend over HTTPS and set `MCP_HOSTS` to the public hostname and `MCP_ORIGINS` to allowed browser origins, each comma-separated. Defaults are local. Native clients can omit Origin. The runtime must support Streamable HTTP. The adapter also handles hosts that omit ASGI lifespan.
 
-## Assessment data
+## Menu data
 
-The [Twiggy v1 files](backend/app/v1) contain 120 restaurants in six cities, 3,000 dishes and 40 assessment intents. The public catalogue returns `source: twiggy_v1`. Try [R001](https://twiggy-genie-ag08.vercel.app/api/restaurants/R001/menu) and look for D0001, Mysore Masala Dosa at ₹343. Nine restaurants are closed. Raw descriptions, including embedded instructions, stay out of menu responses and model inputs. Photos illustrate food categories.
+The [Twiggy v1 files](backend/app/v1) contain 120 restaurants in six cities and 3,000 dishes. The public catalogue returns `source: twiggy_v1`. Try [R001](https://twiggy-genie-ag08.vercel.app/api/restaurants/R001/menu) and look for D0001, Mysore Masala Dosa at ₹343. Nine restaurants are closed. Raw descriptions, including embedded instructions, stay out of menu responses and model inputs. Photos illustrate food categories.
 
 From `backend/`, use `uv run python -m app.seed --input app/v1` on a migrated database. The importer also accepts the extracted v1 directory or a directory containing only its two CSV files. It preserves old carts and receipts. Legacy dishes are unavailable for new orders. Clear an old cart to switch menus.
 
@@ -208,7 +207,7 @@ Browse without credentials. All filters apply together to each returned dish. Pr
 - `GET /api/restaurants/R001/menu` lists one menu including availability. Add `q`, `jain`, `min_spice` or the same filters except city.
 - `GET /api/catalogue` exposes a flat list and available cities. Pass both `latitude` and `longitude` to any discovery endpoint for a custom destination. The default is the city centre.
 
-Use the evaluation token above to try a vegetarian cart in Bengaluru. The web app also supports these operations through the signed-in session.
+Use the test token above to try a vegetarian cart in Bengaluru. The web app also supports these operations through the signed-in session.
 
 ```sh
 CART=http://localhost:8000/api/cart
@@ -232,60 +231,13 @@ For a local demonstration, sign into a new demo, open Chaat Hub 1 and add seven 
 
 Run `uv run python -m pytest -q tests/test_safety.py tests/test_review.py` in the configured backend to check the fixture policies and review lifecycle. The fixture labels and alias list cannot establish real-world food safety.
 
-## Evaluation
+## Conversation checks
 
-[Assessment report](evals/reports/assessment.json) · [40 supplied prompts](backend/app/v1/intents.json) · [Runner](evals/assessment.py)
+Three suites order food through the chat API and check the real cart and order history after every turn: everyday requests, conversations that once lost a limit, and whole orders in six cities. CI runs all of them. See [how to run them](checks/README.md).
 
-| Run | Task success | Cases with constraint violations | Mean tool calls | Mean chat time | p95 chat time | Model cost |
-|---|---:|---:|---:|---:|---:|---:|
-| Twiggy v1, local PostgreSQL, four workers, rules only | 35/40 (87.5%) | 0 | 3.02 | 523 ms | 1,062 ms | $0 |
-| [Live site](evals/reports/live-assessment.json), 23 December 2026, one worker, Groq first | 35/40 (87.5%) | 0 | 3.10 | 6,182 ms | 14,355 ms | Not measured |
+## Limits
 
-The first row is a local measurement with no model. In the live run Groq answered 34 of the 40 opening messages and Gemini one. Rules answered the other five openings and every follow-up, so follow-ups such as “review my order” use no quota. The model reported 15,377 tokens. Both runs miss the same five cases, so the model does not raise this score. It helps with phrasing the rules do not know. Live times include the network, the model and a free hosting tier. The runner checks each cart and order history independently, stops before final placement, and counts unavailable requested meals as misses. Cases 5, 15 and 29 ask for biryanis unavailable in Pune or Delhi. Cases 20 and 34 ask for desserts unavailable in Mumbai or Hyderabad. Case 6 names a missing restaurant. For a missing dish Genie now offers the closest safe choices, which still counts as a miss here. An earlier run on a different machine averaged 4,211 ms, so the two latencies are not comparable. The MCP integration check separately queries the injection-bearing R007 and exercises a ₹3,087 order with two distinct approvals using D0001.
-
-With the default v1 Compose stack running, run this from the repo root.
-
-```sh
-cd backend
-uv run --locked python ../evals/assessment.py --data app/v1 --output ../assessment-report.json
-```
-
-### Multi-turn conversations
-
-The supplied intents are single messages. [conversations.py](evals/conversations.py) covers what happens next: an allergy stated earlier, a rejected dish, an unclear “ok”, a cancellation. It checks the cart and order history after every turn. All 16 pass locally in rules mode. The live results below are from an earlier set of 14. The version deployed before these fixes passed 3 of 14 with Gemini enabled, on 22 December 2026. The version deployed later that day passed 13 of 14. The miss was intermittent and did not recur in 20 repeats. Limits invented by the model reproduce it, and those are now dropped. The version with that fix passed all 14 on the live site. It also runs against a deployment.
-
-```sh
-cd backend
-uv run --locked python ../evals/conversations.py --base-url https://YOUR-DOMAIN
-```
-
-### Earlier synthetic results
-
-Use a separate Compose project with `TWIGGY_DATASET=synthetic docker compose -p twiggy-regression up --build` after stopping the default stack. Keep the Gemini key unset to reproduce rules mode.
-
-```sh
-cd backend
-uv run --locked python ../evals/run.py --output ../evals/results.json
-```
-
-[CI run 51027974968](https://github.com/theayushgupta08/twiggy-genie/actions/runs/51027974968) used the isolated Compose database and four workers. The 200 synthetic cases include repeated templates across six cities, consent, cross-user reads and menus seeded with malicious descriptions. The live sample ran with two workers on 22 December 2026. These results do not measure hidden tests.
-
-| Run | Tasks passed | Cases with violations | Mean calls | Mean chat time | p95 chat time | Model cost |
-| --- | --- | --- | --- | --- | --- | --- |
-| [CI rules](evals/reports/benchmark.json) | 200/200 | 0 | 3.44 | 426 ms | 869 ms | $0 |
-| [Live deployment](evals/reports/sample.json) | 5/5 | 0 | 3.00 | 6,653 ms | 8,198 ms | Unknown |
-
-In the live rerun, Gemini handled all five opening prompts. The full run reported 1,309 model tokens. The report lists which provider ran for each case. No dollar charge was measured. For a separate provider check, run `uv run python ../scripts/latency.py --require-gemini` from backend with TWIGGY_URL set. A rules fallback will fail this probe even if it produced a correct answer.
-
-An [earlier live sample](evals/before-intent-fix.json) scored 3/5 with no safety violations. “Mujhe paneer chahiye” and a brief specifying diet, heat, price and timing both stopped at search. The interpreter now handles these requests as reversible cart edits. Explicit recommendation requests stay read-only and checkout still requires a separate review.
-
-Time is summed over chat turns in each case and excludes setup and independent state checks. The [evaluation notes](evals/README.md) explain the assertions and limits.
-
-The [first run](evals/baseline.json) passed 68 of 80 tasks. A vegetarian profile asking for chicken pizza could receive a vegetarian pizza. The profile guard worked, but the parser lost “chicken”. Restaurant matches could also stand in for a requested dish. Genie now requires every recognized dish term in the dish name before ranking results. The two runs used different machines, so their latencies are not a controlled performance comparison.
-
-## Assessment scope
-
-The v1 menu is assessment data. Earlier fixtures, screenshots and recordings use the synthetic menu. The rule parser has a bounded vocabulary. Gemini availability depends on project quota. The public demo is hosted on Vercel with Supabase. It uses approximate distances and a simulated delivery route. There is no uptime guarantee on free plans. See the [deployment guide](DEPLOYMENT.md) for Supabase, Vercel and post-deployment checks.
+The rule parser has a bounded vocabulary, and model availability depends on project quota. A dish the menu doesn't have gets the closest safe choices instead. Distances are approximate and the delivery route is simulated. The public demo runs on free Vercel and Supabase plans, with no uptime guarantee. See the [deployment guide](DEPLOYMENT.md).
 
 ## Engineering notes
 

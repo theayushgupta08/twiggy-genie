@@ -182,6 +182,6 @@ for i, city in enumerate(
         "Recovery", "Order something|Order samosa", [0, 1], dish="samosa", shopping=[2]
     )
 
-Path(__file__).with_name("synthetic.json").write_text(
+Path(__file__).with_name("journeys.json").write_text(
     json.dumps(cases, indent=2, ensure_ascii=False) + "\n"
 )

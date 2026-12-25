@@ -11,7 +11,7 @@ first = "syn-01-01-01"
 
 
 def session(**changes):
-    token = client.post("/api/eval/token", json=profile | changes).json()["token"]
+    token = client.post("/api/test-token", json=profile | changes).json()["token"]
     return {"Authorization": "Bearer " + token}
 
 

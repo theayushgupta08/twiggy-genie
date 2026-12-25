@@ -67,8 +67,8 @@ class Diagnostics:
                 )
                 if path.startswith(("/api/auth/", "/api/account/")):
                     bucket, limit = "auth", 20
-                elif path == "/api/eval/token":
-                    bucket, limit = "eval", 60
+                elif path in ("/api/test-token", "/api/eval/token"):
+                    bucket, limit = "test-token", 60
                 elif path == "/api/chat":
                     bucket, limit = "chat", 45
                 else:

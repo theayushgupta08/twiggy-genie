@@ -29,7 +29,7 @@ with httpx.Client(
             flush=True,
         )
     p = {"city": "Bengaluru", "diet": "veg", "allergens": ["peanut"], "budget": 500}
-    token = c.post("/api/eval/token", json=p).raise_for_status().json()["token"]
+    token = c.post("/api/test-token", json=p).raise_for_status().json()["token"]
     c.headers["Authorization"] = "Bearer " + token
     start = perf_counter()
     first = True

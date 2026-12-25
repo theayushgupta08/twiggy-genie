@@ -60,8 +60,8 @@ class Profile(BaseModel):
         return next((c for c in CITIES if c.casefold() == value.casefold()), value)
 
 
-class EvaluationProfile(Profile):
-    """The supplied intents carry no budget, so only the evaluator may omit it."""
+class TokenProfile(Profile):
+    """A test token may leave out what a saved profile must state."""
 
     allergens: list[Annotated[str, Field(min_length=1, max_length=64)]] = Field(
         default_factory=list, max_length=64
@@ -156,8 +156,10 @@ def require_browser_header(request: Request):
 browser = [Depends(require_browser_header)]
 
 
-@router.post("/eval/token")
-def evaluation(profile: EvaluationProfile, response: Response) -> Token:
+# The second address is an earlier name that existing clients may still call.
+@router.post("/test-token")
+@router.post("/eval/token", include_in_schema=False)
+def test_token(profile: TokenProfile, response: Response) -> Token:
     response.headers["Cache-Control"] = "no-store"
     return Token(token=issue(profile, "eval", 24 * HOUR))
 

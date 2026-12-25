@@ -4,6 +4,6 @@ backend/migrations
 frontend/node_modules
 frontend/dist
 data
-evals
+checks
 *.log
 .env*

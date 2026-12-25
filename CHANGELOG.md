@@ -1,5 +1,10 @@
 # Release notes
 
+## A project that stands on its own
+
+- The conversation tests are now [checks](checks), with a short guide to running them.
+- Test tokens come from `POST /api/test-token`. The earlier address still works.
+
 ## Messages in one place
 
 - Errors, confirmations and voice problems appear as toasts at the top of the screen, above any open cart, orders or sign-in window. They pause under the pointer, can be dismissed, and never repeat. Removing a dish offers Undo there, also from the chat cart.
@@ -70,7 +75,7 @@ The profile had a free-text box for allergies. Typing “None”, or several all
 
 Assistants that search “chinese”, “dessert” or “South Indian” now get matching restaurants. Before, the search looked only at dish and restaurant names and came back empty. An empty result now explains what to relax and never suggests dropping an allergy or diet.
 
-The evaluation page is gone from the app. The reports are in [evals/reports](evals/reports). The architecture notes gained a data model, trade-offs and the sign-in flow for assistants.
+The architecture notes gained a data model, trade-offs and the sign-in flow for assistants.
 
 ## Cart buttons in ChatGPT
 
@@ -147,7 +152,7 @@ Found by using the app as a customer, in rules mode on the v1 menu.
 | Tool calls were two levels deep and the cart panel was read-only | Calls and inputs are visible, and the cart panel is editable |
 | “Chicken biryani for two” sometimes ended in “No matching dish”, because the model can add a cuisine or limit nobody asked for | A model-only cuisine, budget or delivery time is dropped when the message does not support it |
 | Importing the catalogue during live traffic could deadlock with a cart write | Both lock restaurants before dishes |
-| `/api/eval/token` rejected the supplied profiles because they have no budget | `budget` defaults to ₹500 for evaluators only |
+| A test token needed a budget | `budget` defaults to ₹500 for test tokens only |
 
 Documentation links pointed to a different Vercel project. They now use the deployment of this repository, https://twiggy-genie-ag08.vercel.app.
 
@@ -169,7 +174,7 @@ MCP `search_restaurants` and `get_menu` also accept `exclude_allergens` and `max
 | [37](https://github.com/theayushgupta08/twiggy-genie/pull/37) | Consistent theme, reading and motion preferences |
 | [38](https://github.com/theayushgupta08/twiggy-genie/pull/38) | Mood shortcuts, anonymous group totals and readiness |
 | [39](https://github.com/theayushgupta08/twiggy-genie/pull/39) | Web component and React wrapper |
-| [40](https://github.com/theayushgupta08/twiggy-genie/pull/40) | Browser regressions, delivery checks, refreshed walkthrough and evaluation results |
+| [40](https://github.com/theayushgupta08/twiggy-genie/pull/40) | Browser regressions, delivery checks |
 
 ## 21 December 2026
 

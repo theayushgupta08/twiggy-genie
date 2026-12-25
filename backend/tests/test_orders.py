@@ -12,7 +12,7 @@ client = TestClient(app)
 
 def account():
     profile = {"diet": "veg", "budget": 500, "city": "Bengaluru", "allergens": []}
-    token = client.post("/api/eval/token", json=profile).json()["token"]
+    token = client.post("/api/test-token", json=profile).json()["token"]
     return {"Authorization": "Bearer " + token}
 
 
