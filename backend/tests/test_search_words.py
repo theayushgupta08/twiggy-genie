@@ -101,7 +101,7 @@ def test_two_different_cuisines_do_not_override(find):
     assert not find(q="dessert", cuisine="Chinese")[0]
 
 
-def test_cuisines_match_the_supplied_data():
+def test_cuisines_match_the_menu_data():
     source = Path(mcp_server.__file__).with_name("v1") / "restaurants.json"
     listed = {r["cuisine"] for r in json.loads(source.read_text())}
     assert listed == set(mcp_server.CUISINES)

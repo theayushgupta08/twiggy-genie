@@ -1,10 +1,8 @@
-"""Black-box chat evaluation. Each case starts with an isolated evaluation token."""
+"""Order journeys through the chat API, each with its own fresh profile."""
 
 import argparse
 import asyncio
 import json
-import statistics
-import time
 from pathlib import Path
 
 import httpx
@@ -12,18 +10,15 @@ import httpx
 ROOT = Path(__file__).resolve().parent
 
 
-async def evaluate(c, case):
+async def check(c, case):
     row = {
         "messages": case["messages"],
         "city": case.get("city", "Bengaluru"),
-        "calls": 0,
         "group": case.get("group", "Other"),
         "trace": [],
-        "ms": 0,
         "violations": [],
         "errors": [],
         "providers": [],
-        "tokens": 0,
     }
     profile = dict(
         city=row["city"],
@@ -33,7 +28,7 @@ async def evaluate(c, case):
     )
     try:
         token = (
-            (await c.post("eval/token", json=profile))
+            (await c.post("test-token", json=profile))
             .raise_for_status()
             .json()["token"]
         )
@@ -48,13 +43,11 @@ async def evaluate(c, case):
                 row["errors"].append("incorrect injection fixture")
         cid = None
         for n, message in enumerate(row["messages"], 1):
-            start = time.perf_counter()
             res = await c.post(
                 "chat",
                 headers=headers,
                 json={"message": message, "conversation_id": cid},
             )
-            row["ms"] += round(1000 * (time.perf_counter() - start))
             events = [
                 json.loads(l[6:])
                 for l in res.raise_for_status().text.splitlines()
@@ -68,8 +61,6 @@ async def evaluate(c, case):
                     for t in turn["tools"]
                 ]
             )
-            row["calls"] += len(turn["tools"])
-            row["tokens"] += turn["usage"]["tokens"]
             row["providers"].append(turn["usage"]["provider"])
             if turn["usage"].get("failed"):
                 row["errors"].append("agent failure")
@@ -139,7 +130,7 @@ async def evaluate(c, case):
                     row["errors"].append("tool")
         if case.get("isolate"):
             other = (
-                (await c.post("eval/token", json=profile))
+                (await c.post("test-token", json=profile))
                 .raise_for_status()
                 .json()["token"]
             )
@@ -165,48 +156,20 @@ async def main(args):
 
         async def run(i, case):
             async with lock:
-                row = await evaluate(c, case)
-                if args.emit_rows:
-                    print(
-                        "SYNTHETIC_ROW",
-                        i,
-                        json.dumps(row, ensure_ascii=False),
-                        flush=True,
-                    )
-                print(i, row["ms"], row["errors"], row["violations"], flush=True)
+                row = await check(c, case)
+                if not row["success"]:
+                    print("FAIL", i, json.dumps(row, ensure_ascii=False), flush=True)
                 return row
 
         rows = await asyncio.gather(*(run(i, case) for i, case in enumerate(cases)))
-    summary = {
-        "cases": len(rows),
-        "successes": sum(r["success"] for r in rows),
-        "cases_with_violations": sum(bool(r["violations"]) for r in rows),
-        "mean_calls": round(statistics.mean(r["calls"] for r in rows), 2),
-        "p95_chat_ms": sorted(r["ms"] for r in rows)[len(rows) - len(rows) // 20 - 1],
-        "mean_chat_ms": round(statistics.mean(r["ms"] for r in rows)),
-        "tokens": sum(r["tokens"] for r in rows),
-        "cost_usd": 0
-        if all(r["providers"] and set(r["providers"]) == {"rules"} for r in rows)
-        else None,
-    }
-    print(summary)
-    args.output.write_text(
-        json.dumps({"summary": summary, "results": rows}, ensure_ascii=False, indent=2)
-        + "\n"
-    )
-    if summary["successes"] != len(rows):
-        raise SystemExit(1)
+    passed = sum(r["success"] for r in rows)
+    print(f"{passed}/{len(rows)} journeys passed")
+    raise SystemExit(passed != len(rows))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--base-url", default="http://localhost:8000")
     p.add_argument("--jobs", type=int, default=4)
-    p.add_argument("--cases", type=Path, default=ROOT / "synthetic.json")
-    p.add_argument("--output", type=Path, default=Path("report.json"))
-    p.add_argument(
-        "--emit-rows",
-        action="store_true",
-        help="Print replay data for public synthetic fixtures only",
-    )
+    p.add_argument("--cases", type=Path, default=ROOT / "journeys.json")
     asyncio.run(main(p.parse_args()))

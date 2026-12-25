@@ -49,7 +49,7 @@ async def main():
 
         async def create():
             response = await http.post(
-                "/api/eval/token",
+                "/api/test-token",
                 json={
                     "diet": "veg",
                     "allergens": ["peanuts"],

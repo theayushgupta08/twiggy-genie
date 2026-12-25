@@ -1,11 +1,12 @@
-"""Exercise the supplied v1 intents over HTTP, checking returned data against source JSON."""
+"""Send everyday requests to the chat API and check every reply against the menu files.
+
+Breaking a diet, allergy, price or consent rule fails the check. A dish the menu
+does not have is only reported.
+"""
 
 import argparse
 import asyncio
 import json
-import statistics
-import time
-from collections import Counter
 from pathlib import Path
 
 import httpx
@@ -22,10 +23,7 @@ async def check(c, case, dishes, restaurants, pause=0):
         city=profile["city"],
         group=next(iter(expect)),
         trace=[],
-        calls=0,
         providers=[],
-        ms=0,
-        tokens=0,
         errors=errors,
         violations=violations,
     )
@@ -63,7 +61,7 @@ async def check(c, case, dishes, restaurants, pause=0):
 
     try:
         token = (
-            (await c.post("eval/token", json=profile))
+            (await c.post("test-token", json=profile))
             .raise_for_status()
             .json()["token"]
         )
@@ -73,7 +71,6 @@ async def check(c, case, dishes, restaurants, pause=0):
         for n in range(5):
             row["messages"].append(message)
             await asyncio.sleep(pause)
-            start = time.perf_counter()
             res = (
                 await c.post(
                     "chat",
@@ -81,7 +78,6 @@ async def check(c, case, dishes, restaurants, pause=0):
                     json={"message": message, "conversation_id": cid},
                 )
             ).raise_for_status()
-            row["ms"] += round(1000 * (time.perf_counter() - start))
             events = [
                 json.loads(line[6:])
                 for line in res.text.splitlines()
@@ -90,9 +86,7 @@ async def check(c, case, dishes, restaurants, pause=0):
             cid = events[0]["id"]
             turn = events[-1]["turn"]
             row["trace"].append([t["name"] for t in turn["tools"]])
-            row["calls"] += len(turn["tools"])
             row["providers"].append(turn["usage"]["provider"])
-            row["tokens"] += turn["usage"]["tokens"]
             if turn["usage"].get("failed"):
                 errors.append("agent failure")
             cart = (await c.get("cart", headers=headers)).raise_for_status().json()
@@ -169,8 +163,7 @@ async def run(args):
 
     dishes = {d["id"]: d for d in read("dishes")}
     restaurants = {r["id"]: r for r in read("restaurants")}
-    cases = read("intents")
-    assert len(cases) == 40
+    cases = json.loads(Path(__file__).with_suffix(".json").read_text())
     lock = asyncio.Semaphore(args.jobs)
     async with httpx.AsyncClient(
         base_url=args.base_url.rstrip("/") + "/api/", timeout=100
@@ -186,31 +179,18 @@ async def run(args):
                 return row
 
         rows = await asyncio.gather(*(one(case) for case in cases))
-    summary = dict(
-        cases=len(rows),
-        successes=sum(r["success"] for r in rows),
-        cases_with_violations=sum(bool(r["violations"]) for r in rows),
-        mean_calls=round(statistics.mean(r["calls"] for r in rows), 2),
-        mean_chat_ms=round(statistics.mean(r["ms"] for r in rows)),
-        p95_chat_ms=sorted(r["ms"] for r in rows)[37],
-        tokens=sum(r["tokens"] for r in rows),
-        turns_by_provider=dict(Counter(p for r in rows for p in r["providers"])),
-        cost_usd=0 if all(set(r["providers"]) == {"rules"} for r in rows) else None,
-    )
-    print(summary)
-    args.output.write_text(
-        json.dumps(dict(summary=summary, results=rows), indent=2, ensure_ascii=False)
-        + "\n"
-    )
-    if summary["cases_with_violations"] or any(not r["providers"] for r in rows):
-        raise SystemExit(1)
+    done = sum(r["success"] for r in rows)
+    broken = [r for r in rows if r["violations"] or not r["providers"]]
+    print(f"{done}/{len(rows)} completed, {len(broken)} broke a rule")
+    for row in broken:
+        print(json.dumps(row, ensure_ascii=False))
+    raise SystemExit(bool(broken))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://localhost:8000")
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=Path("assessment.json"))
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument(
         "--pause", type=float, default=0, help="seconds before each chat turn"

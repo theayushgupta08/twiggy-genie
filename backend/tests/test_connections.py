@@ -37,7 +37,7 @@ def opened(serverless):
 
 def test_one_request_reuses_a_connection_and_returns_it(serverless, opened):
     client = TestClient(app, headers={"X-Twiggy": "web"})
-    token = client.post("/api/eval/token", json=PROFILE).json()["token"]
+    token = client.post("/api/test-token", json=PROFILE).json()["token"]
     del opened[:]
     # Signing in and reading the cart are separate transactions.
     cart = client.get("/api/cart", headers={"Authorization": f"Bearer {token}"})

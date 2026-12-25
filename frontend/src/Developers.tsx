@@ -50,7 +50,7 @@ export function Developers() {
   async function session() {
     setBusy(true);
     try {
-      const r = await fetch(token ? "/api/auth/logout" : "/api/eval/token", {
+      const r = await fetch(token ? "/api/auth/logout" : "/api/test-token", {
         method: "POST",
         credentials: "omit",
         headers: token
@@ -179,7 +179,7 @@ export function Developers() {
       {token && <code>{show ? token : "••••••••••••••••"}</code>}
       <details>
         <summary>Generate with curl instead</summary>
-        <pre>{`curl -fsS '${base}/api/eval/token' -H 'Content-Type: application/json' -d '${JSON.stringify(profile)}'`}</pre>
+        <pre>{`curl -fsS '${base}/api/test-token' -H 'Content-Type: application/json' -d '${JSON.stringify(profile)}'`}</pre>
       </details>
       <h3>2. Connect a client</h3>
       <p>

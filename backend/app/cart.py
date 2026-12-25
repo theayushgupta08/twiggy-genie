@@ -157,7 +157,7 @@ def locked_cart(
     if action in ("add", "set", "review") and issues:
         raise HTTPException(409, issues[0])
     # Reviews, approvals and placement all pass through this profile lock.
-    # Evaluation tokens intentionally have no delivery address in their contract.
+    # Test tokens intentionally have no delivery address in their contract.
     if (
         action == "review"
         and amounts

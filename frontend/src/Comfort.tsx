@@ -9,7 +9,7 @@ function apply(key: string, value: boolean) {
   document.documentElement.dataset[key] = value ? "yes" : "no";
   listeners.forEach((notify) => notify());
 }
-/** Tool names, inputs and the model, for reviewers. Off unless asked for. */
+/** Tool names, inputs and the model, for developers. Off unless asked for. */
 export const detailed = () =>
   useSyncExternalStore(
     (notify) => {
@@ -68,7 +68,7 @@ export function Comfort() {
     </section>
   );
 }
-/** For reviewers and developers, so it lives on the developer page. */
+/** For developers, so it lives on the developer page. */
 export function TechnicalDetails() {
   return (
     <Setting

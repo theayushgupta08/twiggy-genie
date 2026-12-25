@@ -1,6 +1,6 @@
 # Publish Twiggy Genie
 
-The target is one HTTPS origin on Vercel with Supabase Postgres and Auth. Use a fresh assessment project. Use the free plans only where eligible, check current quotas and keep spending disabled. Free services can pause or throttle. A month of continuous availability is not guaranteed.
+The target is one HTTPS origin on Vercel with Supabase Postgres and Auth. Use a fresh project. Use the free plans only where eligible, check current quotas and keep spending disabled. Free services can pause or throttle. A month of continuous availability is not guaranteed.
 
 ## 1. Prepare Supabase
 
@@ -34,22 +34,22 @@ Import the repo root in Vercel, choose **Other**, use Node 24, and let vercel.js
 | GROQ_MODEL | Optional. A Groq model with strict JSON output, default openai/gpt-oss-20b |
 | PRIMARY_MODEL | Optional. `gemini` (default) or `groq`, the provider to try first |
 
-Replace YOUR-DOMAIN with the bare production hostname wherever it occurs. Leave COOKIE_SECURE at the secure default. The loopback host is used by the internal MCP transport. Keep origins and hosts explicit. Native MCP clients may omit Origin. Make the production URL accessible to evaluators without a Vercel login. Configure platform request limits for signup, demo, chat and evaluator endpoints before sharing widely. The evaluator contract intentionally creates accounts without email verification.
+Replace YOUR-DOMAIN with the bare production hostname wherever it occurs. Leave COOKIE_SECURE at the secure default. The loopback host is used by the internal MCP transport. Keep origins and hosts explicit. Native MCP clients may omit Origin. Make the production URL accessible without a Vercel login. Configure platform request limits for signup, demo, chat and test token endpoints before sharing widely. The test token endpoint intentionally creates accounts without email verification.
 
 The browser sends messages to the same origin. When Gemini is configured, raw ordering messages may go to Google. With a Groq key, messages Gemini cannot answer go to Groq. Use fictional data and check the provider's free-tier data terms. Browser speech recognition may use another external service.
 
 ## 3. Verify after deployment
 
-Run from backend with the production HTTPS origin in TWIGGY_URL. This creates two isolated evaluation accounts and simulated orders.
+Run from backend with the production HTTPS origin in TWIGGY_URL. This creates two isolated test accounts and simulated orders.
 
 ```sh
 curl -fsS "$TWIGGY_URL/api/health"
 uv run python ../scripts/check_mcp.py
 ```
 
-Open the root in a fresh browser. Test demo sign-in, an email signup and login, order preview, cancellation, order status reconnect, and a shared link in a second browser. Verify the displayed provider in chat. A rules-fallback response means the model request failed. Confirm that /mcp without a bearer token returns 401. Check that an external client can initialize, list tools and place an approved order. Do not submit a preview URL protected by a Vercel login.
+Open the root in a fresh browser. Test demo sign-in, an email signup and login, order preview, cancellation, order status reconnect, and a shared link in a second browser. Verify the displayed provider in chat. A rules-fallback response means the model request failed. Confirm that /mcp without a bearer token returns 401. Check that an external client can initialize, list tools and place an approved order. Do not share a preview URL protected by a Vercel login.
 
-If a release fails, restore a v1-compatible Vercel deployment, retain the database and inspect the failed migration or function logs. Never paste bearer tokens, invite links, passwords or model keys into GitHub issues. Rotate exposed keys promptly. Monitor quotas and inactivity notices during the assessment. Remove synthetic profiles and secrets when evaluation is over.
+If a release fails, restore a v1-compatible Vercel deployment, retain the database and inspect the failed migration or function logs. Never paste bearer tokens, invite links, passwords or model keys into GitHub issues. Rotate exposed keys promptly. Monitor quotas and inactivity notices. Remove synthetic profiles and secrets you no longer need.
 
 ## Regional performance
 
@@ -67,9 +67,9 @@ Core demo, email/password, profile, remember-me and sign-out work without these 
 ## Operational checks
 
 - Vercel responses include X-Request-ID. Correlate this with server logs. Timings for streaming endpoints include stream duration. Logs from the diagnostics middleware contain route templates, status and elapsed time, without raw URLs, tokens, message bodies or addresses. Protect provider logs separately.
-- Auth, evaluator, chat and other writes have separate per-minute POST buckets on Vercel (20, 60, 45 and 300 respectively). Keys use the platform client address, with a connection fallback. These are per-worker burst limits. Multiple instances or cold starts can exceed them. Monitor free-tier usage and configure edge rules for sustained traffic. A 429 includes Retry-After.
+- Auth, test token, chat and other writes have separate per-minute POST buckets on Vercel (20, 60, 45 and 300 respectively). Keys use the platform client address, with a connection fallback. These are per-worker burst limits. Multiple instances or cold starts can exceed them. Monitor free-tier usage and configure edge rules for sustained traffic. A 429 includes Retry-After.
 - Generate one Idempotency-Key per logical cart change, and reuse it only to retry that same change. The API retains the last 64 hashes per profile transactionally. Replays return the current cart. Conflicting reuse returns 409. MCP add and swap accept idempotency_key. For an unknown checkout outcome check order history before requesting another preview.
-- With an administrative database connection in backend, run `uv run python -m app.cleanup` to inspect cleanup counts. Review the target and backup first. Explicit `--apply` removes expired reviews and invitations, sessions expired for over a week and expired demo/eval profiles with a session record and no orders. It leaves member profiles and order history intact. Logged-out profiles without session rows require separate review.
+- With an administrative database connection in backend, run `uv run python -m app.cleanup` to inspect cleanup counts. Review the target and backup first. Explicit `--apply` removes expired reviews and invitations, sessions expired for over a week and expired demo and test token profiles with a session record and no orders. It leaves member profiles and order history intact. Logged-out profiles without session rows require separate review.
 - Before schema changes take a private `pg_dump --format=custom` backup using a native Postgres connection. Test `pg_restore --no-owner` into an isolated compatible database. Check Alembic revision, fixture counts and profile isolation there. Supabase Auth and its configuration need separate provider-level recovery. Never commit backups.
 
 ## Install and check notifications

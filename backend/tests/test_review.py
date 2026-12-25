@@ -19,7 +19,7 @@ approve = "/api/checkout/approve"
 
 
 def account(quantity=1, **changes):
-    token = client.post("/api/eval/token", json=profile | changes).json()["token"]
+    token = client.post("/api/test-token", json=profile | changes).json()["token"]
     headers = {"Authorization": "Bearer " + token}
     if quantity:
         client.post(

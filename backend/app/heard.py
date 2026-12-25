@@ -64,7 +64,7 @@ def cart(text):
 
 @lru_cache
 def names():
-    """Every dish name on the supplied menu, without its size."""
+    """Every dish name on the menu, without its size."""
     menu = json.loads(
         (Path(__file__).parent / "v1" / "dishes.json").read_text(encoding="utf-8")
     )

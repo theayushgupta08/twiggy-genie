@@ -4,7 +4,7 @@
 | --- | --- |
 | Every page returns 500 but `/api/health` is ok | The database is unreachable or out of connections. Read the function log in Vercel. Then check in Supabase that the project is active and restart it if its connections are used up. |
 | Blank menu or empty profile | Check /api/health first, then /api/catalogue?city=Bengaluru. Health only confirms the process responds. Verify Supabase is active, the TLS pooler URL is current and the six cities were seeded. |
-| MCP 401 | Expected before sign-in: the reply tells the assistant where to sign in. If it persists, disconnect and connect again, or use a fresh evaluation token as a bearer header. Browser login cookies cannot authenticate an external MCP session. |
+| MCP 401 | Expected before sign-in: the reply tells the assistant where to sign in. If it persists, disconnect and connect again, or use a fresh test token as a bearer header. Browser login cookies cannot authenticate an external MCP session. |
 | “This link doesn’t work” on `/connect` | The assistant changed its redirect address or registered long ago. Remove it from the assistant and add it again. |
 | “This plugin tool is not enabled” in ChatGPT | A button on a card was not allowed to call the tool. Refresh the app in ChatGPT’s settings so it reads the current tool list, then start a new chat. Asking in words does not use the button. Approving, placing and cancelling always happen in the conversation. |
 | MCP 421 or 403 | Check the exact hostname and origin allowlists on Vercel. Do not use a wildcard for public hosts. |
