@@ -102,7 +102,7 @@ test("unfinished voice commands remain drafts", () => {
   expect(h.mic().stop).toHaveBeenCalledOnce();
   h.mic().onend();
   vi.runAllTimers();
-  expect(h.fail).toHaveBeenCalledWith("place order", expect.any(String));
+  expect(h.fail).toHaveBeenCalledWith("place order", expect.any(String), false);
   expect(h.finish).not.toHaveBeenCalled();
 });
 test("a final correction while finishing replaces the interim guess", () => {
@@ -179,7 +179,11 @@ test("brief faults are retried, lasting ones and refusals are explained", () => 
   }
   expect(h.fail).not.toHaveBeenCalled();
   h.mic().onerror({ error: "network" });
-  expect(h.fail).toHaveBeenCalledWith("", expect.stringContaining("Chrome"));
+  expect(h.fail).toHaveBeenCalledWith(
+    "",
+    expect.stringContaining("Chrome"),
+    true,
+  );
   const denied = harness();
   denied.mic().onerror({ error: "not-allowed" });
   expect(denied.fail).toHaveBeenCalledOnce();

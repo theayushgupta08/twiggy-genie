@@ -1,0 +1,86 @@
+.toasts {
+  position: fixed;
+  inset: calc(72px + env(safe-area-inset-top)) 0 auto;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.toasts .toast {
+  --tone: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(460px, 100%);
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--tone);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 8px 28px #2b122033;
+  pointer-events: auto;
+  animation: toastIn 0.25s ease-out;
+}
+.toasts .error {
+  --tone: var(--alert);
+}
+.toasts .done {
+  --tone: var(--mango);
+}
+.toasts .toast > svg {
+  flex-shrink: 0;
+  color: var(--tone);
+}
+.toasts .toast p {
+  flex: 1;
+  margin: 0;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.toasts .toast button {
+  flex-shrink: 0;
+  width: auto;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 14px;
+}
+.toasts .toast .dismiss {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toasts .toast {
+    animation: none;
+  }
+}

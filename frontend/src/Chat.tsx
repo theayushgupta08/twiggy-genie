@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { Address } from "./Address";
 import { Voice } from "./Voice";
 import { Mascot } from "./Mascot";
@@ -94,13 +95,17 @@ export function Chat({
   /* The chat whose permanent deletion is being confirmed, or "all". */
   const [asking, setAsking] = useState("");
   const [erasing, setErasing] = useState(false);
-  const [notice, setNotice] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [partial, setPartial] = useState("");
   const [trace, setTrace] = useState<Trace[]>([]);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  // Only for the mascot. The message itself is a toast.
+  const [failed, setFailed] = useState(false);
+  function report(text: string) {
+    setFailed(true);
+    toast(text);
+  }
   const [reading, setReading] = useState(-1);
   const scroller = useRef<HTMLDivElement>(null);
   const request = useRef<AbortController | null>(null);
@@ -142,7 +147,7 @@ export function Chat({
     setHistory(await r.json());
   }
   useEffect(() => {
-    load().catch(() => setError("History unavailable."));
+    load().catch(() => report("History unavailable."));
     return () => request.current?.abort();
   }, []);
   useEffect(() => {
@@ -177,8 +182,7 @@ export function Chat({
   async function erase(value: string) {
     const all = value === "all";
     setErasing(true);
-    setError("");
-    setNotice("");
+    setFailed(false);
     try {
       const r = await fetch("/api/chat" + (all ? "" : "/" + value), {
         method: "DELETE",
@@ -193,17 +197,17 @@ export function Chat({
         setDraft("");
       }
       setAsking("");
-      setNotice(all ? "All chats deleted." : "Chat deleted.");
+      toast(all ? "All chats deleted." : "Chat deleted.", "done");
       void load().catch(() => {});
     } catch {
-      setNotice("Couldn’t delete. Nothing was removed. Please try again.");
+      toast("Couldn’t delete. Nothing was removed. Please try again.");
     } finally {
       setErasing(false);
     }
   }
   async function resume(value: string) {
     setBusy(true);
-    setError("");
+    setFailed(false);
     try {
       const res = await fetch("/api/chat/" + value);
       if (!res.ok) throw Error();
@@ -212,7 +216,7 @@ export function Chat({
       setPanel("chat");
       setId(value);
     } catch {
-      setError("Unable to reopen this chat.");
+      report("Unable to reopen this chat.");
     } finally {
       setBusy(false);
     }
@@ -222,7 +226,7 @@ export function Chat({
     const ctrl = new AbortController();
     request.current = ctrl;
     sessionStorage.removeItem("twiggy:request");
-    setError("");
+    setFailed(false);
     setDraft("");
     setMessage(spoken || text);
     setBusy(true);
@@ -287,7 +291,7 @@ export function Chat({
       )
         orders();
       if (!ctrl.signal.aborted)
-        setError(
+        report(
           friendly(err, "Check your cart and orders before trying again."),
         );
     } finally {
@@ -329,7 +333,7 @@ export function Chat({
             setTurns([]);
             setId("");
             setDraft("");
-            setError("");
+            setFailed(false);
             setPanel("chat");
             requestAnimationFrame(() =>
               document
@@ -369,7 +373,6 @@ export function Chat({
                 aria-label={"Delete chat: " + h.title}
                 title="Delete chat"
                 onClick={() => {
-                  setNotice("");
                   setAsking(h.id);
                 }}
               >
@@ -391,7 +394,6 @@ export function Chat({
               className="eraseAll"
               disabled={busy || erasing}
               onClick={() => {
-                setNotice("");
                 setAsking("all");
               }}
             >
@@ -399,7 +401,6 @@ export function Chat({
             </button>
           )
         )}
-        <p role="status">{notice}</p>
       </aside>
       <div className={"conversation" + (engaged ? " engaged" : "")}>
         <div className="threadTitle">
@@ -416,7 +417,7 @@ export function Chat({
                   ? "speaking"
                   : busy
                     ? "thinking"
-                    : error
+                    : failed
                       ? "unsure"
                       : last?.order_id
                         ? "happy"
@@ -658,7 +659,6 @@ export function Chat({
               Demo only. No payment or real delivery.
             </p>
           )}
-          {error && <p role="alert">{error}</p>}
         </div>
         {!last?.needs_address && (
           <Voice
@@ -695,7 +695,10 @@ export function Chat({
           cart.busy ? (
             <Loader label="Loading your cart" />
           ) : (
-            <p>Cart unavailable.</p>
+            <p>
+              Your cart didn’t load.{" "}
+              <button onClick={() => void cart.refresh()}>Try again</button>
+            </p>
           )
         ) : !cart.basket.items.length ? (
           <p>Add a dish in chat or explore the menu.</p>

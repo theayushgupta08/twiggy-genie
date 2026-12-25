@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { TechnicalDetails } from "./Comfort";
 import "./lab.css";
 import { GenieWidget } from "./GenieWidget";
@@ -15,7 +16,6 @@ export function Developers() {
   const [query, search] = useState("");
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("");
   const [show, reveal] = useState(false);
   const base = location.origin;
   const endpoint = base + "/mcp";
@@ -33,20 +33,22 @@ export function Developers() {
         return r.json();
       })
       .then(setTools)
-      .catch(() => setTools([]));
+      .catch(() => {
+        setTools([]);
+        toast("Tools unavailable. Reload to retry.");
+      });
   }, []);
   const [copied, setCopied] = useState(false);
   async function copy(value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setNote("Copied. Keep bearer tokens private.");
+      toast("Copied. Keep bearer tokens private.", "done");
     } catch {
-      setNote("Clipboard unavailable. Select the text and copy manually.");
+      toast("Clipboard unavailable. Select the text and copy manually.");
     }
   }
   async function session() {
     setBusy(true);
-    setNote("");
     try {
       const r = await fetch(token ? "/api/auth/logout" : "/api/eval/token", {
         method: "POST",
@@ -59,13 +61,14 @@ export function Developers() {
       if (!r.ok && !(token && r.status === 401)) throw Error();
       setToken(token ? "" : (await r.json()).token);
       reveal(false);
-      setNote(
+      toast(
         token
           ? "Token revoked."
           : "Token ready. Keep this page open to revoke it.",
+        "done",
       );
     } catch {
-      setNote(
+      toast(
         token
           ? "Could not revoke. Retry before leaving this page."
           : "Could not create a token. Wait a minute and retry.",
@@ -174,7 +177,6 @@ export function Developers() {
         )}
       </div>
       {token && <code>{show ? token : "••••••••••••••••"}</code>}
-      <p role="status">{note}</p>
       <details>
         <summary>Generate with curl instead</summary>
         <pre>{`curl -fsS '${base}/api/eval/token' -H 'Content-Type: application/json' -d '${JSON.stringify(profile)}'`}</pre>
@@ -218,7 +220,7 @@ export function Developers() {
       {!tools ? (
         <Loader label="Loading the tools" />
       ) : !tools.length ? (
-        <p role="alert">Tools unavailable. Reload to retry.</p>
+        <p>The tools didn’t load.</p>
       ) : (
         <p>
           {filtered?.length} of {tools.length} tools

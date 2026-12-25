@@ -44,7 +44,7 @@ with sync_playwright() as runtime:
         times=1,
     )
     page.get_by_role("button", name="Add Jain Paneer Kadhai").first.click()
-    expect(page.locator(".basket [role=alert]")).to_contain_text("try again")
+    expect(page.locator(".basket .toast.error")).to_contain_text("try again")
     expect(page.locator("body")).not_to_contain_text("PRIVATE")
     button("Close cart").click()
     page.locator("body").click(position={"x": 3, "y": 3})

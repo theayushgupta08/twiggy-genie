@@ -1,3 +1,4 @@
+import { toast } from "./toasts";
 import { useState } from "react";
 import {
   Check,
@@ -111,12 +112,12 @@ export function ReplyActions({
         aria-label={copied ? "Copied" : "Copy reply"}
         title={copied ? "Copied" : "Copy"}
         onClick={() =>
-          navigator.clipboard?.writeText(text).then(
+          navigator.clipboard.writeText(text).then(
             () => {
               setCopied(true);
               setTimeout(() => setCopied(false), 1800);
             },
-            () => {},
+            () => toast("Couldn’t copy. Select the text instead."),
           )
         }
       >
