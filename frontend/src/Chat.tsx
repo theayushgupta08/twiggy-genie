@@ -20,6 +20,7 @@ import type { Dish } from "./menu";
 import type { useBasket } from "./Cart";
 import { Languages, Prices } from "./Mark";
 import { Thinking } from "./Thinking";
+import { Loader } from "./Loader";
 import "./chat.css";
 
 type Turn = {
@@ -577,6 +578,7 @@ export function Chat({
           {busy && message && (
             <>
               <div className="mine">{message}</div>
+              {!partial && <Loader small />}
               <div role="status">
                 <Steps tools={trace} />
                 {partial || <Thinking message={message} />}
@@ -690,7 +692,11 @@ export function Chat({
           <ShoppingBag size={21} /> Your cart
         </h2>
         {!cart.basket ? (
-          <p>{cart.busy ? "Loading your cart…" : "Cart unavailable."}</p>
+          cart.busy ? (
+            <Loader label="Loading your cart" />
+          ) : (
+            <p>Cart unavailable.</p>
+          )
         ) : !cart.basket.items.length ? (
           <p>Add a dish in chat or explore the menu.</p>
         ) : (
@@ -775,7 +781,7 @@ function Confirm({
 }
 
 function LiveOrder({ id, open }: { id: string; open: () => void }) {
-  const [status, setStatus] = useState("Connecting…");
+  const [status, setStatus] = useState("");
   useEffect(() => {
     const source = new EventSource("/api/orders/" + id + "/events");
     source.onmessage = ({ data }) => {
@@ -789,8 +795,8 @@ function LiveOrder({ id, open }: { id: string; open: () => void }) {
   }, [id]);
   return (
     <div className="consent">
-      <button aria-live="polite" onClick={open}>
-        Track order · {status} →
+      <button aria-live="polite" aria-busy={!status} onClick={open}>
+        Track order{status && ` · ${status} →`}
       </button>
     </div>
   );

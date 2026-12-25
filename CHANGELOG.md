@@ -1,5 +1,9 @@
 # Release notes
 
+## One loader you can play with
+
+- Genie's bowl is the loading screen everywhere: opening the site, the menu, the cart, orders, tools, assistant sign-in and each chat reply. It leans towards the pointer, and a tap or key press tosses in an ingredient. Buttons that are working show matching bubbles. A quick answer does not flash it, and it stays still when reduced motion is on.
+
 ## Everything by talking to Genie
 
 - Genie finds restaurants by name, cuisine, dish or rating, opens a menu, and adds from it. “Is Dosa Cafe open” used to add a dosa.

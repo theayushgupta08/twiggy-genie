@@ -200,23 +200,6 @@ button[aria-pressed="true"] {
   color: var(--ink);
   background: var(--panel);
 }
-.skeleton {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
-}
-.skeleton div {
-  height: 260px;
-  background: linear-gradient(110deg, var(--soft), var(--panel), var(--soft));
-  background-size: 200%;
-  animation: shimmer 1.5s linear infinite;
-  border-radius: var(--r);
-}
-@keyframes shimmer {
-  to {
-    background-position: 200% 0;
-  }
-}
 @media (max-width: 900px) {
   .genieGrid {
     grid-template-columns: minmax(0, 1fr);

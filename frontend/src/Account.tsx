@@ -317,7 +317,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     shows all dishes.
                   </p>
                 </div>
-                <button className="primary">
+                <button className="primary" aria-busy={busy}>
                   {step && step < 3 ? "Continue" : "Save preferences"}
                 </button>
                 {step > 1 && (
@@ -431,7 +431,7 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
                     Remember me for 7 days
                   </label>
                 )}
-                <button className="primary">
+                <button className="primary" aria-busy={busy}>
                   {reset
                     ? "Update password"
                     : signup
@@ -518,7 +518,9 @@ export function Account({ profile, setProfile, cities, selectCity }: Props) {
               Type DELETE to confirm
               <input name="confirm" required pattern="DELETE" />
             </label>
-            <button disabled={busy}>Permanently delete</button>
+            <button disabled={busy} aria-busy={busy}>
+              Permanently delete
+            </button>
           </form>
         )}
         {notice && (

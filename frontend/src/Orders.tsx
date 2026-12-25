@@ -5,6 +5,7 @@ import { Journey, labels } from "./Journey";
 import { Feedback } from "./Delivery";
 import { ReceiptText, X } from "lucide-react";
 import type { Basket } from "./Cart";
+import { Loader } from "./Loader";
 export type Order = {
   order_id: string;
   status: string;
@@ -199,11 +200,13 @@ export function useOrders(
         <h2>Your orders</h2>
         {alerts.controls}
         {error && <p role="alert">{error}</p>}
-        {!rows.length && !error && (
-          <p role="status">
-            {loaded ? "No recent orders." : "Loading your orders…"}
-          </p>
-        )}
+        {!rows.length &&
+          !error &&
+          (loaded ? (
+            <p role="status">No recent orders.</p>
+          ) : (
+            <Loader label="Loading your orders" />
+          ))}
         {rows.map((o) => (
           <div className="receipt" key={o.order_id}>
             {o === rows[activeRows.length] && <small>PAST ORDERS</small>}
