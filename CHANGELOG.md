@@ -2,6 +2,8 @@
 
 ## A project that stands on its own
 
+- The home page opens with an animated scene: a girl asks Genie in Hindi for ₹200 worth of samosas, and Genie offers pani puri instead. It stays still when reduced motion is on.
+- “₹200 worth of” wording, such as “दो सौ के समोसे” or “do sau ke samose”, sets a ₹200 limit. Before, the amount was ignored and the closest match could cost more.
 - The conversation tests are now [checks](checks), with a short guide to running them.
 - One message can ask for several things, such as “clear my cart, show me chowmein and tell me my order status”. Before, only the first was done. Each request is done in order. Allergies are noted first and a checkout review comes last. A message with several requests never places an order. If one step fails, Genie stops and says the rest is not done.
 - “Show me pizza and biryani” shows both, with one numbering across all the dishes on screen.
