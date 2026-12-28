@@ -8,7 +8,7 @@ from app.intent import parse
     [
         ("भैया, दो सौ के समोसे दे दो", "samosa", 200),
         ("भैया, दो 100 के समोसे दे दो", "samosa", 200),
-        ("Bhaiya, 200 के समोसे दे दो!", "samosa", 200),
+        ("Bhaya, 200 के समोसे दे दो!", "samosa", 200),
         ("do sau ke samose de do", "samosa", 200),
         ("do 100 ke samose", "samosa", 200),
         ("200 ke samose", "samosa", 200),

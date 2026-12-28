@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { pickVoice } from "./speech";
 import "./stall.css";
 /* A small scene at a street stall. The menu has no samosas, and Genie says so. */
-const asks = "Bhaiya, 200 के समोसे दे दो!";
+const asks = "Bhaya, 200 के समोसे दे दो!";
 /* Hindi voices say the word better from its own script. */
-const asksAloud = asks.replace("Bhaiya", "भैया");
+const asksAloud = asks.replace("Bhaya", "भैया");
 const answers = "समोसे तो नहीं हैं। पानी पुरी चलेगी?";
 const speaks = "speechSynthesis" in window;
 function say(text: string, pitch: number) {
