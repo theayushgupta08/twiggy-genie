@@ -170,6 +170,7 @@ WORDS = {
     "पिज़्ज़ा": "pizza",
     "samosa": "samosa",
     "समोसे": "samosa",
+    "samose": "samosa",
     "समोसा": "samosa",
     "burger": "burger",
     "chicken": "chicken",
@@ -295,6 +296,17 @@ def normalise(message):
     s = spoken.together(s)
     s = s.replace("’", "'")
     s = re.sub(r"(?<=\d),(?=\d)", "", s)
+    s = re.sub(
+        r"\b(ek|do|teen|char|paanch) sau\b",
+        lambda m: str(100 * (1 + "ek do teen char paanch".split().index(m[1]))),
+        s,
+    )
+    # "दो सौ" is sometimes written "दो 100". Either way it comes to ₹200.
+    s = re.sub(
+        r"(?<![\w])(do|दो|[2-9]) 100(?= (?:ke|ka|ki|के|का|की) )",
+        lambda m: str(int(NUMBERS.get(m[1], 0) or m[1]) * 100),
+        s,
+    )
     s = re.sub(r"\b(\d+(?:\.\d+)?)\s?k\b", lambda m: str(int(float(m[1]) * 1000)), s)
     s = re.sub(
         r"\b(one|two|three|four|five|six|seven|eight|nine)\s+(hundred|thousand)\b",
@@ -361,6 +373,15 @@ def parse(message):
         )
         or has(
             r"()\bbetween\s*(?:₹|rs\.?)?\s*\d+\s*(?:and|to|-)\s*(?:₹|rs\.?)?\s*(\d+)"
+        )
+        # "200 ke samose" asks for ₹200 worth. "Cafe 19 ke samose" names a place.
+        or (
+            not i.venue
+            and not venue
+            and has(
+                r"()(?:^|\b(?:bhaiya|bhaiyya|bhaya|bhai|genie|mujhe|please|aur|and)\b|भैया|भइया|भाई|जिनी|मुझे|और)[\s,]*"
+                rf"([5-9]\d|\d{{3,4}})\s+(?:ke|ka|ki|के|का|की)\s+(?={'|'.join(WORDS)}|समोस)"
+            )
         )
         or has(r"()(\d+)\s*(?:rupees|rupaye|rupay|rs|bucks|रुपये|रुपए|budget)")
         or has(

@@ -98,37 +98,6 @@ body:has(.landing) .proof {
 .hero :focus-visible {
   outline-color: var(--on-mango);
 }
-.table {
-  position: relative;
-  aspect-ratio: 1.12;
-}
-.table .plate {
-  position: absolute;
-  animation: serve 0.55s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
-}
-.table .big {
-  width: 72%;
-  right: 0;
-  top: 4%;
-}
-.table .side {
-  width: 41%;
-  left: 0;
-  bottom: 0;
-  animation-delay: 0.12s;
-}
-.table .small {
-  width: 29%;
-  left: 8%;
-  top: 0;
-  animation-delay: 0.22s;
-}
-@keyframes serve {
-  from {
-    transform: translateY(26px) rotate(-14deg);
-    opacity: 0;
-  }
-}
 .band {
   width: min(1150px, 92%);
   margin: 0 auto;
@@ -277,7 +246,6 @@ button.request {
   .anywhere {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Food first: a strip of plates that leaves the headline and button in view. */
   .hero {
     padding-top: 8px;
   }
@@ -286,28 +254,6 @@ button.request {
   }
   .heroActions button {
     padding: 0 18px;
-  }
-  .table {
-    order: -1;
-    aspect-ratio: auto;
-    height: 190px;
-    width: min(100%, 420px);
-    justify-self: end;
-  }
-  .table .big {
-    width: 210px;
-    right: -22px;
-    top: -18px;
-  }
-  .table .side {
-    width: 128px;
-    left: 24%;
-    bottom: 0;
-  }
-  .table .small {
-    width: 98px;
-    left: -10px;
-    top: 6px;
   }
   .cravings {
     grid-template-columns: repeat(2, minmax(0, 1fr));

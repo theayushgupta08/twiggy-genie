@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Languages } from "./Mark";
+import { Stall } from "./Stall";
 import "./brand.css";
 import "./landing.css";
 /* Each card lists only the limits Genie's own parser reads from that sentence. */
@@ -72,11 +73,7 @@ export function Landing({
             <button onClick={() => start(true)}>Browse the menu</button>
           </div>
         </div>
-        <div className="table" aria-hidden="true">
-          <img className="plate big" src="/food/curry.jpg" alt="" />
-          <img className="plate side" src="/food/ramen.jpg" alt="" />
-          <img className="plate small" src="/food/samosa.jpg" alt="" />
-        </div>
+        <Stall order={() => start(false, "दो सौ के अंदर पानी पुरी दिखाओ")} />
       </div>
       <div className="band">
         <h2>What are you in the mood for?</h2>
