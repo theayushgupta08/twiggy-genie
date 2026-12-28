@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Languages } from "./Mark";
-import { Stall } from "./Stall";
 import "./brand.css";
 import "./landing.css";
 /* Each card lists only the limits Genie's own parser reads from that sentence. */
@@ -46,6 +45,13 @@ const promises = [
     "Going over your budget, or past ₹2,000, needs its own approval before you can place the order.",
   ],
 ];
+/* One picture in four layers, so each part can move. */
+const scene = [
+  ["genie", "", 402, 570],
+  ["girl", "", 377, 821],
+  ["asks", "भाया, दो सौ के समोसे दे दो.", 324, 227],
+  ["answers", "समोसे तो नहीं है मैडम, पानी पूरी चलेगी?", 382, 241],
+] as const;
 export function Landing({
   start,
 }: {
@@ -73,7 +79,19 @@ export function Landing({
             <button onClick={() => start(true)}>Browse the menu</button>
           </div>
         </div>
-        <Stall order={() => start(false, "दो सौ के अंदर पानी पुरी दिखाओ")} />
+        <div className="hello">
+          {scene.map(([name, alt, width, height]) => (
+            <img
+              key={name}
+              className={name}
+              src={"/scene/" + name + ".webp"}
+              alt={alt}
+              lang={alt && "hi"}
+              width={width}
+              height={height}
+            />
+          ))}
+        </div>
       </div>
       <div className="band">
         <h2>What are you in the mood for?</h2>

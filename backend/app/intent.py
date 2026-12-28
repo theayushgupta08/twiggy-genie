@@ -379,7 +379,7 @@ def parse(message):
             not i.venue
             and not venue
             and has(
-                r"()(?:^|\b(?:bhaiya|bhaiyya|bhaya|bhai|genie|mujhe|please|aur|and)\b|भैया|भइया|भाई|जिनी|मुझे|और)[\s,]*"
+                r"()(?:^|\b(?:bhaiya|bhaiyya|bhaya|bhai|genie|mujhe|please|aur|and)\b|भैया|भाया|भइया|भाई|जिनी|मुझे|और)[\s,]*"
                 rf"([5-9]\d|\d{{3,4}})\s+(?:ke|ka|ki|के|का|की)\s+(?={'|'.join(WORDS)}|समोस)"
             )
         )
